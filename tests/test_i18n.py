@@ -1,0 +1,52 @@
+"""The app's language: one choice for the whole app, kept outside the database."""
+import pytest
+
+from core import i18n
+
+
+def test_english_until_a_language_is_chosen():
+    assert i18n.get_language() == 'en'
+    assert i18n.gettext('Unlock') == 'Unlock'
+    assert i18n.html_lang() == 'en'
+
+
+def test_choice_survives_a_restart():
+    i18n.set_language('pt_BR')
+    i18n._language = None                       # as after a restart
+    assert i18n.get_language() == 'pt_BR'
+    assert i18n.html_lang() == 'pt-BR'
+
+
+@pytest.mark.parametrize('content', [b'', b'xx', b'../../etc', b'\xff\xfe\x00'])
+def test_an_unusable_file_means_english(content):
+    i18n.language_file().write_bytes(content)
+    assert i18n.get_language() == 'en'
+
+
+def test_unknown_language_is_refused_and_nothing_changes():
+    with pytest.raises(ValueError):
+        i18n.set_language('xx')
+    assert i18n.get_language() == 'en' and not i18n.language_file().exists()
+
+
+def test_failed_write_keeps_the_old_language(monkeypatch, tmp_path):
+    blocker = tmp_path / 'a-file'
+    blocker.write_text('')
+    monkeypatch.setattr(i18n, 'language_file', lambda: blocker / 'language')
+    with pytest.raises(OSError):
+        i18n.set_language('pt_BR')
+    assert i18n.get_language() == 'en'
+
+
+def test_blank_stays_blank_in_every_language():
+    assert i18n.gettext('', 'pt_BR') == '' and i18n.gettext('', 'en') == ''
+
+
+def test_untranslated_text_is_english():
+    assert i18n.gettext('No such text', 'pt_BR') == 'No such text'
+    assert i18n.ngettext('%(n)s cat', '%(n)s cats', 2, 'pt_BR') == '%(n)s cats'
+
+
+def test_asking_for_another_language_does_not_switch():
+    i18n.gettext('Unlock', 'pt_BR')
+    assert i18n.get_language() == 'en'
