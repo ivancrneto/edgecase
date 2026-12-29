@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% if first_run %}Create Password{% else %}Login{% endif %} - EdgeCase Equalizer</title>
+    <title>{% if first_run %}{{ _('Create Password') }}{% else %}{{ _('Login') }}{% endif %} - EdgeCase Equalizer</title>
     
     <!-- Favicons-->
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicons/favicon.ico', v=static_v) }}">
@@ -290,40 +290,40 @@
                 </svg>
             </div>
             <h1>EdgeCase Equalizer</h1>
-            <p>Practice Management for Independent Therapists</p>
+            <p>{{ _('Practice Management for Independent Therapists') }}</p>
         </div>
         
         {% if first_run %}
-        <h2>Create Master Password</h2>
-        <p class="subtitle">This password encrypts everything — choose a strong one you'll remember</p>
+        <h2>{{ _('Create Master Password') }}</h2>
+        <p class="subtitle">{{ _("This password encrypts everything — choose a strong one you'll remember") }}</p>
         {% else %}
-        <h2>Unlock Database</h2>
-        <p class="subtitle">Enter your master password to continue</p>
+        <h2>{{ _('Unlock Database') }}</h2>
+        <p class="subtitle">{{ _('Enter your master password to continue') }}</p>
         {% endif %}
 
         {% if restored_banner %}
         <div class="data-loss-notice">
-            <strong>Your practice was restored from a backup{% if restored_date %} ({{ restored_date }}){% endif %}.</strong>
+            <strong>{{ _('Your practice was restored from a backup') }}{% if restored_date %} ({{ restored_date }}){% endif %}.</strong>
             {{ restored_note }}
             {% if restore_retry_available %}
-            <br>Can't open it?
-            <a href="{{ url_for('auth.restore_page') }}">Restore a different backup.</a>
+            <br>{{ _("Can't open it?") }}
+            <a href="{{ url_for('auth.restore_page') }}">{{ _('Restore a different backup.') }}</a>
             {% endif %}
         </div>
         {% endif %}
 
         {% if restore_failed %}
         <div class="data-loss-notice">
-            <strong>The restore didn't finish, and nothing was changed.</strong>
-            EdgeCase will try again the next time it starts. To stop it,
-            {% if first_run %}<a href="{{ url_for('auth.restore_page') }}">choose a different backup</a>.{% else %}log in and cancel it on the Backups page.{% endif %}
-            <br>What went wrong: {{ restore_failed }}
+            <strong>{{ _("The restore didn't finish, and nothing was changed.") }}</strong>
+            {{ _('EdgeCase will try again the next time it starts.') }} {{ _('To stop it,') }}
+            {% if first_run %}<a href="{{ url_for('auth.restore_page') }}">{{ _('choose a different backup') }}</a>.{% else %}{{ _('log in and cancel it on the Backups page.') }}{% endif %}
+            <br>{{ _('What went wrong:') }} {{ restore_failed }}
         </div>
         {% endif %}
 
         {% if lockout_seconds %}
         <div class="error" id="lockout-error" style="text-align: center;">
-            Too many failed attempts.<br>Try again in <span id="countdown">{{ lockout_seconds }}</span>
+            {{ _('Too many failed attempts.') }}<br>{{ _('Try again in') }} <span id="countdown">{{ lockout_seconds }}</span>
         </div>
         {% elif error %}
         <div class="error">{{ error }}</div>
@@ -335,10 +335,10 @@
             <input type="text" name="username" value="edgecase" autocomplete="username" style="position: absolute; left: -9999px;" tabindex="-1" aria-hidden="true">
             
             <div class="form-group">
-                <label for="password">{% if first_run %}Master Password{% else %}Password{% endif %}</label>
+                <label for="password">{% if first_run %}{{ _('Master Password') }}{% else %}{{ _('Password') }}{% endif %}</label>
                 <div class="password-wrapper">
                     <input type="password" id="password" name="password" required autofocus autocomplete="{% if first_run %}new-password{% else %}current-password{% endif %}">
-                    <button type="button" class="toggle-password" onclick="togglePassword('password', this)" aria-label="Show password">
+                    <button type="button" class="toggle-password" onclick="togglePassword('password', this)" aria-label="{{ _('Show password') }}">
                         <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
@@ -354,10 +354,10 @@
             
             {% if first_run %}
             <div class="form-group">
-                <label for="confirm_password">Confirm Password</label>
+                <label for="confirm_password">{{ _('Confirm Password') }}</label>
                 <div class="password-wrapper">
                     <input type="password" id="confirm_password" name="confirm_password" required>
-                    <button type="button" class="toggle-password" onclick="togglePassword('confirm_password', this)" aria-label="Show password">
+                    <button type="button" class="toggle-password" onclick="togglePassword('confirm_password', this)" aria-label="{{ _('Show password') }}">
                         <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
@@ -372,27 +372,27 @@
             {% endif %}
             
             <button type="submit">
-                {% if first_run %}Create Database{% else %}Unlock{% endif %}
+                {% if first_run %}{{ _('Create Database') }}{% else %}{{ _('Unlock') }}{% endif %}
             </button>
         </form>
         
         {% if not first_run and has_recovery_key %}
         <div class="recovery-link-row">
             <a href="{{ url_for('auth.recover') }}" class="recovery-link">
-                Forgotten your password? Use your recovery key
+                {{ _('Forgotten your password? Use your recovery key') }}
             </a>
         </div>
         {% endif %}
 
         {% if first_run %}
         <div class="data-loss-notice" style="margin-top: 1.5rem; margin-bottom: 0.5rem; text-align: center;">
-            <strong>Already had a practice on this computer?</strong>
-            <a href="{{ url_for('auth.restore_page') }}">Restore from a backup</a>
+            <strong>{{ _('Already had a practice on this computer?') }}</strong>
+            <a href="{{ url_for('auth.restore_page') }}">{{ _('Restore from a backup') }}</a>
         </div>
         {% endif %}
 
         <div class="footer">
-            Your data is encrypted with AES-256
+            {{ _('Your data is encrypted with AES-256') }}
         </div>
     </div>
     
@@ -445,7 +445,7 @@
             }
             
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Please wait...';
+            submitBtn.textContent = {{ _('Please wait...')|tojson }};
         });
         
         // Re-enable button if page loaded from back-forward cache
@@ -453,7 +453,7 @@
             if (e.persisted) {
                 const submitBtn = document.querySelector('button[type="submit"]');
                 submitBtn.disabled = false;
-                submitBtn.textContent = '{% if first_run %}Create Database{% else %}Unlock{% endif %}';
+                submitBtn.textContent = {% if first_run %}{{ _('Create Database')|tojson }}{% else %}{{ _('Unlock')|tojson }}{% endif %};
             }
         });
         
@@ -467,13 +467,13 @@
                 input.classList.add('password-field');
                 eyeOpen.style.display = 'none';
                 eyeClosed.style.display = 'block';
-                button.setAttribute('aria-label', 'Hide password');
+                button.setAttribute('aria-label', {{ _('Hide password')|tojson }});
             } else {
                 input.type = 'password';
                 input.classList.remove('password-field');
                 eyeOpen.style.display = 'block';
                 eyeClosed.style.display = 'none';
-                button.setAttribute('aria-label', 'Show password');
+                button.setAttribute('aria-label', {{ _('Show password')|tojson }});
             }
         }
     </script>

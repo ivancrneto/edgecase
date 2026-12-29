@@ -9,3 +9,135 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
+
+#, python-format
+msgid "%(n)s more character needed."
+msgid_plural "%(n)s more characters needed."
+msgstr[0] "Falta %(n)s caractere."
+msgstr[1] "Faltam %(n)s caracteres."
+
+msgid "Already had a practice on this computer?"
+msgstr "Já tinha um consultório neste computador?"
+
+msgid "Can't open it?"
+msgstr "Não consegue abrir?"
+
+msgid "Confirm Password"
+msgstr "Confirmar senha"
+
+msgid "Create Database"
+msgstr "Criar banco de dados"
+
+msgid "Create Master Password"
+msgstr "Criar senha mestra"
+
+msgid "Create Password"
+msgstr "Criar senha"
+
+#, python-format
+msgid "Database error: %(error)s"
+msgstr "Erro no banco de dados: %(error)s"
+
+msgid "Database error: Invalid master password."
+msgstr "Senha incorreta"
+
+msgid "EdgeCase will try again the next time it starts."
+msgstr "O EdgeCase tentará de novo na próxima vez que for iniciado."
+
+msgid "Enter your master password to continue"
+msgstr "Digite sua senha mestra para continuar"
+
+msgid "Forgotten your password? Use your recovery key"
+msgstr "Esqueceu sua senha? Use sua chave de recuperação"
+
+msgid "Hide password"
+msgstr "Ocultar senha"
+
+msgid "Incorrect password"
+msgstr "Senha incorreta"
+
+msgid ""
+"It opens with the master password that was in use when the backup was "
+"made — not necessarily your current one."
+msgstr ""
+"Ele abre com a senha mestra em uso quando o backup foi feito, que pode "
+"não ser a sua senha atual."
+
+msgid "Login"
+msgstr "Entrar"
+
+msgid "Long enough."
+msgstr "Tamanho suficiente."
+
+msgid "Master Password"
+msgstr "Senha mestra"
+
+msgid "Password"
+msgstr "Senha"
+
+#, python-format
+msgid "Password must be at least %(n)s characters"
+msgstr "A senha deve ter pelo menos %(n)s caracteres"
+
+msgid "Passwords do not match yet."
+msgstr "As senhas ainda não coincidem."
+
+msgid "Passwords don't match"
+msgstr "As senhas não coincidem"
+
+msgid "Please wait..."
+msgstr "Aguarde..."
+
+msgid "Practice Management for Independent Therapists"
+msgstr "Gestão de consultório para terapeutas independentes"
+
+msgid "Restore a different backup."
+msgstr "Restaurar outro backup."
+
+msgid "Restore from a backup"
+msgstr "Restaurar de um backup"
+
+msgid "Show password"
+msgstr "Mostrar senha"
+
+msgid "The restore didn't finish, and nothing was changed."
+msgstr "A restauração não foi concluída, e nada foi alterado."
+
+msgid "This password encrypts everything — choose a strong one you'll remember"
+msgstr ""
+"Esta senha criptografa tudo. Escolha uma senha forte de que você vá se "
+"lembrar"
+
+msgid "To stop it,"
+msgstr "Para cancelar,"
+
+msgid "Too many failed attempts."
+msgstr "Muitas tentativas incorretas."
+
+msgid "Try again in"
+msgstr "Tente de novo em"
+
+msgid "Unlock"
+msgstr "Desbloquear"
+
+msgid "Unlock Database"
+msgstr "Desbloquear banco de dados"
+
+#, python-format
+msgid "Use at least %(n)s characters."
+msgstr "Use pelo menos %(n)s caracteres."
+
+msgid "What went wrong:"
+msgstr "O que deu errado:"
+
+msgid "Your data is encrypted with AES-256"
+msgstr "Seus dados são criptografados com AES-256"
+
+msgid "Your practice was restored from a backup"
+msgstr "Seu consultório foi restaurado de um backup"
+
+msgid "choose a different backup"
+msgstr "escolha outro backup"
+
+msgid "log in and cancel it on the Backups page."
+msgstr "entre e cancele na página Backups."
