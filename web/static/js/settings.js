@@ -439,6 +439,31 @@ async function saveTimeFormat() {
     }
 }
 
+/**
+ * Save the app's language
+ */
+async function saveLanguage() {
+    try {
+        const response = await fetch('/api/language', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                language: document.getElementById('language').value
+            })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            showSectionStatus('language-status');
+        } else {
+            showMessage('Failed to save language: ' + result.error);
+        }
+    } catch (error) {
+        showMessage('Failed to save language: ' + error.message);
+    }
+}
+
 // ============================================================
 // PRACTICE INFORMATION (manual save with confirmation)
 // ============================================================

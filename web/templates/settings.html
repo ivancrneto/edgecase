@@ -218,6 +218,33 @@ details[open] .settings-section-header .arrow {
         </div>
     </details>
     
+    <!-- Language Section -->
+    <details class="settings-section-collapsible">
+        <summary class="settings-section-header">
+            <span class="arrow">▶</span>
+            <div>
+                <h3>Language</h3>
+                <p>Choose the language EdgeCase uses</p>
+            </div>
+        </summary>
+        <div class="settings-section-content">
+        
+        <div class="form-row-half">
+            <div class="form-group mb-0">
+                <label for="language">Language</label>
+                <select id="language" onchange="saveLanguage()">
+                    {% for code, name in languages.items() %}
+                    <option value="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                </select>
+                <p class="text-muted text-sm mt-half">Applies to this computer. It is not part of your backups. Portuguese is still being translated, so most screens are in English for now.</p>
+            </div>
+        </div>
+        
+        <span id="language-status" class="section-status">✓ Saved!</span>
+        </div>
+    </details>
+    
     <!-- Date & Time Section -->
     <details class="settings-section-collapsible">
         <summary class="settings-section-header">

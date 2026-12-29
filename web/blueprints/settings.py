@@ -11,6 +11,7 @@ import time
 import uuid
 from core.encryption import encrypt_file, decrypt_file_to_bytes
 
+from core import i18n
 from core.database import Database
 from core.config import ASSETS_DIR
 
@@ -46,7 +47,9 @@ def settings_page():
         rotation_armed = rotation_in_progress = False
     return render_template('settings.html', platform=platform,
                            rotation_armed=rotation_armed,
-                           rotation_in_progress=rotation_in_progress)
+                           rotation_in_progress=rotation_in_progress,
+                           languages=i18n.LANGUAGES,
+                           current_language=i18n.get_language())
 
 
 # ============================================================================
@@ -627,6 +630,24 @@ def time_format():
         return jsonify({
             'time_format': db.get_setting('time_format', '12h')
         })
+
+
+# ============================================================================
+# LANGUAGE
+# ============================================================================
+
+@settings_bp.route('/api/language', methods=['POST'])
+def save_language():
+    """Save the app's language. Kept outside the database: see core/i18n.py."""
+    data = request.get_json(silent=True)
+    code = data.get('language') if isinstance(data, dict) else None
+    try:
+        i18n.set_language(code)
+    except (ValueError, TypeError):
+        return jsonify({'success': False, 'error': 'Unknown language'}), 400
+    except OSError as e:
+        return jsonify({'success': False, 'error': str(e)}), 500
+    return jsonify({'success': True})
 
 
 # ============================================================================

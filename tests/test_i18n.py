@@ -50,3 +50,37 @@ def test_untranslated_text_is_english():
 def test_asking_for_another_language_does_not_switch():
     i18n.gettext('Unlock', 'pt_BR')
     assert i18n.get_language() == 'en'
+
+
+def test_settings_offers_the_languages(client):
+    page = client.get('/settings').get_data(as_text=True)
+    assert '<option value="en" selected>English</option>' in page
+    assert '<option value="pt_BR">Português (tradução em andamento)</option>' in page
+
+
+def test_choosing_portuguese(client):
+    assert client.post('/api/language', json={'language': 'pt_BR'}).json == {'success': True}
+    assert i18n.get_language() == 'pt_BR'
+
+
+@pytest.mark.parametrize('body', [
+    {'language': 'xx'}, {}, {'language': None}, {'language': ['pt_BR']}, []])
+def test_a_bad_choice_is_refused(client, body):
+    r = client.post('/api/language', json=body)
+    assert r.status_code == 400 and r.json['success'] is False
+    assert i18n.get_language() == 'en'
+
+
+def test_a_failed_save_is_reported(client, monkeypatch):
+    def full(code):
+        raise OSError('disk full')
+    monkeypatch.setattr(i18n, 'set_language', full)
+    r = client.post('/api/language', json={'language': 'pt_BR'})
+    assert r.status_code == 500 and r.json['success'] is False
+    assert 'disk full' in r.json['error']
+
+
+def test_logged_out_cannot_change_it(bare_client, monkeypatch):
+    monkeypatch.setattr('flask_wtf.csrf.validate_csrf', lambda *a, **k: None)
+    bare_client.post('/api/language', json={'language': 'pt_BR'})
+    assert i18n.get_language() == 'en'
