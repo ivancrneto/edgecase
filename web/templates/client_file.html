@@ -424,7 +424,7 @@
                                             {{ entry.format|capitalize if entry.format else '-' }}
                                         {% elif entry.class == 'item' %}
                                             {% if entry.base_price and entry.tax_rate %}
-                                                ${{ "%.2f"|format(entry.base_price) }} + {{ "%.1f"|format(entry.tax_rate) }}% tax
+                                                {{ currency_symbol }}{{ "%.2f"|format(entry.base_price) }} + {{ "%.1f"|format(entry.tax_rate) }}% tax
                                             {% else %}
                                                 -
                                             {% endif %}
@@ -438,13 +438,13 @@
                                         {% if entry.is_redacted %}
                                             -
                                         {% elif entry.class == 'session' and entry.fee %}
-                                            ${{ "%.2f"|format(entry.fee) }}
+                                            {{ currency_symbol }}{{ "%.2f"|format(entry.fee) }}
                                         {% elif entry.class == 'communication' and entry.comm_type %}
                                             {{ entry.comm_type|capitalize }}
                                         {% elif entry.class == 'absence' %}
-                                            ${{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
+                                            {{ currency_symbol }}{{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
                                         {% elif entry.class == 'item' %}
-                                            ${{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
+                                            {{ currency_symbol }}{{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
                                         {% elif entry.class == 'upload' %}
                                             -
                                         {% else %}

@@ -16,7 +16,7 @@ import shutil
 import time
 from core.database import Database
 from core.config import ATTACHMENTS_DIR, ASSETS_DIR
-from core.money import money_float
+from core.money import get_currency_symbol, money_float
 from pathlib import Path
 
 ledger_bp = Blueprint('ledger', __name__)
@@ -45,16 +45,7 @@ def timestamp_to_datetime_filter(timestamp):
 @ledger_bp.app_template_filter('currency_symbol')
 def currency_symbol_filter(currency_code):
     """Convert currency code to symbol"""
-    symbols = {
-        'CAD': '$',
-        'USD': '$',
-        'EUR': '€',
-        'GBP': '£',
-        'AUD': '$',
-        'INR': '₹',
-        'JPY': '¥'
-    }
-    return symbols.get(currency_code, currency_code)
+    return get_currency_symbol(currency_code)
 
 
 # ============================================================================
