@@ -443,24 +443,29 @@ async function saveTimeFormat() {
  * Save the app's language
  */
 async function saveLanguage() {
+    const select = document.getElementById('language');
+    const failed = reason => {
+        window.setChoicesValue('language', select.dataset.saved);
+        showMessage('Failed to save language: ' + reason);
+    };
+    const language = select.value;
     try {
         const response = await fetch('/api/language', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                language: document.getElementById('language').value
-            })
+            body: JSON.stringify({ language })
         });
         
         const result = await response.json();
         
         if (result.success) {
+            select.dataset.saved = language;
             showSectionStatus('language-status');
         } else {
-            showMessage('Failed to save language: ' + result.error);
+            failed(result.error);
         }
     } catch (error) {
-        showMessage('Failed to save language: ' + error.message);
+        failed(error.message);
     }
 }
 

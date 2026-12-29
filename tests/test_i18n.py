@@ -1,4 +1,10 @@
 """The app's language: one choice for the whole app, kept outside the database."""
+import json
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
 import pytest
 
 from core import i18n
@@ -84,3 +90,28 @@ def test_logged_out_cannot_change_it(bare_client, monkeypatch):
     monkeypatch.setattr('flask_wtf.csrf.validate_csrf', lambda *a, **k: None)
     bare_client.post('/api/language', json={'language': 'pt_BR'})
     assert i18n.get_language() == 'en'
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='needs node')
+@pytest.mark.parametrize('reply, shown', [
+    ("async () => ({json: async () => ({success: true})})", 'pt_BR'),
+    ("async () => ({json: async () => ({success: false, error: 'disk full'})})", 'en'),
+    ("async () => { throw new Error('offline'); }", 'en')])
+def test_the_selector_shows_the_saved_language(client, reply, shown):
+    page = client.get('/settings').get_data(as_text=True)
+    saved = re.search(r'<select id="language"[^>]* data-saved="(\w+)"', page)
+    assert saved and saved[1] == 'en'
+    source = (Path(__file__).parent.parent / 'web/static/js/settings.js').read_text(encoding='utf-8')
+    function = re.search(r'async function saveLanguage\(\) \{.*?\n\}\n', source, re.S)[0]
+    script = f"""
+        const select = {{value: 'pt_BR', dataset: {{saved: 'en'}}}};
+        const document = {{getElementById: () => select}};
+        const window = {{setChoicesValue: (id, value) => {{ select.value = value; }}}};
+        const messages = [];
+        const showMessage = text => messages.push(text), showSectionStatus = () => {{}};
+        const fetch = {reply};
+        {function}
+        saveLanguage().then(() => console.log(JSON.stringify(
+            [select.value, select.dataset.saved, messages.length])));"""
+    out = subprocess.run(['node', '-e', script], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == [shown, shown, 0 if shown == 'pt_BR' else 1]

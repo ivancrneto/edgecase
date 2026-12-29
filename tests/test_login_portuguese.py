@@ -76,14 +76,22 @@ def test_wrong_password(login, monkeypatch, language, error):
 
 
 @pytest.mark.skipif(not shutil.which('node'), reason='needs node')
-@pytest.mark.parametrize('language', ['en', 'pt_BR'])
-def test_login_scripts_are_valid_in_both_languages(bare_client, monkeypatch, language, tmp_path):
-    i18n.set_language(language)
-    monkeypatch.setattr(auth, 'is_first_run', lambda: True)
+@pytest.mark.parametrize('first_run', [True, False])
+@pytest.mark.parametrize('lockout', [0, 90])
+def test_no_translation_can_break_the_login_scripts(
+        bare_client, monkeypatch, first_run, lockout, tmp_path):
+    from web.app import app
+    awkward = "d'água </script> \"%(n)s\""
+    monkeypatch.setitem(app.jinja_env.globals, 'gettext', lambda text: awkward)
+    monkeypatch.setitem(app.jinja_env.globals, '_', lambda text: awkward)
+    monkeypatch.setitem(app.jinja_env.globals, 'ngettext', lambda s, p, n: awkward)
+    monkeypatch.setattr(auth, 'is_first_run', lambda: first_run)
+    monkeypatch.setattr(auth, '_check_rate_limit', lambda: (bool(lockout), lockout))
     page = bare_client.get('/login').get_data(as_text=True)
     scripts = re.findall(r'<script>(.*?)</script>', page, re.S)
-    assert len(scripts) == 2
+    assert len(scripts) == (2 if first_run else 1)
     for script in scripts:
+        assert '&#39;' not in script      # the reader would see it as written
         file = tmp_path / 'script.js'
         file.write_text(script, encoding='utf-8')
         subprocess.run(['node', '--check', str(file)], check=True)

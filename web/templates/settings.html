@@ -232,7 +232,7 @@ details[open] .settings-section-header .arrow {
         <div class="form-row-half">
             <div class="form-group mb-0">
                 <label for="language">Language</label>
-                <select id="language" onchange="saveLanguage()">
+                <select id="language" data-saved="{{ current_language }}" onchange="saveLanguage()">
                     {% for code, name in languages.items() %}
                     <option value="{{ code }}"{% if code == current_language %} selected{% endif %}>{{ name }}</option>
                     {% endfor %}
