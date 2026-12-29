@@ -49,6 +49,7 @@ dev = [
     "pytest>=9.0.3",
     "ruff>=0.15.0",
     "playwright>=1.60.0",
+    "babel>=2.19.0",
 ]
 
 [project.scripts]
@@ -67,7 +68,7 @@ where = ["."]
 include = ["core*", "web*", "utils*", "pdf*", "ai*"]
 
 [tool.setuptools.package-data]
-"web" = ["templates/**/*", "static/**/*"]
+"web" = ["templates/**/*", "static/**/*", "translations/**/*"]
 "pdf" = ["fonts/*"]
 
 [tool.pytest.ini_options]
