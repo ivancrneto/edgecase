@@ -103,7 +103,7 @@
                         <strong>{{ stmt.client_name }}</strong><br>
                         <span class="text-muted" style="font-size: 0.8125rem;">{{ stmt.file_number }}</span>
                     </td>
-                    <td>{{ currency_symbol }}{{ "%.2f"|format(stmt.amount_owing) }}</td>
+                    <td>{{ money(stmt.amount_owing) }}</td>
                     <td>
                         <span class="status-badge {{ stmt.status }}">{{ stmt.status }}</span>
                     </td>
@@ -206,7 +206,7 @@
 <div class="payment-modal-overlay" id="writeoff-modal">
     <div class="payment-modal writeoff-modal">
         <h3>Write Off Statement</h3>
-        <p class="writeoff-amount-display">Amount: <strong id="writeoff-amount-text">{{ currency_symbol }}0.00</strong></p>
+        <p class="writeoff-amount-display">Amount: <strong id="writeoff-amount-text">{{ money(0) }}</strong></p>
         
         <div id="writeoff-error" class="error-box" style="display: none; margin-bottom: 1rem;"></div>
         

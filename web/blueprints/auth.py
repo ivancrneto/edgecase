@@ -5,6 +5,7 @@ Handles login/logout and database encryption
 
 from flask import Blueprint, render_template, request, redirect, url_for, session, current_app, flash, make_response, Response
 from pathlib import Path
+from datetime import datetime
 from functools import wraps
 import secrets
 import threading
@@ -335,6 +336,10 @@ def _restore_login_context():
     if restored:
         note = restored.get('credential_note', '')
         date = (restored.get('original_date') or '')[:10]
+        try:
+            date = i18n.short_date(datetime.fromisoformat(date))
+        except ValueError:
+            pass    # shown as it is
     if not note:
         note = i18n.gettext(
             'It opens with the master password that was in use when '

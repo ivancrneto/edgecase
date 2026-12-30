@@ -90,7 +90,7 @@
                         {% if attachment.description and attachment.description != attachment.filename %}
                         <span class="attachment-description">{{ attachment.description }}</span>
                         {% endif %}
-                        <span class="attachment-size">({{ (attachment.filesize / 1024) | round(1) }} KB)</span>
+                        <span class="attachment-size">({{ (attachment.filesize / 1024)|decimal(1) }} KB)</span>
                     </span>
                     <span class="attachment-actions">
                         <a href="#" 

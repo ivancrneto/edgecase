@@ -4,6 +4,7 @@ Extracted from the statements.py blueprint split.
 """
 from flask import render_template
 from datetime import datetime, timedelta
+from core.i18n import short_date
 from core.money import dec, money_float
 from web.blueprints.statements.common import statements_bp, get_db
 
@@ -69,9 +70,8 @@ def outstanding_statements():
         
         # Format dates
         if portion['statement_date']:
-            portion['date_display'] = datetime.fromtimestamp(
-                portion['statement_date']
-            ).strftime('%Y-%m-%d')
+            portion['date_display'] = short_date(
+                datetime.fromtimestamp(portion['statement_date']))
         else:
             portion['date_display'] = ''
         

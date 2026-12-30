@@ -142,7 +142,7 @@ function updateGuardianFeeDisplay(total) {
     
     if (feeDisplay) {
         if (total && total > 0) {
-            feeDisplay.textContent = window.CURRENCY_SYMBOL + total.toFixed(2);
+            feeDisplay.textContent = money(total);
         } else {
             feeDisplay.textContent = t('(Not set - configure above)');
         }
@@ -172,13 +172,13 @@ function updateGuardianAmountsDisplay() {
     const guardian1Amount = roundCents(sessionFee * guardian1Percent / 100);
     
     const first = t('Primary Guardian (%(percent)s%%):', {percent: guardian1Percent});
-    let html = `<strong>${first}</strong> ${window.CURRENCY_SYMBOL}${guardian1Amount.toFixed(2)}`;
+    let html = `<strong>${first}</strong> ${money(guardian1Amount)}`;
     
     if (hasSecondGuardian) {
         const guardian2Percent = parseInt(document.getElementById('guardian2_amount').value) || 0;
         const guardian2Amount = roundCents(sessionFee - guardian1Amount);
         const second = t('Second Guardian (%(percent)s%%):', {percent: guardian2Percent});
-        html += `<br><strong>${second}</strong> ${window.CURRENCY_SYMBOL}${guardian2Amount.toFixed(2)}`;
+        html += `<br><strong>${second}</strong> ${money(guardian2Amount)}`;
     }
     
     amountsDisplay.innerHTML = html;

@@ -18,8 +18,8 @@ from datetime import datetime
 import sqlcipher3 as sqlite3
 from flask import render_template, request
 
-from core.i18n import get_language, gettext
-from core.money import format_currency
+from core.i18n import decimal_text, get_language, gettext, short_date
+from core.money import get_currency_symbol, show_money
 from web.blueprints.entries.common import entries_bp, get_db
 from web.utils import AttachmentError, SaveRefused, choice_name, generate_content_diff, save_uploaded_files
 
@@ -146,8 +146,7 @@ _NUMBERS = _ZERO_IS_EMPTY | {'share', 'share_none', 'percent_none',
 
 
 def _money(value):
-    return format_currency(value, get_db().get_setting('currency', 'CAD'),
-                           thousands=False)
+    return show_money(value, get_currency_symbol(get_db().get_setting('currency', 'CAD')))
 
 
 def _same_as(value, kind):
@@ -170,11 +169,11 @@ def _shown(value, kind, empty):
     if value is None or value == '':
         return empty
     if kind == 'date':
-        return datetime.fromtimestamp(value).strftime('%Y-%m-%d')
+        return short_date(datetime.fromtimestamp(value))
     if kind in ('money', 'share', 'share_none'):
         return _money(float(value))
     if kind in ('percent', 'percent_none'):
-        return f"{float(value):.2f}%"
+        return f"{decimal_text(float(value))}%"
     if kind == 'whole_percent':
         return f"{float(value):g}%"
     if kind == 'minutes':

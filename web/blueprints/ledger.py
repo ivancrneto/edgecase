@@ -42,14 +42,6 @@ def _form_amounts():
 # JINJA2 CUSTOM FILTERS
 # ============================================================================
 
-@ledger_bp.app_template_filter('timestamp_to_datetime')
-def timestamp_to_datetime_filter(timestamp):
-    """Convert Unix timestamp to datetime object for Jinja2 templates."""
-    if timestamp:
-        return datetime.fromtimestamp(timestamp)
-    return None
-
-
 @ledger_bp.app_template_filter('currency_symbol')
 def currency_symbol_filter(currency_code):
     """Convert currency code to symbol"""

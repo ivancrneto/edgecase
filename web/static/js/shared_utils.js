@@ -35,6 +35,21 @@ function tn(singular, plural, n, values) {
     return _fillText(text, values);
 }
 
+/** 1234.50, or 1.234,50 */
+function decimalText(number, places = 2) {
+    const text = number.toFixed(places);
+    if (document.documentElement.lang === 'en') return text;
+    const [whole, cents] = text.split('.');
+    return whole.replace(/\B(?=(\d{3})+$)/g, '.') + (cents ? ',' + cents : '');
+}
+
+/** An amount to show, as core/money.py's show_money: $1234.50, or R$ 1.234,50 */
+function money(amount) {
+    if (document.documentElement.lang === 'en') return window.CURRENCY_SYMBOL + decimalText(amount);
+    const text = decimalText(Math.abs(amount));
+    return (amount < 0 && /[1-9]/.test(text) ? '-' : '') + window.CURRENCY_SYMBOL + '\u00a0' + text;
+}
+
 // ============================================================
 // HTML ESCAPING
 // ============================================================

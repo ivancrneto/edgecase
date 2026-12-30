@@ -173,5 +173,5 @@ def test_profile_script_in_portuguese():
         console.log(JSON.stringify([errors, day, element('guardian-amounts-display').innerHTML]));""")
     assert '• Celular: informe de 10 a 15 dígitos' in errors and 'Mensagem de texto' in errors
     assert 'fevereiro de 2023 tem só 28 dias' in day
-    assert 'Responsável principal (60%):</strong> R$60.00' in amounts
-    assert 'Segundo responsável (40%):</strong> R$40.00' in amounts
+    assert 'Responsável principal (60%):</strong> R$\xa060,00' in amounts
+    assert 'Segundo responsável (40%):</strong> R$\xa040,00' in amounts

@@ -404,15 +404,15 @@
                                     </td>
                                     <td class="text-muted">
                                         {% if entry.class == 'session' %}
-                                            {{ entry.session_time or '-' }}
+                                            {{ show_time(entry.session_time) or '-' }}
                                         {% elif entry.class == 'communication' %}
-                                            {{ entry.comm_time or '-' }}
+                                            {{ show_time(entry.comm_time) or '-' }}
                                         {% elif entry.class == 'absence' %}
-                                            {{ entry.absence_time or '-' }}
+                                            {{ show_time(entry.absence_time) or '-' }}
                                         {% elif entry.class == 'item' %}
-                                            {{ entry.item_time or '-' }}
+                                            {{ show_time(entry.item_time) or '-' }}
                                         {% elif entry.class == 'upload' %}
-                                            {{ entry.upload_time or '-' }}
+                                            {{ show_time(entry.upload_time) or '-' }}
                                         {% endif %}
                                     </td>
                                     <td class="text-muted">
@@ -426,7 +426,7 @@
                                             {{ entry.format|choice_name if entry.format else '-' }}
                                         {% elif entry.class == 'item' %}
                                             {% if entry.base_price and entry.tax_rate %}
-                                                {{ currency_symbol }}{{ "%.2f"|format(entry.base_price) }} {{ _('+ %(rate)s tax')|format(rate='%.1f%%'|format(entry.tax_rate)) }}
+                                                {{ money(entry.base_price) }} {{ _('+ %(rate)s tax')|format(rate=entry.tax_rate|decimal(1) ~ '%') }}
                                             {% else %}
                                                 -
                                             {% endif %}
@@ -440,13 +440,13 @@
                                         {% if entry.is_redacted %}
                                             -
                                         {% elif entry.class == 'session' and entry.fee %}
-                                            {{ currency_symbol }}{{ "%.2f"|format(entry.fee) }}
+                                            {{ money(entry.fee) }}
                                         {% elif entry.class == 'communication' and entry.comm_type %}
                                             {{ entry.comm_type|choice_name }}
                                         {% elif entry.class == 'absence' %}
-                                            {{ currency_symbol }}{{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
+                                            {{ money(entry.fee) }}
                                         {% elif entry.class == 'item' %}
-                                            {{ currency_symbol }}{{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
+                                            {{ money(entry.fee) }}
                                         {% elif entry.class == 'upload' %}
                                             -
                                         {% else %}
