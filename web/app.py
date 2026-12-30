@@ -108,15 +108,16 @@ def inject_html_lang():
 
 @app.context_processor
 def inject_currency_symbol():
-    """The practice's currency symbol, for script on every page
+    """The practice's currency symbol, and money() to show an amount with it
     (window.CURRENCY_SYMBOL in base.html). '$' until a practice is open."""
-    from core.money import get_currency_symbol
+    from core.money import get_currency_symbol, show_money
     db = app.config.get('db')
     try:
         code = db.get_setting('currency', 'CAD') if db else 'CAD'
     except Exception:
         code = 'CAD'
-    return {'currency_symbol': get_currency_symbol(code)}
+    symbol = get_currency_symbol(code)
+    return {'currency_symbol': symbol, 'money': lambda amount: show_money(amount, symbol)}
 
 
 @app.context_processor
@@ -421,7 +422,7 @@ def timestamp_to_date(timestamp):
     """Convert Unix timestamp to readable date."""
     if not timestamp:
         return '-'
-    return datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d')
+    return i18n.short_date(datetime.fromtimestamp(timestamp))
 
 @app.template_filter('client_type_name')
 def client_type_name(name):
@@ -430,6 +431,7 @@ def client_type_name(name):
 
 from web.utils import choice_name
 app.add_template_filter(choice_name)
+app.add_template_filter(i18n.decimal_text, 'decimal')
 
 @app.template_filter('earlier_text')
 def earlier_text_filter(edit):

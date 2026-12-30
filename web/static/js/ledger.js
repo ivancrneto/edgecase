@@ -45,6 +45,8 @@ function searchEntries() {
     const clearBtn = document.querySelector('.clear-search');
     const searchTerm = searchInput.value.toLowerCase().trim();
     const rows = document.querySelectorAll('.entry-row');
+    // "1234,50" typed without the thousands dot; '' in English and for other text
+    const typedAmount = document.documentElement.lang !== 'en' && readAmount(searchTerm) || '';
     
     // Show/hide clear button
     if (clearBtn) {
@@ -66,10 +68,11 @@ function searchEntries() {
     
     rows.forEach(row => {
         const description = row.dataset.description.toLowerCase();
-        const amount = row.dataset.amount;
+        const amount = row.dataset.amount.toLowerCase().replace('\u00a0', ' ');
         const payor = (row.dataset.payor || '').toLowerCase();
 
-        if (description.includes(searchTerm) || amount.includes(searchTerm) || payor.includes(searchTerm)) {
+        if (description.includes(searchTerm) || amount.includes(searchTerm)
+            || (typedAmount && amount.includes(typedAmount)) || payor.includes(searchTerm)) {
             row.style.display = '';
             
             // Find parent month and year

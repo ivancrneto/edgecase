@@ -14,7 +14,7 @@ storage with money_float().
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from core.i18n import gettext
+from core.i18n import decimal_text, gettext
 from core.money import dec, quantize_cents, to_cents
 
 
@@ -88,7 +88,8 @@ def item_shares_problem(fee, guardian1, guardian2) -> Optional[str]:
     if to_cents(dec(guardian1) + dec(guardian2)) != to_cents(dec(fee)):
         return gettext("The guardians' shares add up to %(shares)s, but the item "
                        "is %(price)s. Enter the split again.") % {
-            'shares': quantize_cents(dec(guardian1) + dec(guardian2)), 'price': quantize_cents(dec(fee))}
+            'shares': decimal_text(quantize_cents(dec(guardian1) + dec(guardian2))),
+            'price': decimal_text(quantize_cents(dec(fee)))}
     return None
 
 

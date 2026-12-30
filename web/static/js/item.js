@@ -208,7 +208,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (cents(g1) + cents(g2) !== cents(fee)) {
                 e.preventDefault();
                 showValidationModal(t("The guardians' shares add up to %(shares)s, but the item is %(price)s. Please enter the split again.", {
-                    shares: ((cents(g1) + cents(g2)) / 100).toFixed(2), price: (cents(fee) / 100).toFixed(2)}));
+                    shares: decimalText((cents(g1) + cents(g2)) / 100), price: decimalText(cents(fee) / 100)}));
             }
         });
     }

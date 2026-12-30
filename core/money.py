@@ -16,6 +16,8 @@ Design decision (see docs/Architecture_Decisions.md, "Money arithmetic"):
 
 from decimal import Decimal, ROUND_HALF_UP
 
+from core.i18n import decimal_text, get_language
+
 CENT = Decimal('0.01')
 
 
@@ -85,3 +87,13 @@ def format_currency(amount, currency_code, thousands=True, space=False) -> str:
     if thousands:
         return f"{symbol}{sep}{amount:,.2f}"
     return f"{symbol}{sep}{amount:.2f}"
+
+
+def show_money(amount, symbol, thousands=False) -> str:
+    """An amount on screen, in the app's language: $1234.50, or R$ 1.234,50.
+    PDFs use format_currency, which is always in English."""
+    amount = 0 if amount is None else amount
+    if get_language() == 'en':
+        return f'{symbol}{decimal_text(amount, thousands=thousands)}'
+    minus = '-' if to_cents(amount) < 0 else ''
+    return f'{minus}{symbol}\N{NO-BREAK SPACE}{decimal_text(abs(amount))}'

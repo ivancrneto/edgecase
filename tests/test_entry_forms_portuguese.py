@@ -206,7 +206,7 @@ def test_refused_saves(client, cid):
     for change, message in (({'item_date': '31/12/2026'}, 'Data inválida'),
                             ({'guardian1_amount': '1'}, 'Informe a parte dos dois responsáveis'),
                             ({'guardian1_amount': '1', 'guardian2_amount': '2'},
-                             'As partes dos responsáveis somam 3.00, mas o item custa 10.00.')):
+                             'As partes dos responsáveis somam 3,00, mas o item custa 10,00.')):
         response = client.post(f'/client/{cid}/item', data={**FORMS['item'], **change})
         assert response.status_code == 400 and message in visible(response.get_data(as_text=True))
 
@@ -293,6 +293,7 @@ def test_date_picker(language, date, month, days, placeholder):
 def test_item_messages():
     i18n.set_language('pt_BR')
     shown = run("""
+        document.documentElement.lang = 'pt-BR';
         get('item-data').dataset = {hasTwoGuardians: 'true', guardian1Percent: '50', isEdit: 'true'};
         const form = get('guardian1_amount').form = new El();
         const getTimeFormatSetting = () => '12h', initDatePicker = () => null;
@@ -302,7 +303,7 @@ def test_item_messages():
         get('guardian1_amount').value = '1'; get('guardian2_amount').value = '2'; get('fee').value = '10';
         form.dispatchEvent(new Event('submit', {cancelable: true}));
         console.log(JSON.stringify(globalThis.shown));""")
-    assert shown == ['As partes dos responsáveis somam 3.00, mas o item custa 10.00. Informe a divisão de novo.']
+    assert shown == ['As partes dos responsáveis somam 3,00, mas o item custa 10,00. Informe a divisão de novo.']
 
 
 @needs_node

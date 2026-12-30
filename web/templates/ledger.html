@@ -24,23 +24,23 @@
     <!-- Stats Cards -->
     <div class="stats-container" id="ledger-stats-container">
         <div class="stat-card" draggable="true" data-card-id="ytd-income">
-            <div class="stat-number text-income">{{ currency|currency_symbol }}{{ "%.2f"|format(ytd_income) }}</div>
+            <div class="stat-number text-income">{{ money(ytd_income) }}</div>
             <div class="stat-label">YTD Income</div>
         </div>
         <div class="stat-card" draggable="true" data-card-id="ytd-expenses">
-            <div class="stat-number text-expense">{{ currency|currency_symbol }}{{ "%.2f"|format(ytd_expenses) }}</div>
+            <div class="stat-number text-expense">{{ money(ytd_expenses) }}</div>
             <div class="stat-label">YTD Expenses</div>
         </div>
         <div class="stat-card" draggable="true" data-card-id="ytd-net">
-            <div class="stat-number {% if ytd_net >= 0 %}text-income{% else %}text-expense{% endif %}">{{ currency|currency_symbol }}{{ "%.2f"|format(ytd_net) }}</div>
+            <div class="stat-number {% if ytd_net >= 0 %}text-income{% else %}text-expense{% endif %}">{{ money(ytd_net) }}</div>
             <div class="stat-label">YTD Net ({{ current_year }})</div>
         </div>
         <div class="stat-card" draggable="true" data-card-id="mtd-income">
-            <div class="stat-number text-income">{{ currency|currency_symbol }}{{ "%.2f"|format(mtd_income) }}</div>
+            <div class="stat-number text-income">{{ money(mtd_income) }}</div>
             <div class="stat-label">MTD Income</div>
         </div>
         <div class="stat-card" draggable="true" data-card-id="mtd-expenses">
-            <div class="stat-number text-expense">{{ currency|currency_symbol }}{{ "%.2f"|format(mtd_expenses) }}</div>
+            <div class="stat-number text-expense">{{ money(mtd_expenses) }}</div>
             <div class="stat-label">MTD Expenses</div>
         </div>
         <div class="stat-card category-card" draggable="true" data-card-id="top-categories">
@@ -49,7 +49,7 @@
                 {% for cat in ytd_category_breakdown[:3] %}
                 <div class="category-row">
                     <span>{{ cat.name }}</span>
-                    <span class="text-expense">{{ currency|currency_symbol }}{{ "%.2f"|format(cat.amount) }}</span>
+                    <span class="text-expense">{{ money(cat.amount) }}</span>
                 </div>
                 {% endfor %}
             {% else %}
@@ -144,12 +144,11 @@
                     {% for entry in month_data.entries %}
                     <tr class="entry-row" 
                         data-description="{{ entry.description or '' }}" 
-                        data-amount="{{ entry.total_amount }}"
+                        data-amount="{{ '%.2f'|format(entry.total_amount or 0) }} {{ money(entry.total_amount) }}\"
                         data-payor="{{ entry.source if entry.ledger_type == 'income' else entry.payee_name or '' }}"
                         onclick="window.location.href='{% if entry.ledger_type == 'income' %}{{ url_for('ledger.edit_income', entry_id=entry.id) }}{% else %}{{ url_for('ledger.edit_expense', entry_id=entry.id) }}{% endif %}';">
                         <td>
-                            {% set entry_dt = entry.ledger_date | timestamp_to_datetime %}
-                            {{ entry_dt.strftime('%Y-%m-%d') }}
+                            {{ entry.ledger_date|timestamp_to_date }}
                         </td>
                         <td>
                             {% if entry.ledger_type == 'income' %}
@@ -160,9 +159,9 @@
                         </td>
                         <td class="amount-column">
                             {% if entry.ledger_type == 'income' %}
-                            <span class="income-amount">{{ currency|currency_symbol }}{{ '%.2f'|format(entry.total_amount) }}</span>
+                            <span class="income-amount">{{ money(entry.total_amount) }}</span>
                             {% else %}
-                            <span class="expense-amount">{{ currency|currency_symbol }}{{ '%.2f'|format(entry.total_amount) }}</span>
+                            <span class="expense-amount">{{ money(entry.total_amount) }}</span>
                             {% endif %}
                         </td>
                         <td>

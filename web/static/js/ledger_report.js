@@ -214,6 +214,7 @@ function displayPreview(data) {
  * @returns {string} Formatted currency string
  */
 function formatCurrency(amount) {
+    if (document.documentElement.lang !== 'en') return money(Math.abs(amount));
     return window.CURRENCY_SYMBOL + Math.abs(amount).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
 

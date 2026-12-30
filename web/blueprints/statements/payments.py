@@ -6,6 +6,7 @@ from flask import request, jsonify
 from datetime import datetime
 import calendar
 import time
+from core.i18n import short_date
 from core.money import dec, format_currency, quantize_cents, money_float, to_cents
 from core.billing import apply_payment, propose_allocation
 from web.blueprints.statements.common import statements_bp, get_db
@@ -109,8 +110,8 @@ def payment_proposal():
         rows.append({
             'portion_id': portion['id'],
             'description': portion['statement_description'],
-            'date': datetime.fromtimestamp(
-                portion['statement_date']).strftime('%Y-%m-%d'),
+            'date': short_date(
+                datetime.fromtimestamp(portion['statement_date'])),
             'amount_due': money_float(portion['amount_due']),
             'amount_paid': money_float(portion['amount_paid']),
             'amount_owing': money_float(portion['amount_owing']),

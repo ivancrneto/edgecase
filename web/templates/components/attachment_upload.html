@@ -17,7 +17,7 @@
                     <div class="attachment-desc">{{ attachment.description }}</div>
                     {% endif %}
                     <span class="attachment-meta">
-                        {{ "%.1f"|format(attachment.filesize / 1024) }} KB
+                        {{ (attachment.filesize / 1024)|decimal(1) }} KB
                         • Uploaded {{ attachment.uploaded_at|timestamp_to_date }}
                     </span>
                 </div>

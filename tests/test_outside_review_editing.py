@@ -417,9 +417,10 @@ class El extends EventTarget {
 const document=new El(), window=new El(), els={};
 const get=document.getElementById=id=>els[id]??=new El();
 document.readyState='loading';
+document.documentElement={lang:'en'};
 const autoResizeTextarea=()=>{};
 const translation=load('shared_utils').match(/function _fillText[^]*?(?=\/\/ =+\n\/\/ HTML)/)[0];
-const {t,tn}=new Function('window', translation+'; return {t,tn}')(window);
+const {t,tn,money,decimalText}=new Function('window', 'document', translation+'; return {t,tn,money,decimalText}')(window, document);
 """
 
 

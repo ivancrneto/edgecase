@@ -90,6 +90,19 @@ def long_date(date) -> str:
         'month': gettext(date.strftime('%B')), 'day': f'{date:%d}', 'year': date.year}
 
 
+def short_date(date) -> str:
+    """2026-12-05, or 05/12/2026. For showing only: forms, scripts and file
+    names keep the first."""
+    return date.strftime('%Y-%m-%d' if get_language() == 'en' else '%d/%m/%Y')
+
+
+def decimal_text(number, places: int = 2, thousands: bool = False) -> str:
+    """1234.50, or 1.234,50. English groups thousands only when asked."""
+    if get_language() == 'en':
+        return f'{number:,.{places}f}' if thousands else f'{number:.{places}f}'
+    return f'{number:,.{places}f}'.translate({ord(','): '.', ord('.'): ','})
+
+
 def html_lang() -> str:
     """The language as the HTML lang attribute writes it."""
     return get_language().replace('_', '-')

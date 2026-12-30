@@ -12,8 +12,8 @@ import sqlcipher3 as sqlite3
 from decimal import Decimal
 
 from core.database import Database
-from core.i18n import gettext
-from core.money import format_currency, to_cents
+from core.i18n import gettext, short_date
+from core.money import get_currency_symbol, show_money, to_cents
 from core.file_numbers import FileNumberError, generate_file_number, preview_file_number
 
 # Initialize blueprint
@@ -31,6 +31,20 @@ def init_blueprint(database):
 # ============================================================================
 # HELPER FUNCTIONS
 # ============================================================================
+
+def show_time(stored, time_format):
+    """A stored time (2:30 PM or 14:30) as the 12/24-hour setting shows it;
+    anything else as typed."""
+    for form in ('%I:%M %p', '%H:%M'):
+        try:
+            time = datetime.strptime(stored or '', form)
+        except ValueError:
+            continue
+        if form == '%H:%M' and len(stored) < 5:    # "2:30" may be the afternoon
+            break
+        return f'{time:%H:%M}' if time_format == '24h' else f'{time:%I:%M %p}'.lstrip('0')
+    return stored
+
 
 def parse_time_to_seconds(time_str):
     """
@@ -589,7 +603,8 @@ def client_file(client_id):
     # now (unbilled), and what's still owing on statements already sent
     # (outstanding). Both reuse the data-layer Decimal helpers — no fresh money
     # math here.
-    currency_code = db.get_setting('currency', 'CAD')
+    currency = get_currency_symbol(db.get_setting('currency', 'CAD'))
+    time_format = db.get_setting('time_format', '12h')
     unbilled_total = db.get_unbilled_total(client_id)
     outstanding_balance = db.get_outstanding_balance(client_id)
     # Credit held on account across every payer scope for this client — money
@@ -598,9 +613,9 @@ def client_file(client_id):
     # itself to the next statement (see notes/Payment_Allocation_Plan.md), so
     # the label says so rather than leaving it looking like a stranded figure.
     credit_balance = db.get_client_credit_all_payers(client_id)
-    unbilled_display = format_currency(unbilled_total, currency_code)
-    outstanding_display = format_currency(outstanding_balance, currency_code)
-    credit_display = format_currency(credit_balance, currency_code)
+    unbilled_display = show_money(unbilled_total, currency, thousands=True)
+    outstanding_display = show_money(outstanding_balance, currency, thousands=True)
+    credit_display = show_money(credit_balance, currency, thousands=True)
     has_credit = to_cents(credit_balance) > 0
     # Guardian-billed minor: the unbilled figure is the full amount, which splits
     # across payers on the actual statement — flag it so the header can say so.
@@ -624,6 +639,7 @@ def client_file(client_id):
                          outstanding_display=outstanding_display,
                          credit_display=credit_display,
                          has_credit=has_credit,
+                         show_time=lambda stored: show_time(stored, time_format),
                          unbilled_is_zero=(unbilled_total == 0),
                          outstanding_is_zero=(outstanding_balance == 0),
                          has_guardians=has_guardians)
@@ -687,9 +703,9 @@ def retention_check():
     # Format dates for display
     from datetime import datetime
     for client in clients_due:
-        client['first_contact_display'] = datetime.fromtimestamp(client['first_contact']).strftime('%Y-%m-%d')
-        client['last_contact_display'] = datetime.fromtimestamp(client['last_contact']).strftime('%Y-%m-%d')
-        client['retain_until_display'] = datetime.fromtimestamp(client['retain_until']).strftime('%Y-%m-%d')
+        client['first_contact_display'] = short_date(datetime.fromtimestamp(client['first_contact']))
+        client['last_contact_display'] = short_date(datetime.fromtimestamp(client['last_contact']))
+        client['retain_until_display'] = short_date(datetime.fromtimestamp(client['retain_until']))
     
     return jsonify({'clients_due': clients_due})
 
@@ -734,10 +750,11 @@ def deleted_clients():
     # Format dates for display
     from datetime import datetime
     for client in deleted:
-        client['first_contact_display'] = datetime.fromtimestamp(client['first_contact']).strftime('%Y-%m-%d') if client['first_contact'] else '-'
-        client['last_contact_display'] = datetime.fromtimestamp(client['last_contact']).strftime('%Y-%m-%d') if client['last_contact'] else '-'
-        client['retain_until_display'] = datetime.fromtimestamp(client['retain_until']).strftime('%Y-%m-%d') if client['retain_until'] else '-'
-        client['deleted_at_display'] = datetime.fromtimestamp(client['deleted_at']).strftime('%Y-%m-%d %H:%M')
+        client['first_contact_display'] = short_date(datetime.fromtimestamp(client['first_contact'])) if client['first_contact'] else '-'
+        client['last_contact_display'] = short_date(datetime.fromtimestamp(client['last_contact'])) if client['last_contact'] else '-'
+        client['retain_until_display'] = short_date(datetime.fromtimestamp(client['retain_until'])) if client['retain_until'] else '-'
+        deleted = datetime.fromtimestamp(client['deleted_at'])
+        client['deleted_at_display'] = f'{short_date(deleted)} {deleted:%H:%M}'
     
     return render_template('deleted_clients.html', deleted=deleted)
 
@@ -766,8 +783,7 @@ def wait_list():
     for client in waiting:
         parts = [client['first_name'], client.get('middle_name'), client['last_name']]
         client['full_name'] = ' '.join(p for p in parts if p)
-        client['added_display'] = datetime.fromtimestamp(
-            client['waitlisted_at']).strftime('%Y-%m-%d')
+        client['added_display'] = short_date(datetime.fromtimestamp(client['waitlisted_at']))
         client['waiting_display'] = _waiting_for(client['waitlisted_at'], now)
 
     return render_template('wait_list.html', waiting=waiting)
