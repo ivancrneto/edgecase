@@ -109,7 +109,7 @@ msgstr ""
 "lembrar"
 
 msgid "To stop it,"
-msgstr "Para cancelar,"
+msgstr "Para interromper,"
 
 msgid "Too many failed attempts."
 msgstr "Muitas tentativas incorretas."
