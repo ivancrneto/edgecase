@@ -7,7 +7,7 @@ Handles income and expense tracking
 from flask import (Blueprint, render_template, request, redirect, url_for,
                    jsonify, send_file, after_this_request)
 from web.utils import (parse_date_from_form, get_today_date_parts,
-                       save_uploaded_files, private_pdf_dir)
+                       save_uploaded_files, private_pdf_dir, form_number, SaveRefused)
 from datetime import datetime
 from werkzeug.utils import secure_filename
 import sqlcipher3 as sqlite3
@@ -18,8 +18,10 @@ from core.database import Database
 from core.config import ATTACHMENTS_DIR, ASSETS_DIR
 from core.money import get_currency_symbol, money_float
 from pathlib import Path
+from web.blueprints.entries.saving import save_refused
 
 ledger_bp = Blueprint('ledger', __name__)
+ledger_bp.register_error_handler(SaveRefused, save_refused)
 
 # Database instance (set by init_blueprint)
 db = None
@@ -28,6 +30,12 @@ def init_blueprint(database):
     """Initialize blueprint with database instance"""
     global db
     db = database
+
+
+def _form_amounts():
+    # Read first, so that a refused amount leaves no payee or category behind
+    return {field: money_float(form_number(request.form.get(field)) or 0)
+            for field in ('total_amount', 'tax_amount')}
 
 
 # ============================================================================
@@ -151,6 +159,7 @@ def create_income():
     """Create new income entry."""
     
     if request.method == 'POST':
+        amounts = _form_amounts()
         # ledger_date is a DATE: local midnight, always. Newest-first within
         # a day comes from created_at (see get_all_ledger_entries), not from
         # smuggling the time of data entry into the transaction date.
@@ -167,8 +176,7 @@ def create_income():
             'ledger_type': 'income',
             'ledger_date': ledger_date_timestamp,
             'source': source,
-            'total_amount': money_float(request.form.get('total_amount', 0) or 0),
-            'tax_amount': money_float(request.form.get('tax_amount') or 0),
+            **amounts,
             'description': request.form.get('description', ''),
             'content': request.form.get('content', '')
         }
@@ -201,6 +209,7 @@ def edit_income(entry_id):
         return "Income entry not found", 404
     
     if request.method == 'POST':
+        amounts = _form_amounts()
         source = request.form.get('source', '').strip()
         
         # Add payor to suggestions if new
@@ -216,8 +225,7 @@ def edit_income(entry_id):
         income_data = {
             'ledger_date': ledger_date_timestamp,
             'source': source,
-            'total_amount': money_float(request.form.get('total_amount', 0) or 0),
-            'tax_amount': money_float(request.form.get('tax_amount') or 0),
+            **amounts,
             'description': request.form.get('description', ''),
             'content': request.form.get('content', '')
         }
@@ -303,6 +311,7 @@ def create_expense():
     """Create new expense entry."""
     
     if request.method == 'POST':
+        amounts = _form_amounts()
         payee_name = request.form.get('payee_name', '').strip()
         category_name = request.form.get('category_name', '').strip()
         
@@ -330,8 +339,7 @@ def create_expense():
             'ledger_date': ledger_date_timestamp,
             'payee_id': payee_id,
             'category_id': category_id,
-            'total_amount': money_float(request.form.get('total_amount', 0) or 0),
-            'tax_amount': money_float(request.form.get('tax_amount') or 0),
+            **amounts,
             'description': request.form.get('description', ''),
             'content': request.form.get('content', '')
         }
@@ -369,6 +377,7 @@ def edit_expense(entry_id):
         return "Expense entry not found", 404
     
     if request.method == 'POST':
+        amounts = _form_amounts()
         payee_name = request.form.get('payee_name', '').strip()
         category_name = request.form.get('category_name', '').strip()
         
@@ -394,8 +403,7 @@ def edit_expense(entry_id):
             'ledger_date': ledger_date_timestamp,
             'payee_id': payee_id,
             'category_id': category_id,
-            'total_amount': money_float(request.form.get('total_amount', 0) or 0),
-            'tax_amount': money_float(request.form.get('tax_amount') or 0),
+            **amounts,
             'description': request.form.get('description', ''),
             'content': request.form.get('content', '')
         }

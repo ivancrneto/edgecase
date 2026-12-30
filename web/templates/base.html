@@ -297,6 +297,7 @@
     <script>window.CURRENCY_SYMBOL = {{ currency_symbol|tojson }};</script>
     <script>window.TRANSLATIONS = {{ script_catalog()|tojson }};</script>
     <script src="{{ url_for('static', filename='js/shared_utils.js', v=static_v) }}"></script>
+    <script>localizeAmounts();</script>
 
     <!-- Choices.js for styled dropdowns -->
     <script src="{{ url_for('static', filename='js/choices.min.js', v=static_v) }}"></script>

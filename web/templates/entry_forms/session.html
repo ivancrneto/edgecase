@@ -172,7 +172,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             <div class="fee-field">
                 <label for="tax_rate">{{ _('Tax Rate') }}</label>
-                <input type="number" id="tax_rate" name="tax_rate" 
+                <input type="number" id="tax_rate" name="tax_rate" data-rate 
                     step="0.01" min="0" max="100"
                     value="{% if is_edit %}{{ '%.2f'|format(session.tax_rate if session.tax_rate is not none else 0) }}{% else %}{{ '%.2f'|format(default_tax_rate or 0) }}{% endif %}"
                     placeholder="13.00" {% if is_billed %}disabled{% endif %}>

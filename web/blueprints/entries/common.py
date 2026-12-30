@@ -12,6 +12,7 @@ from flask import Blueprint
 from core.config import DATA_ROOT
 from core.i18n import LANGUAGES, gettext
 from core.money import money_float
+from web.utils import form_number
 
 # Blueprint name MUST stay 'entries' — url_for('entries.<fn>') is used throughout
 # the templates, so the endpoint prefix cannot change.
@@ -34,28 +35,17 @@ def get_db():
 
 
 def safe_float(value, default=None):
-    """Safely convert form value to float, returning default if invalid."""
-    if not value:
-        return default
-    try:
-        return float(value)
-    except (ValueError, TypeError):
-        return default
+    """The number in a form field, or default when blank. Refuses the
+    save when it isn't a number (web.utils.form_number)."""
+    number = form_number(value)
+    return default if number is None else number
 
 
 def safe_money(value, default=None):
-    """Safely convert a form value to a cent-quantized float for storage.
-
-    Like safe_float, but for monetary amounts: the value is quantized to
-    cents via Decimal (core.money) so stored fees are always exact cent
-    quantities (CODE_REVIEW.md M1).
-    """
-    if not value:
-        return default
-    try:
-        return money_float(value)
-    except (ValueError, TypeError, ArithmeticError):
-        return default
+    """Like safe_float, quantized to cents, so that stored fees are always
+    exact cent quantities (CODE_REVIEW.md M1)."""
+    number = form_number(value)
+    return default if number is None else money_float(number)
 
 
 def safe_int(value, default=None):

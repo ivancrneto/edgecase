@@ -290,7 +290,7 @@ function updateMemberFees() {
                         <label>Tax Rate (%)</label>
                         <input type="number" 
                                name="tax_rate_${clientId}" 
-                               class="tax-rate"
+                               class="tax-rate" data-rate
                                step="0.01" 
                                min="0"
                                value="${defaultTax.toFixed(2)}"
@@ -314,6 +314,7 @@ function updateMemberFees() {
             </div>
         `;
     }).join('');
+    localizeAmounts(feesContainer);
 }
 
 /**
@@ -321,6 +322,7 @@ function updateMemberFees() {
  * @param {HTMLInputElement} input - The input element to format
  */
 function formatToTwoDecimals(input) {
+    if (!input.checkValidity()) return;     // left as typed, for the form to refuse
     const value = parseFloat(input.value) || 0;
     input.value = value.toFixed(2);
 }

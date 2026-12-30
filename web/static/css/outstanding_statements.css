@@ -241,7 +241,7 @@
     margin-bottom: 0.5rem;
 }
 
-.payment-modal input[type="number"] {
+.payment-modal input:is([type="number"], .amount) {
     width: 100%;
     padding: 0.75rem;
     border: 2px solid #DEE2E6;
@@ -252,7 +252,7 @@
     margin-bottom: 1rem;
 }
 
-.payment-modal input[type="number"]:focus {
+.payment-modal input:is([type="number"], .amount):focus {
     outline: none;
     border-color: #1F8F74;
     box-shadow: 0 0 0 3px rgba(31,143,116,0.06);
@@ -447,7 +447,7 @@ body.parchment .generate-section { border-color: #8b7355; }
    (min-height 46px + padding, so ~48px actual). Elsewhere pickers only ever
    sit beside other pickers. Both are pinned here to the app's 50px input
    convention — fixed height, not min-height, so padding can't push one out. */
-.payment-fields input[type="number"],
+.payment-fields input:is([type="number"], .amount),
 .payment-fields .picker-display {
     height: 50px;
     min-height: 50px;

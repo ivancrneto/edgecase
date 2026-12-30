@@ -750,6 +750,7 @@ function renderAllocationRows(data) {
             </td>
         </tr>
     `).join('');
+    localizeAmounts(tbody);
 }
 
 /**
@@ -867,6 +868,14 @@ function confirmPayment() {
         errorBox.textContent = message;
         errorBox.style.display = 'block';
     };
+
+    // Unreadable text has no value, and would count as nothing applied
+    const unreadable = [document.getElementById('payment-amount'), ...document.querySelectorAll('.allocation-input')]
+        .find((input) => input.validity.badInput || input.validity.customError);
+    if (unreadable) {
+        unreadable.reportValidity();
+        return;
+    }
 
     const amount = parseFloat(document.getElementById('payment-amount').value);
     if (isNaN(amount) || amount <= 0) {
