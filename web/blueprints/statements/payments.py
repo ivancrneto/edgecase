@@ -6,7 +6,7 @@ from flask import request, jsonify
 from datetime import datetime
 import calendar
 import time
-from core.i18n import short_date
+from core.i18n import gettext, short_date
 from core.money import dec, format_currency, quantize_cents, money_float, to_cents
 from core.billing import apply_payment, propose_allocation
 from web.blueprints.statements.common import statements_bp, get_db
@@ -40,7 +40,7 @@ def _payer_scope(cursor, portion_id):
     scope['client_name'] = ' '.join(name_parts)
 
     guardian = scope['guardian_number']
-    scope['payer_label'] = f"Guardian {guardian}" if guardian else None
+    scope['payer_label'] = gettext('Guardian %(n)s') % {'n': guardian} if guardian else None
     return scope
 
 
@@ -84,14 +84,14 @@ def payment_proposal():
 
     portion_id = request.args.get('portion_id', type=int)
     if not portion_id:
-        return jsonify({'success': False, 'error': 'portion_id required'}), 400
+        return jsonify({'success': False, 'error': gettext('portion_id required')}), 400
 
     conn = db.connect()
     cursor = conn.cursor()
 
     scope = _payer_scope(cursor, portion_id)
     if not scope:
-        return jsonify({'success': False, 'error': 'Portion not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Portion not found')}), 404
 
     portions = db.get_client_outstanding_portions(
         scope['client_id'], scope['guardian_number'])
@@ -157,28 +157,28 @@ def record_payment():
     notes = (data.get('notes') or '').strip()
 
     if not portion_id or payment_amount is None:
-        return jsonify({'success': False, 'error': 'Missing required fields'}), 400
+        return jsonify({'success': False, 'error': gettext('Missing required fields')}), 400
 
     try:
         payment_amount = quantize_cents(payment_amount)
     except Exception:
-        return jsonify({'success': False, 'error': 'Invalid payment amount'}), 400
+        return jsonify({'success': False, 'error': gettext('Invalid payment amount')}), 400
 
     if to_cents(payment_amount) <= 0:
         return jsonify({'success': False,
-                        'error': 'Payment amount must be positive'}), 400
+                        'error': gettext('Payment amount must be positive')}), 400
 
     try:
         ledger_date = _parse_payment_date(data.get('payment_date'))
     except (ValueError, IndexError, TypeError):
-        return jsonify({'success': False, 'error': 'Invalid payment date'}), 400
+        return jsonify({'success': False, 'error': gettext('Invalid payment date')}), 400
 
     conn = db.connect()
     cursor = conn.cursor()
 
     scope = _payer_scope(cursor, portion_id)
     if not scope:
-        return jsonify({'success': False, 'error': 'Portion not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Portion not found')}), 404
 
     open_portions = db.get_client_outstanding_portions(
         scope['client_id'], scope['guardian_number'])
@@ -202,16 +202,16 @@ def record_payment():
             amount = quantize_cents(allocation.get('amount'))
         except Exception:
             return jsonify({'success': False,
-                            'error': 'Invalid allocation amount'}), 400
+                            'error': gettext('Invalid allocation amount')}), 400
 
         if to_cents(amount) == 0:
             continue
         if to_cents(amount) < 0:
             return jsonify({'success': False,
-                            'error': 'Allocation amounts cannot be negative'}), 400
+                            'error': gettext('Allocation amounts cannot be negative')}), 400
         if target_id in seen:
             return jsonify({'success': False,
-                            'error': 'Duplicate allocation for one statement'}), 400
+                            'error': gettext('Duplicate allocation for one statement')}), 400
         seen.add(target_id)
 
         portion = by_id.get(target_id)
@@ -221,22 +221,21 @@ def record_payment():
             # another's portion.
             return jsonify({
                 'success': False,
-                'error': 'Statement is not open for this payer'}), 400
+                'error': gettext('Statement is not open for this payer')}), 400
 
         if to_cents(amount) > to_cents(portion['amount_owing']):
             # amount_paid must never exceed amount_due; every outstanding
             # calculation downstream depends on it.
             return jsonify({
                 'success': False,
-                'error': 'Allocation exceeds the amount outstanding on a '
-                         'statement'}), 400
+                'error': gettext('Allocation exceeds the amount outstanding on a statement')}), 400
 
         cleaned.append((portion, amount))
         allocated_total += amount
 
     if to_cents(allocated_total) > to_cents(payment_amount):
         return jsonify({'success': False,
-                        'error': 'Allocations exceed the payment amount'}), 400
+                        'error': gettext('Allocations exceed the payment amount')}), 400
 
     remainder = quantize_cents(payment_amount - allocated_total)
 
@@ -309,7 +308,7 @@ def record_payment():
     except Exception as e:
         conn.rollback()
         return jsonify({'success': False,
-                        'error': f'Database error: {str(e)}'}), 500
+                        'error': gettext('Database error: %(error)s') % {'error': e}}), 500
 
     return jsonify({
         'success': True,
@@ -340,7 +339,7 @@ def reverse_payment():
     entry_id = data.get('entry_id')
 
     if not entry_id:
-        return jsonify({'success': False, 'error': 'entry_id required'}), 400
+        return jsonify({'success': False, 'error': gettext('entry_id required')}), 400
 
     conn = db.connect()
     cursor = conn.cursor()
@@ -353,14 +352,14 @@ def reverse_payment():
     entry = cursor.fetchone()
 
     if not entry:
-        return jsonify({'success': False, 'error': 'Entry not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Entry not found')}), 404
 
     columns = [col[0] for col in cursor.description]
     entry = dict(zip(columns, entry))
 
     if entry['class'] != 'income' or entry['ledger_type'] != 'income':
         return jsonify({'success': False,
-                        'error': 'Only income entries can be reversed'}), 400
+                        'error': gettext('Only income entries can be reversed')}), 400
 
     # ---- get allocations ---------------------------------------------------
     cursor.execute("""
@@ -375,8 +374,7 @@ def reverse_payment():
         # No allocations — this is a manual income entry or an unresolved
         # legacy entry. Let the existing delete path handle it.
         return jsonify({'success': False,
-                        'error': 'This entry has no payment allocations. '
-                                 'Use Delete Entry instead.'}), 400
+                        'error': gettext('This entry has no payment allocations. Use Delete Entry instead.')}), 400
 
     # ---- check for consumed credit -----------------------------------------
     consumed = [a for a in allocations if a['is_credit']]
@@ -394,11 +392,11 @@ def reverse_payment():
             row = cursor.fetchone()
             if row:
                 stmt_descriptions.append(row[0])
-        stmt_label = ', '.join(stmt_descriptions) if stmt_descriptions else 'a later statement'
+        stmt_label = ', '.join(stmt_descriptions) if stmt_descriptions else gettext('a later statement')
         return jsonify({
             'success': False,
-            'error': f'Cannot reverse: credit from this payment has already '
-                     f'been applied to {stmt_label}.'
+            'error': gettext('Cannot reverse: credit from this payment has already been applied to %(statement)s.')
+                     % {'statement': stmt_label}
         }), 409
 
     # ---- unwind portions ---------------------------------------------------
@@ -469,7 +467,7 @@ def reverse_payment():
     except Exception as e:
         conn.rollback()
         return jsonify({'success': False,
-                        'error': f'Database error: {str(e)}'}), 500
+                        'error': gettext('Database error: %(error)s') % {'error': e}}), 500
 
     return jsonify({
         'success': True,
@@ -488,7 +486,7 @@ def write_off_statement():
     note = data.get('note', '')
     
     if not portion_id or not reason:
-        return jsonify({'success': False, 'error': 'Missing required fields'}), 400
+        return jsonify({'success': False, 'error': gettext('Missing required fields')}), 400
     
     conn = db.connect()
     cursor = conn.cursor()
@@ -507,7 +505,7 @@ def write_off_statement():
     
     row = cursor.fetchone()
     if not row:
-        return jsonify({'success': False, 'error': 'Statement portion not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Statement portion not found')}), 404
     
     columns = [col[0] for col in cursor.description]
     portion = dict(zip(columns, row))
@@ -517,9 +515,9 @@ def write_off_statement():
     if portion['status'] not in ('ready', 'sent', 'partial'):
         return jsonify({
             'success': False,
-            'error': 'This statement has already been '
-                     + ('written off.' if portion['status'] == 'written_off'
-                        else 'settled.')}), 409
+            'error': gettext('This statement has already been written off.')
+                     if portion['status'] == 'written_off'
+                     else gettext('This statement has already been settled.')}), 409
     
     amount_owing = quantize_cents(
         dec(portion['amount_due']) - dec(portion['amount_paid']))
@@ -535,9 +533,9 @@ def write_off_statement():
             conn.rollback()
             return jsonify({
                 'success': False,
-                'error': "Part of what was paid on this statement can't be traced "
-                         "to a payment, so it can't be moved to the client's "
-                         "credit. Nothing was changed."}), 409
+                'error': gettext("Part of what was paid on this statement can't be traced "
+                                 "to a payment, so it can't be moved to the client's "
+                                 "credit. Nothing was changed.")}), 409
         cursor.execute("UPDATE statement_portions SET amount_paid = 0 WHERE id = ?",
                        (portion_id,))
         amount_owing = quantize_cents(dec(portion['amount_due']))

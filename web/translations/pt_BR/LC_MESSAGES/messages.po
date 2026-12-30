@@ -11,6 +11,16 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
 #, python-format
+msgid " (%(n)s portion)"
+msgid_plural " (%(n)s portions)"
+msgstr[0] " (%(n)s parte)"
+msgstr[1] " (%(n)s partes)"
+
+#, python-format
+msgid " · %(amount)s on account"
+msgstr " · %(amount)s de crédito em conta"
+
+#, python-format
 msgid "\"%(text)s\" is not an amount."
 msgstr "\"%(text)s\" não é um valor válido."
 
@@ -80,15 +90,46 @@ msgid_plural "%(n)s more characters needed."
 msgstr[0] "Falta %(n)s caractere."
 msgstr[1] "Faltam %(n)s caracteres."
 
+#, python-format
+msgid ""
+"%(n)s unbilled entry from before this range (earliest %(date)s). Widen "
+"the range start to include it."
+msgid_plural ""
+"%(n)s unbilled entries from before this range (earliest %(date)s). Widen "
+"the range start to include them."
+msgstr[0] ""
+"%(n)s registro a faturar anterior a este período (o mais antigo é de "
+"%(date)s). Antecipe a data inicial para incluí-lo."
+msgstr[1] ""
+"%(n)s registros a faturar anteriores a este período (o mais antigo é de "
+"%(date)s). Antecipe a data inicial para incluí-los."
+
 msgid "(613) 555-1234"
 msgstr "(11) 91234-5678"
 
 msgid "(Not set - configure above)"
 msgstr "(Não definido: configure acima)"
 
+msgid "(no email on file — Mail will open without a recipient)"
+msgstr "(sem e-mail cadastrado: o Mail vai abrir sem destinatário)"
+
 #, python-format
 msgid "+ %(rate)s tax"
 msgstr "+ %(rate)s de imposto"
+
+#, python-format
+msgid ". %(amount)s is held as credit on the client's account."
+msgstr ". %(amount)s ficam como crédito na conta do cliente."
+
+#, python-format
+msgid ""
+". No statement for %(names)s — credits exceed charges for this period, so"
+" those entries stay unbilled and will appear on the next statement that "
+"covers them."
+msgstr ""
+". Nenhum extrato para %(names)s: os créditos são maiores que as cobranças"
+" neste período. Esses registros continuam a faturar e vão aparecer no "
+"próximo extrato que os incluir."
 
 msgid ""
 "123 Main Street\n"
@@ -100,6 +141,16 @@ msgstr ""
 "Apto. 45\n"
 "São Paulo, SP 01000-000\n"
 "Brasil"
+
+#, python-format
+msgid ""
+"<strong>Amount received is %(amount)s, but only %(applied)s is applied to"
+" statements.</strong> The other %(leftover)s would be held as credit on "
+"the client's account."
+msgstr ""
+"<strong>O valor recebido é %(amount)s, mas só %(applied)s foram aplicados"
+" a extratos.</strong> Os outros %(leftover)s ficariam como crédito na "
+"conta do cliente."
 
 msgid "A file number is required."
 msgstr "Informe o número do prontuário."
@@ -152,6 +203,9 @@ msgstr "Registro de falta"
 msgid "Absence not found"
 msgstr "Falta não encontrada"
 
+msgid "Actions"
+msgstr "Ações"
+
 msgid "Active"
 msgstr "Ativo"
 
@@ -163,6 +217,9 @@ msgstr "Adicionar cliente"
 
 msgid "Add New Client"
 msgstr "Adicionar novo cliente"
+
+msgid "Add Payment"
+msgstr "Adicionar pagamento"
 
 msgid "Add contact information"
 msgstr "Adicione as informações de contato"
@@ -207,8 +264,35 @@ msgstr "Administrativo"
 msgid "Affect"
 msgstr "Afeto"
 
+msgid "All"
+msgstr "Todos"
+
+msgid "All Statuses"
+msgstr "Todas as situações"
+
+msgid "Allocation amounts cannot be negative"
+msgstr "O valor aplicado não pode ser negativo"
+
+msgid "Allocation exceeds the amount outstanding on a statement"
+msgstr "O valor aplicado é maior que o valor em aberto de um extrato"
+
+msgid "Allocations exceed the payment amount"
+msgstr "O total aplicado é maior que o pagamento"
+
 msgid "Already had a practice on this computer?"
 msgstr "Já tinha um consultório neste computador?"
+
+msgid "Amount"
+msgstr "Valor"
+
+msgid "Amount received"
+msgstr "Valor recebido"
+
+msgid "Amounts applied to a statement cannot be negative."
+msgstr "O valor aplicado a um extrato não pode ser negativo."
+
+msgid "An amount applied is more than that statement has outstanding."
+msgstr "Um dos valores aplicados é maior que o valor em aberto do extrato."
 
 msgid "An error occurred while deleting clients."
 msgstr "Ocorreu um erro ao excluir os clientes."
@@ -224,6 +308,31 @@ msgstr "Outras informações relevantes sobre o cliente..."
 
 msgid "Any unsaved work may be lost."
 msgstr "O que não foi salvo pode ser perdido."
+
+msgid "AppleScript email failed. Falling back to mailto..."
+msgstr "O envio pelo Mail falhou. Abrindo o e-mail de outra forma..."
+
+#, python-format
+msgid "AppleScript email failed: %(error)s"
+msgstr "O envio pelo Mail falhou: %(error)s"
+
+msgid "Applied"
+msgstr "Aplicado"
+
+#, python-format
+msgid "Applied %(applied)s of %(amount)s."
+msgstr "%(applied)s aplicados de %(amount)s."
+
+#, python-format
+msgid "Applied %(applied)s · %(credit)s held as credit on the client's account."
+msgstr "%(applied)s aplicados · %(credit)s ficam como crédito na conta do cliente."
+
+#, python-format
+msgid "Applied %(applied)s, which is more than the %(amount)s received."
+msgstr "Foram aplicados %(applied)s, mais que os %(amount)s recebidos."
+
+msgid "Applies to"
+msgstr "Aplicar a"
 
 msgid "Appointment"
 msgstr "Agendamento"
@@ -305,6 +414,9 @@ msgstr "Começar configuração"
 msgid "Begin upgrade"
 msgstr "Começar atualização"
 
+msgid "Billing Error"
+msgstr "Erro de cobrança"
+
 msgid "Blunted"
 msgstr "Embotado"
 
@@ -348,6 +460,14 @@ msgstr "Taxa de cancelamento"
 msgid "Cannot read attachment: file may be corrupted (%(error)s)"
 msgstr "Não foi possível ler o anexo: o arquivo pode estar corrompido (%(error)s)"
 
+#, python-format
+msgid ""
+"Cannot reverse: credit from this payment has already been applied to "
+"%(statement)s."
+msgstr ""
+"Não é possível estornar: o crédito deste pagamento já foi usado em "
+"%(statement)s."
+
 msgid ""
 "Cannot select \"Text Message\" as preferred contact if Text Number is "
 "\"None (no texting)\""
@@ -369,6 +489,9 @@ msgstr "Tipo"
 
 msgid "Cleared"
 msgstr "Apagado"
+
+msgid "Client"
+msgstr "Cliente"
 
 msgid "Client File"
 msgstr "Prontuário do cliente"
@@ -401,6 +524,10 @@ msgstr "Cliente não encontrado"
 msgid "Clients"
 msgstr "Clientes"
 
+#, python-format
+msgid "Clients with Unbilled Sessions (%(n)s)"
+msgstr "Clientes com sessões a faturar (%(n)s)"
+
 msgid "Close EdgeCase and reopen it to finish."
 msgstr "Feche o EdgeCase e abra de novo para concluir."
 
@@ -418,6 +545,9 @@ msgstr "Comunicação não encontrada"
 
 msgid "Compact"
 msgstr "Compacto"
+
+msgid "Confirm"
+msgstr "Confirmar"
 
 msgid "Confirm Password"
 msgstr "Confirmar senha"
@@ -514,6 +644,12 @@ msgstr "Data"
 msgid "Date of Birth"
 msgstr "Data de nascimento"
 
+msgid "Date range required"
+msgstr "Informe o período"
+
+msgid "Date received"
+msgstr "Data do recebimento"
+
 msgid "Day"
 msgstr "Dia"
 
@@ -596,6 +732,9 @@ msgstr "Baixado"
 
 msgid "Draft"
 msgstr "Rascunho"
+
+msgid "Duplicate allocation for one statement"
+msgstr "O mesmo extrato aparece duas vezes"
 
 msgid "Duration"
 msgstr "Duração"
@@ -709,6 +848,9 @@ msgstr ""
 "Informe o contato principal (e-mail, telefone, forma preferida) nos "
 "campos de contato acima. Esta seção serve só para dividir a cobrança."
 
+msgid "Enter the amount received."
+msgstr "Informe o valor recebido."
+
 msgid "Enter your master password to continue"
 msgstr "Digite sua senha mestra para continuar"
 
@@ -740,6 +882,30 @@ msgstr "Erro ao excluir o anexo"
 msgid "Error deleting client: %(error)s"
 msgstr "Erro ao excluir o cliente: %(error)s"
 
+msgid "Error generating statement"
+msgstr "Erro ao gerar o extrato"
+
+msgid "Error generating statements"
+msgstr "Erro ao gerar os extratos"
+
+msgid "Error loading email preview"
+msgstr "Erro ao carregar o e-mail"
+
+msgid "Error loading outstanding statements for this client"
+msgstr "Erro ao carregar os extratos em aberto deste cliente"
+
+msgid "Error marking statement as sent"
+msgstr "Erro ao marcar o extrato como enviado"
+
+msgid "Error recording payment"
+msgstr "Erro ao registrar o pagamento"
+
+msgid "Error searching for unbilled sessions"
+msgstr "Erro ao buscar sessões a faturar"
+
+msgid "Error writing off statement"
+msgstr "Erro ao baixar o extrato"
+
 msgid "Error:"
 msgstr "Erro:"
 
@@ -750,8 +916,14 @@ msgstr "Erro: %(error)s"
 msgid "Euphoric"
 msgstr "Eufórico"
 
+msgid "Explanation"
+msgstr "Explicação"
+
 msgid "Export"
 msgstr "Exportar"
+
+msgid "Falling back to mailto..."
+msgstr "Abrindo o e-mail de outra forma..."
 
 msgid "Family"
 msgstr "Família"
@@ -804,11 +976,17 @@ msgstr "Preencha dois campos quaisquer: o terceiro é calculado automaticamente.
 msgid "Fill in Session Details First"
 msgstr "Preencha antes os dados da sessão"
 
+msgid "Filter"
+msgstr "Filtro"
+
 #, python-format
 msgid "Filter: %(n)s type"
 msgid_plural "Filter: %(n)s types"
 msgstr[0] "Filtro: %(n)s tipo"
 msgstr[1] "Filtro: %(n)s tipos"
+
+msgid "Find Unbilled"
+msgstr "Buscar a faturar"
 
 msgid "First Name"
 msgstr "Nome"
@@ -844,17 +1022,42 @@ msgstr "Formato"
 msgid "Fr"
 msgstr "sex"
 
+msgid "From"
+msgstr "De"
+
 msgid "From Client"
 msgstr "Do cliente"
 
 msgid "Gender"
 msgstr "Gênero"
 
+msgid "Generate New Statements"
+msgstr "Gerar novos extratos"
+
+msgid "Generate Statements"
+msgstr "Gerar extratos"
+
+msgid "Generate and track client statements"
+msgstr "Gere e acompanhe os extratos dos clientes"
+
+#, python-format
+msgid "Generated %(n)s statement"
+msgid_plural "Generated %(n)s statements"
+msgstr[0] "%(n)s extrato gerado"
+msgstr[1] "%(n)s extratos gerados"
+
+msgid "Generating..."
+msgstr "Gerando..."
+
 msgid "Go to Link Groups"
 msgstr "Ir para os vínculos"
 
 msgid "Group"
 msgstr "Grupo"
+
+#, python-format
+msgid "Guardian %(n)s"
+msgstr "Responsável %(n)s"
 
 msgid "Guardian 1 Address"
 msgstr "Endereço do responsável 1"
@@ -937,6 +1140,22 @@ msgstr ""
 "Se ela for perdida ou exposta, gere uma nova em Configurações.\n"
 "Isso invalida esta imediatamente."
 
+#, python-format
+msgid ""
+"If the client paid %(applied)s: change <em>Amount received</em> to "
+"%(applied)s."
+msgstr ""
+"Se o cliente pagou %(applied)s: mude o <em>Valor recebido</em> para "
+"%(applied)s."
+
+#, python-format
+msgid ""
+"If the client really paid %(amount)s: press Confirm again to hold "
+"%(leftover)s as credit."
+msgstr ""
+"Se o cliente pagou mesmo %(amount)s: clique em Confirmar de novo para "
+"manter %(leftover)s como crédito."
+
 msgid ""
 "If you ever forget your master password, this key is the only way back "
 "into your records. It is not stored anywhere — if you lose both this and "
@@ -996,11 +1215,27 @@ msgstr "Intenso"
 msgid "Internal Note"
 msgstr "Nota interna"
 
+msgid "Invalid allocation amount"
+msgstr "Valor aplicado inválido"
+
+#, python-format
+msgid "Invalid date format: %(error)s"
+msgstr "Data inválida: %(error)s"
+
 msgid "Invalid date: please enter the absence date as YYYY-MM-DD."
 msgstr "Data inválida: informe a data da falta no formato AAAA-MM-DD."
 
 msgid "Invalid date: please enter the item date as YYYY-MM-DD."
 msgstr "Data inválida: informe a data do item no formato AAAA-MM-DD."
+
+msgid "Invalid payment amount"
+msgstr "Valor de pagamento inválido"
+
+msgid "Invalid payment date"
+msgstr "Data de pagamento inválida"
+
+msgid "Invalid request data"
+msgstr "Dados inválidos"
 
 msgid ""
 "It opens with the master password that was in use when the backup was "
@@ -1103,6 +1338,13 @@ msgstr "Sair"
 msgid "Long enough."
 msgstr "Tamanho suficiente."
 
+msgid ""
+"Mail did not respond within 60 seconds. If macOS showed a \"allow "
+"EdgeCase to control Mail\" dialog, answer it and try again."
+msgstr ""
+"O Mail não respondeu em 60 segundos. Se o macOS perguntou se o EdgeCase "
+"pode controlar o Mail, responda e tente de novo."
+
 msgid "Manage"
 msgstr "Gerenciar"
 
@@ -1120,6 +1362,9 @@ msgstr "maio"
 
 msgid "Meeting Link"
 msgstr "Link da videoconferência"
+
+msgid "Message"
+msgstr "Mensagem"
 
 msgid "Method of communication"
 msgstr "Meio de comunicação"
@@ -1150,6 +1395,9 @@ msgstr "Faltam informações"
 
 msgid "Missing Required Information"
 msgstr "Faltam informações obrigatórias"
+
+msgid "Missing required fields"
+msgstr "Faltam campos obrigatórios"
 
 msgid "Mo"
 msgstr "seg"
@@ -1190,11 +1438,37 @@ msgstr "Nenhum registro ainda."
 msgid "No File Selected"
 msgstr "Nenhum arquivo escolhido"
 
+msgid "No Outstanding Statements"
+msgstr "Nenhum extrato em aberto"
+
+msgid "No Selection"
+msgstr "Nada selecionado"
+
 msgid "No clients selected"
 msgstr "Nenhum cliente selecionado"
 
+msgid ""
+"No ledger entry will be created. The unpaid amount was never counted as "
+"income."
+msgstr ""
+"Nada será lançado no livro-caixa. O valor não pago nunca foi contado como"
+" receita."
+
 msgid "No recovery key recorded."
 msgstr "Nenhuma chave de recuperação registrada."
+
+#, python-format
+msgid ""
+"No statements were generated. For %(client)s, the guardians' shares don't"
+" add up to the price of: %(items)s. Open the item, correct the split, and"
+" try again."
+msgstr ""
+"Nenhum extrato foi gerado. Para %(client)s, as partes dos responsáveis "
+"não somam o preço de: %(items)s. Abra o item, corrija a divisão e tente "
+"de novo."
+
+msgid "No unbilled sessions found for the selected date range."
+msgstr "Nenhuma sessão a faturar no período escolhido."
 
 msgid "None"
 msgstr "Nenhum"
@@ -1229,6 +1503,9 @@ msgstr "Anotações (opcional)"
 msgid "Nothing is lost"
 msgstr "Nada foi perdido"
 
+msgid "Nothing outstanding — the full amount will be held as credit."
+msgstr "Nada em aberto: o valor inteiro ficará como crédito."
+
 msgid "November"
 msgstr "novembro"
 
@@ -1243,6 +1520,9 @@ msgstr "Atualização de segurança, feita uma única vez"
 
 msgid "One-time setup"
 msgstr "Configuração feita uma única vez"
+
+msgid "Only income entries can be reversed"
+msgstr "Só receitas podem ser estornadas"
 
 msgid "Open the saved version"
 msgstr "Abrir a versão salva"
@@ -1259,14 +1539,38 @@ msgstr "Opcional: se ficar em branco, será a data de hoje"
 msgid "Or cancel the restore"
 msgstr "Ou cancele a restauração"
 
+msgid "Other"
+msgstr "Outro"
+
 msgid "Outstanding"
 msgstr "Em aberto"
+
+msgid "Outstanding Statements"
+msgstr "Extratos em aberto"
 
 msgid "Overdue (30+ days)"
 msgstr "Em atraso (30+ dias)"
 
+#, python-format
+msgid "PDF generation failed: %(error)s"
+msgstr "Erro ao gerar o PDF: %(error)s"
+
 msgid "Paid / Up to date"
 msgstr "Pago / Em dia"
+
+msgid ""
+"Part of what was paid on this statement can't be traced to a payment, so "
+"it can't be moved to the client's credit. Nothing was changed."
+msgstr ""
+"Parte do que foi pago neste extrato não corresponde a nenhum pagamento "
+"registrado, então não pode voltar para o crédito do cliente. Nada foi "
+"alterado."
+
+msgid "Partial"
+msgstr "Parciais"
+
+msgid "Partial Payment"
+msgstr "Pagamento parcial"
 
 msgid "Password"
 msgstr "Senha"
@@ -1281,8 +1585,14 @@ msgstr "As senhas ainda não coincidem."
 msgid "Passwords don't match"
 msgstr "As senhas não coincidem"
 
+msgid "Payment amount must be positive"
+msgstr "O valor do pagamento deve ser maior que zero"
+
 msgid "Payment pending"
 msgstr "Pagamento pendente"
+
+msgid "Payment recorded"
+msgstr "Pagamento registrado"
 
 msgid "Pays (%)"
 msgstr "Paga (%)"
@@ -1309,6 +1619,9 @@ msgstr "Confirme que você salvou sua chave de recuperação."
 msgid "Please enter a non-zero price."
 msgstr "Informe um preço diferente de zero."
 
+msgid "Please explain..."
+msgstr "Explique..."
+
 msgid ""
 "Please fill in the required session details (date, time, modality, "
 "format, duration) before using AI Scribe."
@@ -1322,11 +1635,26 @@ msgstr "Entre novamente para continuar."
 msgid "Please provide a reason for this redaction."
 msgstr "Informe o motivo desta supressão."
 
+msgid "Please provide an explanation"
+msgstr "Informe uma explicação"
+
+msgid "Please provide an explanation. No ledger entry will be created."
+msgstr "Informe uma explicação. Nada será lançado no livro-caixa."
+
 msgid "Please select a file before adding another upload row."
 msgstr "Escolha um arquivo antes de adicionar outra linha."
 
+msgid "Please select a reason"
+msgstr "Escolha um motivo"
+
+msgid "Please select at least one client"
+msgstr "Selecione pelo menos um cliente"
+
 msgid "Please wait..."
 msgstr "Aguarde..."
+
+msgid "Portion not found"
+msgstr "Extrato não encontrado"
 
 msgid "Practice Management for Independent Therapists"
 msgstr "Gestão de consultório para terapeutas independentes"
@@ -1365,14 +1693,23 @@ msgstr "Pro bono (sem cobrança, com número)"
 msgid "Profile"
 msgstr "Perfil"
 
+msgid "Ready"
+msgstr "Prontos"
+
 msgid "Ready for Deletion"
 msgstr "Pronto para exclusão"
+
+msgid "Ready to Send"
+msgstr "Prontos para enviar"
 
 msgid "Reason"
 msgstr "Motivo"
 
 msgid "Recipient"
 msgstr "Destinatário"
+
+msgid "Record Payment"
+msgstr "Registrar pagamento"
 
 msgid "Recovery Key"
 msgstr "Chave de recuperação"
@@ -1425,6 +1762,9 @@ msgstr "Dentro do período de guarda"
 msgid "Retention Period:"
 msgstr "Período de guarda:"
 
+msgid "Review Email Before Sending"
+msgstr "Revise o e-mail antes de enviar"
+
 msgid "Review Later"
 msgstr "Revisar depois"
 
@@ -1467,6 +1807,9 @@ msgstr "Salvar sessão"
 msgid "Save Upload"
 msgstr "Salvar arquivos"
 
+msgid "Saving..."
+msgstr "Salvando..."
+
 msgid "Scheduled Deletion:"
 msgstr "Exclusão prevista:"
 
@@ -1475,6 +1818,9 @@ msgstr "Buscar clientes..."
 
 msgid "Search entries..."
 msgstr "Buscar registros..."
+
+msgid "Search statements..."
+msgstr "Buscar extratos..."
 
 #, python-format
 msgid "Second Guardian (%(percent)s%%):"
@@ -1486,11 +1832,17 @@ msgstr "Segundo responsável"
 msgid "Securing your practice"
 msgstr "Protegendo seu consultório"
 
+msgid "Select All"
+msgstr "Selecionar todos"
+
 msgid "Select Hour"
 msgstr "Escolha a hora"
 
 msgid "Select Minutes"
 msgstr "Escolha os minutos"
+
+msgid "Select a reason..."
+msgstr "Escolha um motivo..."
 
 msgid "Select date"
 msgstr "Escolha a data"
@@ -1516,8 +1868,20 @@ msgstr "Escolha o tipo"
 msgid "Select..."
 msgstr "Selecione..."
 
+msgid "Send Email"
+msgstr "Enviar e-mail"
+
 msgid "Send intake forms"
 msgstr "Enviar formulários de admissão"
+
+msgid "Send via Email"
+msgstr "Enviar por e-mail"
+
+msgid "Sending..."
+msgstr "Enviando..."
+
+msgid "Sent"
+msgstr "Enviados"
 
 msgid "September"
 msgstr "setembro"
@@ -1609,6 +1973,21 @@ msgstr "Origem: %(source)s"
 msgid "Starting Session Number"
 msgstr "Número inicial de sessões"
 
+msgid "Statement"
+msgstr "Extrato"
+
+msgid "Statement is not open for this payer"
+msgstr "Este extrato não está em aberto para este pagador"
+
+msgid "Statement not found"
+msgstr "Extrato não encontrado"
+
+msgid "Statement portion not found"
+msgstr "Extrato não encontrado"
+
+msgid "Statement written off"
+msgstr "Extrato baixado"
+
 msgid "Statements"
 msgstr "Extratos"
 
@@ -1618,6 +1997,9 @@ msgid ""
 msgstr ""
 "Os extratos e registros de pagamento deste cliente mostrarão seu número "
 "de credenciamento no convênio escolhido."
+
+msgid "Status"
+msgstr "Situação"
 
 msgid "Status/Type"
 msgstr "Situação/Tipo"
@@ -1630,6 +2012,12 @@ msgstr "Continuar conectado"
 
 msgid "Su"
 msgstr "dom"
+
+msgid "Subject"
+msgstr "Assunto"
+
+msgid "Success"
+msgstr "Pronto"
 
 msgid "Suicide/Violence Risk"
 msgstr "Risco de suicídio/violência"
@@ -1667,6 +2055,20 @@ msgstr "Isto não foi salvo"
 msgid "The EdgeCase server has stopped. Please restart it to continue."
 msgstr "O servidor do EdgeCase parou. Inicie-o novamente para continuar."
 
+#, python-format
+msgid ""
+"The To date (%(end)s) is before the From date (%(start)s). Pick a To date"
+" on or after the From date."
+msgstr ""
+"A data final (%(end)s) é anterior à data inicial (%(start)s). Escolha uma"
+" data final igual ou posterior à inicial."
+
+msgid "The To date is before the From date."
+msgstr "A data final é anterior à data inicial."
+
+msgid "The amounts applied add up to more than the payment received."
+msgstr "A soma dos valores aplicados é maior que o pagamento recebido."
+
 msgid ""
 "The automatic backup could not be completed. Please check your backup "
 "settings."
@@ -1684,6 +2086,16 @@ msgstr ""
 #, python-format
 msgid "The database refused the change (%(error)s). Nothing was changed."
 msgstr "O banco de dados recusou a alteração (%(error)s). Nada foi alterado."
+
+msgid "The debt will be resolved. No ledger entry will be created."
+msgstr "A dívida será encerrada. Nada será lançado no livro-caixa."
+
+msgid ""
+"The entries can be corrected and billed again. Anything already paid goes"
+" back to the client's credit."
+msgstr ""
+"Os registros podem ser corrigidos e cobrados de novo. O que já foi pago "
+"volta para o crédito do cliente."
 
 #, python-format
 msgid "The file '%(name)s' could not be saved (%(error)s)."
@@ -1778,6 +2190,11 @@ msgstr ""
 msgid "This entry has been redacted"
 msgstr "Este registro foi suprimido"
 
+msgid "This entry has no payment allocations. Use Delete Entry instead."
+msgstr ""
+"Este registro não tem pagamento aplicado a extratos. Exclua o registro em"
+" vez de estornar."
+
 msgid "This entry has unsaved changes. Leave without saving?"
 msgstr "Há alterações não salvas. Sair sem salvar?"
 
@@ -1833,6 +2250,20 @@ msgstr ""
 msgid "This session has unsaved changes. Leave without saving?"
 msgstr "Esta sessão tem alterações não salvas. Sair sem salvar?"
 
+msgid ""
+"This statement has already been dealt with. Reload the page to see where "
+"it stands."
+msgstr "Este extrato já foi tratado. Recarregue a página para ver a situação dele."
+
+msgid "This statement has already been settled."
+msgstr "Este extrato já foi quitado."
+
+msgid "This statement has already been written off."
+msgstr "Este extrato já foi baixado."
+
+msgid "This text is recorded in the client file as the Communication entry."
+msgstr "Este texto fica registrado como mensagem na ficha do cliente."
+
 msgid "This was changed somewhere else"
 msgstr "Isto foi alterado em outro lugar"
 
@@ -1858,11 +2289,17 @@ msgstr "Horário"
 msgid "Tip:"
 msgstr "Dica:"
 
+msgid "To"
+msgstr "Até"
+
 msgid "To Client"
 msgstr "Para o cliente"
 
 msgid "To stop it,"
 msgstr "Para interromper,"
+
+msgid "To:"
+msgstr "Para:"
 
 msgid ""
 "Too many clients with similar initials today. Please use manual file "
@@ -1894,6 +2331,9 @@ msgstr ""
 
 msgid "Unbilled"
 msgstr "A faturar"
+
+msgid "Uncollectible"
+msgstr "Incobrável"
 
 msgid "Underlined"
 msgstr "Sublinhado"
@@ -1944,6 +2384,13 @@ msgstr "Arquivo não encontrado"
 msgid "Use at least %(n)s characters."
 msgstr "Use pelo menos %(n)s caracteres."
 
+msgid ""
+"Use the \"Generate New Statements\" section above to create statements "
+"for unbilled sessions."
+msgstr ""
+"Use a seção \"Gerar novos extratos\" acima para criar extratos das "
+"sessões a faturar."
+
 msgid "Validation Error"
 msgstr "Confira os dados"
 
@@ -1953,6 +2400,9 @@ msgstr "Videoconferência"
 msgid "View"
 msgstr "Ver"
 
+msgid "View PDF (No Email)"
+msgstr "Ver PDF (sem e-mail)"
+
 msgid "Wait List"
 msgstr "Lista de espera"
 
@@ -1961,6 +2411,9 @@ msgstr "Nota da lista de espera"
 
 msgid "Waiting for client"
 msgstr "Aguardando o cliente"
+
+msgid "Waived"
+msgstr "Dispensado"
 
 msgid "Warning:"
 msgstr "Atenção:"
@@ -1979,6 +2432,12 @@ msgstr "Com imposto"
 
 msgid "Work Phone"
 msgstr "Telefone do trabalho"
+
+msgid "Write Off"
+msgstr "Baixar"
+
+msgid "Write Off Statement"
+msgstr "Baixar extrato"
 
 msgid "Write down your recovery key"
 msgstr "Anote sua chave de recuperação"
@@ -2034,6 +2493,12 @@ msgstr "O tempo para concluir esta etapa expirou. Entre novamente."
 msgid "[REDACTED]"
 msgstr "[SUPRIMIDO]"
 
+msgid "a later statement"
+msgstr "um extrato posterior"
+
+msgid "an item"
+msgstr "um item"
+
 msgid "choose a different backup"
 msgstr "escolha outro backup"
 
@@ -2058,8 +2523,33 @@ msgstr "ex.: indicação, busca na internet, lista do convênio"
 msgid "e.g., Spouse, Parent, Friend"
 msgstr "ex.: cônjuge, pai ou mãe, amigo"
 
+msgid "entry_id required"
+msgstr "Falta o entry_id"
+
 msgid "log in and cancel it on the Backups page."
 msgstr "entre e cancele na página Backups."
+
+msgid ""
+"macOS is not allowing EdgeCase to control Mail. Enable it under System "
+"Settings > Privacy & Security > Automation > EdgeCase Equalizer > Mail, "
+"then try again. (A macOS major upgrade clears this permission.)"
+msgstr ""
+"O macOS não está permitindo que o EdgeCase controle o Mail. Ative a "
+"permissão em Ajustes do Sistema > Privacidade e Segurança > Automação > "
+"EdgeCase Equalizer > Mail e tente de novo. (Uma atualização grande do "
+"macOS apaga essa permissão.)"
+
+msgid "partial"
+msgstr "parcial"
+
+msgid "portion_id required"
+msgstr "Falta o portion_id"
+
+msgid "ready"
+msgstr "pronto"
+
+msgid "sent"
+msgstr "enviado"
 
 msgid "unbilled splits across guardians on statement"
 msgstr "o valor a faturar será dividido entre os responsáveis no extrato"

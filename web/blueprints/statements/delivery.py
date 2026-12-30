@@ -12,6 +12,7 @@ import uuid
 from flask import send_file
 from pdf.generator import generate_statement_pdf
 from core.config import ASSETS_DIR, ATTACHMENTS_DIR, DATA_ROOT
+from core.i18n import gettext
 from web.utils import private_pdf_dir
 from web.blueprints.statements.common import statements_bp, get_db
 
@@ -116,7 +117,7 @@ def email_preview(portion_id):
 
     portion, profile = _load_portion_and_profile(cursor, portion_id)
     if not portion:
-        return jsonify({'success': False, 'error': 'Statement portion not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Statement portion not found')}), 404
 
     recipient_email, subject, body, _ = _compose_statement_email(db, portion, profile)
 
@@ -151,12 +152,12 @@ def mark_sent(portion_id):
 
     portion, profile = _load_portion_and_profile(cursor, portion_id)
     if not portion:
-        return jsonify({'success': False, 'error': 'Statement portion not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Statement portion not found')}), 404
     if portion['status'] != 'ready':
         # A second click, or a page left open. Going on would file a second
         # "Statement Sent" entry and PDF, both permanent.
-        return jsonify({'success': False, 'error': 'This statement has already been '
-                        'dealt with. Reload the page to see where it stands.'}), 409
+        return jsonify({'success': False, 'error': gettext('This statement has already been dealt with. '
+                                                          'Reload the page to see where it stands.')}), 409
 
     recipient_email, email_subject, email_body, billing_period = \
         _compose_statement_email(db, portion, profile)
@@ -180,7 +181,7 @@ def mark_sent(portion_id):
         generate_statement_pdf(db, portion_id, str(temp_pdf_path), str(ASSETS_DIR))
     except Exception as e:
         shutil.rmtree(temp_pdf_path.parent, ignore_errors=True)
-        return jsonify({'success': False, 'error': f'PDF generation failed: {str(e)}'}), 500
+        return jsonify({'success': False, 'error': gettext('PDF generation failed: %(error)s') % {'error': e}}), 500
     
     # Create Communication entry. In generate-only mode (View, not Email)
     # nothing was sent to anyone, so the auto-created entry is an internal
@@ -331,7 +332,7 @@ def _serve_statement_pdf(portion_id, *, as_attachment):
     row = cursor.fetchone()
 
     if not row:
-        return jsonify({'success': False, 'error': 'Statement not found'}), 404
+        return jsonify({'success': False, 'error': gettext('Statement not found')}), 404
 
     columns = [col[0] for col in cursor.description]
     portion = dict(zip(columns, row))
@@ -370,13 +371,6 @@ def view_statement_pdf(portion_id):
     return _serve_statement_pdf(portion_id, as_attachment=False)
 
 
-AUTOMATION_DENIED_MSG = (
-    "macOS is not allowing EdgeCase to control Mail. Enable it under "
-    "System Settings > Privacy & Security > Automation > EdgeCase Equalizer "
-    "> Mail, then try again. (A macOS major upgrade clears this permission.)"
-)
-
-
 def describe_applescript_failure(stderr):
     """Turn osascript's stderr into a message that says what to do.
 
@@ -385,7 +379,10 @@ def describe_applescript_failure(stderr):
     """
     stderr = stderr or ''
     if '-1743' in stderr or 'Not authorized to send Apple events' in stderr:
-        return AUTOMATION_DENIED_MSG
+        return gettext(
+            "macOS is not allowing EdgeCase to control Mail. Enable it under "
+            "System Settings > Privacy & Security > Automation > EdgeCase Equalizer "
+            "> Mail, then try again. (A macOS major upgrade clears this permission.)")
     return stderr
 
 
@@ -502,7 +499,7 @@ def send_applescript_email():
         return jsonify({'success': True})
         
     except subprocess.TimeoutExpired:
-        return jsonify({'success': False, 'error': (
+        return jsonify({'success': False, 'error': gettext(
             'Mail did not respond within 60 seconds. If macOS showed a '
             '"allow EdgeCase to control Mail" dialog, answer it and try again.'
         )})

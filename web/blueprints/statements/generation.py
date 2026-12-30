@@ -7,6 +7,7 @@ from datetime import datetime
 import calendar
 import json
 import time
+from core.i18n import gettext, short_date
 from core.money import dec, money_float, to_cents
 from core.billing import (compute_statement_totals, entry_fee, item_shares_problem,
                           payer_lines, split_guardian_amounts)
@@ -48,7 +49,7 @@ def find_unbilled():
     end_date = request.args.get('end')
     
     if not start_date or not end_date:
-        return jsonify({'success': False, 'error': 'Date range required'}), 400
+        return jsonify({'success': False, 'error': gettext('Date range required')}), 400
     
     # Convert to timestamps (with day clamping for invalid dates like Nov 31)
     
@@ -66,7 +67,7 @@ def find_unbilled():
         # An empty result here would read as "nothing to bill" when the
         # range simply excludes everything. Same check in generate().
         return jsonify({'success': False,
-                        'error': 'The To date is before the From date.'}), 400
+                        'error': gettext('The To date is before the From date.')}), 400
     
     conn = db.connect()
     cursor = conn.cursor()
@@ -174,7 +175,7 @@ def find_unbilled():
     if n_before:
         earlier_unbilled = {
             'count': n_before,
-            'earliest': datetime.fromtimestamp(earliest_ts).strftime('%Y-%m-%d'),
+            'earliest': short_date(datetime.fromtimestamp(earliest_ts)),
         }
 
     for found in clients.values():
@@ -194,14 +195,14 @@ def generate_statements():
     
     data = request.get_json()
     if not data:
-        return jsonify({'success': False, 'error': 'Invalid request data'}), 400
+        return jsonify({'success': False, 'error': gettext('Invalid request data')}), 400
     
     client_ids = data.get('client_ids', [])
     start_date = data.get('start_date')
     end_date = data.get('end_date')
     
     if not client_ids:
-        return jsonify({'success': False, 'error': 'No clients selected'}), 400
+        return jsonify({'success': False, 'error': gettext('No clients selected')}), 400
     
     # Validate and convert date strings
     try:
@@ -215,11 +216,11 @@ def generate_statements():
         end_day = min(end_day, calendar.monthrange(end_year, end_month)[1])
         end_ts = int(datetime(end_year, end_month, end_day, 23, 59, 59).timestamp())
     except (ValueError, IndexError, TypeError, AttributeError) as e:
-        return jsonify({'success': False, 'error': f'Invalid date format: {e}'}), 400
+        return jsonify({'success': False, 'error': gettext('Invalid date format: %(error)s') % {'error': e}}), 400
 
     if end_ts < start_ts:
         return jsonify({'success': False,
-                        'error': 'The To date is before the From date.'}), 400
+                        'error': gettext('The To date is before the From date.')}), 400
     
     now = int(time.time())
     conn = db.connect()
@@ -324,11 +325,12 @@ def generate_statements():
                 wrong = [e['description'] for e in entries if e['class'] == 'item'
                          and item_shares_problem(entry_fee(e), e['guardian1_amount'],
                                                  e['guardian2_amount'])]
-                return jsonify({'success': False, 'error': (
-                    f"No statements were generated. For {client_name}, the "
-                    f"guardians' shares don't add up to the price of: "
-                    f"{', '.join(wrong) or 'an item'}. Open the item, correct "
-                    f"the split, and try again.")}), 400
+                return jsonify({'success': False, 'error': gettext(
+                    "No statements were generated. For %(client)s, the "
+                    "guardians' shares don't add up to the price of: "
+                    "%(items)s. Open the item, correct "
+                    "the split, and try again.") % {
+                        'client': client_name, 'items': ', '.join(wrong) or gettext('an item')}}), 400
             negative = [amt for _, amt in split_portions if to_cents(amt) < 0]
             if negative:
                 skipped.append({
@@ -405,7 +407,7 @@ def generate_statements():
         conn.commit()
     except Exception as e:
         conn.rollback()
-        return jsonify({'success': False, 'error': f'Database error: {str(e)}'}), 500
+        return jsonify({'success': False, 'error': gettext('Database error: %(error)s') % {'error': e}}), 500
     
     # Count total portions created (M9: guard the empty case — an
     # `IN ()` query raises OperationalError before reaching the ternary)

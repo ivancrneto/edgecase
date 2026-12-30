@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Outstanding Statements - EdgeCase Equalizer{% endblock %}
+{% block title %}{{ _('Outstanding Statements') }} - EdgeCase Equalizer{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/outstanding_statements.css', v=static_v) }}">
@@ -17,11 +17,11 @@
     <!-- Header -->
     <div class="page-header">
         <div>
-            <h2><i data-lucide="file-text" class="page-icon"></i>Outstanding Statements</h2>
-            <p class="page-subtitle">Generate and track client statements</p>
+            <h2><i data-lucide="file-text" class="page-icon"></i>{{ _('Outstanding Statements') }}</h2>
+            <p class="page-subtitle">{{ _('Generate and track client statements') }}</p>
         </div>
         <a href="{{ url_for('clients.index') }}" class="btn">
-            <i data-lucide="arrow-left" style="width: 16px; height: 16px; margin-right: 0.35rem;"></i> Back
+            <i data-lucide="arrow-left" style="width: 16px; height: 16px; margin-right: 0.35rem;"></i> {{ _('Back') }}
         </a>
     </div>
     
@@ -29,24 +29,24 @@
     <div class="generate-section">
         <div class="generate-header" onclick="toggleGenerateSection()">
             <i data-lucide="chevron-right" class="toggle-icon" id="generate-toggle-icon"></i>
-            <span>Generate New Statements</span>
+            <span>{{ _('Generate New Statements') }}</span>
         </div>
             <div class="generate-content" id="generate-content">
                 <div class="form-row" style="margin-bottom: 1rem;">
                     <div class="form-group">
-                        <label>From</label>
+                        <label>{{ _('From') }}</label>
                         <div id="start-date-picker"></div>
                         <input type="hidden" id="start_date" value="{{ default_start_year }}-{{ '%02d'|format(default_start_month) }}-{{ '%02d'|format(default_start_day) }}">
                     </div>
                     <div class="form-group">
-                        <label>To</label>
+                        <label>{{ _('To') }}</label>
                         <div id="end-date-picker"></div>
                         <input type="hidden" id="end_date" value="{{ default_end_year }}-{{ '%02d'|format(default_end_month) }}-{{ '%02d'|format(default_end_day) }}">
                     </div>
                 </div>
         
         <div class="date-buttons">
-            <button type="button" class="btn-small" onclick="findUnbilled()">Find Unbilled</button>
+            <button type="button" class="btn-small" onclick="findUnbilled()">{{ _('Find Unbilled') }}</button>
         </div>
         
         <!-- Results will be populated here -->
@@ -60,20 +60,20 @@
             <!-- Filter Dropdown (custom, matches main_view) -->
             <div style="position: relative;">
                 <button class="dropdown-btn" id="filter-button" onclick="toggleDropdown('filter-dropdown')">
-                    Filter:&nbsp;<span id="filter-label">All</span>:&nbsp;▾
+                    {{ _('Filter') }}:&nbsp;<span id="filter-label">{{ _('All') }}</span>:&nbsp;▾
                 </button>
                 <div id="filter-dropdown" style="display: none; position: absolute; top: 100%; left: 0; margin-top: 0.5rem; background: white; border-radius: 0.75rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); padding: 0.5rem; min-width: 180px; z-index: 100;">
-                    <a href="#" class="filter-option" data-value="all" onclick="setFilter('all', 'All'); return false;">All Statuses</a>
-                    <a href="#" class="filter-option" data-value="ready" onclick="setFilter('ready', 'Ready'); return false;">Ready to Send</a>
-                    <a href="#" class="filter-option" data-value="sent" onclick="setFilter('sent', 'Sent'); return false;">Sent</a>
-                    <a href="#" class="filter-option" data-value="partial" onclick="setFilter('partial', 'Partial'); return false;">Partial Payment</a>
+                    <a href="#" class="filter-option" data-value="all" onclick='setFilter("all", {{ _("All")|tojson }}); return false;'>{{ _('All Statuses') }}</a>
+                    <a href="#" class="filter-option" data-value="ready" onclick='setFilter("ready", {{ _("Ready")|tojson }}); return false;'>{{ _('Ready to Send') }}</a>
+                    <a href="#" class="filter-option" data-value="sent" onclick='setFilter("sent", {{ _("Sent")|tojson }}); return false;'>{{ _('Sent') }}</a>
+                    <a href="#" class="filter-option" data-value="partial" onclick='setFilter("partial", {{ _("Partial")|tojson }}); return false;'>{{ _('Partial Payment') }}</a>
                 </div>
             </div>
             
             <!-- Search - matches main_view.html exactly -->
             <div class="search-box">
                 <span class="search-icon"><i data-lucide="search"></i></span>
-                <input type="text" id="search-input" placeholder="Search statements..." oninput="filterTable()">
+                <input type="text" id="search-input" placeholder="{{ _('Search statements...') }}" oninput="filterTable()">
                 <button type="button" class="clear-search" onclick="clearSearch()"><i data-lucide="x"></i></button>
             </div>
         </div>
@@ -85,13 +85,14 @@
         <table class="statements-table">
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Client</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Actions</th>
+                    <th>{{ _('Date') }}</th>
+                    <th>{{ _('Client') }}</th>
+                    <th>{{ _('Amount') }}</th>
+                    <th>{{ _('Status') }}</th>
+                    <th>{{ _('Actions') }}</th>
                 </tr>
             </thead>
+            {% set status_names = {'ready': _('ready'), 'sent': _('sent'), 'partial': _('partial')} %}
             <tbody id="statements-tbody">
                 {% for stmt in statements %}
                 <tr class="statement-row" 
@@ -105,29 +106,29 @@
                     </td>
                     <td>{{ money(stmt.amount_owing) }}</td>
                     <td>
-                        <span class="status-badge {{ stmt.status }}">{{ stmt.status }}</span>
+                        <span class="status-badge {{ stmt.status }}">{{ status_names.get(stmt.status, stmt.status) }}</span>
                     </td>
                     <td>
                         <div class="action-buttons">
                             {% if stmt.status == 'ready' %}
-                            <button class="btn-icon" onclick="markSent({{ stmt.id }})" title="Send via Email">
+                            <button class="btn-icon" onclick="markSent({{ stmt.id }})" title="{{ _('Send via Email') }}">
                                 <i data-lucide="send"></i>
                             </button>
-                            <button class="btn-icon" onclick="generateOnly({{ stmt.id }})" title="View PDF (No Email)">
+                            <button class="btn-icon" onclick="generateOnly({{ stmt.id }})" title="{{ _('View PDF (No Email)') }}">
                                 <i data-lucide="eye"></i>
                             </button>
                             {% elif stmt.status == 'sent' %}
-                            <button class="btn-icon" onclick="showPaymentForm({{ stmt.id }})" title="Record Payment">
+                            <button class="btn-icon" onclick="showPaymentForm({{ stmt.id }})" title="{{ _('Record Payment') }}">
                                 <i data-lucide="banknote"></i>
                             </button>
-                            <button class="btn-icon btn-icon-grey" onclick="showWriteOffModal({{ stmt.id }}, {{ stmt.amount_owing }})" title="Write Off">
+                            <button class="btn-icon btn-icon-grey" onclick="showWriteOffModal({{ stmt.id }}, {{ stmt.amount_owing }})" title="{{ _('Write Off') }}">
                                 <i data-lucide="x-circle"></i>
                             </button>
                             {% elif stmt.status == 'partial' %}
-                            <button class="btn-icon" onclick="showPaymentForm({{ stmt.id }})" title="Add Payment">
+                            <button class="btn-icon" onclick="showPaymentForm({{ stmt.id }})" title="{{ _('Add Payment') }}">
                                 <i data-lucide="banknote"></i>
                             </button>
-                            <button class="btn-icon btn-icon-grey" onclick="showWriteOffModal({{ stmt.id }}, {{ stmt.amount_owing }})" title="Write Off">
+                            <button class="btn-icon btn-icon-grey" onclick="showWriteOffModal({{ stmt.id }}, {{ stmt.amount_owing }})" title="{{ _('Write Off') }}">
                                 <i data-lucide="x-circle"></i>
                             </button>
                             {% endif %}
@@ -141,8 +142,8 @@
     {% else %}
     <div class="empty-state">
         <i data-lucide="file-text"></i>
-        <h3>No Outstanding Statements</h3>
-        <p>Use the "Generate New Statements" section above to create statements for unbilled sessions.</p>
+        <h3>{{ _('No Outstanding Statements') }}</h3>
+        <p>{{ _('Use the "Generate New Statements" section above to create statements for unbilled sessions.') }}</p>
     </div>
     {% endif %}
 </div>
@@ -150,7 +151,7 @@
 <!-- Success Modal -->
 <div class="payment-modal-overlay" id="success-modal">
     <div class="payment-modal">
-        <h3 id="success-title">Success</h3>
+        <h3 id="success-title">{{ _('Success') }}</h3>
         <p id="success-message"></p>
         <div class="payment-modal-buttons">
             <button class="btn-small" onclick="closeSuccessModal()">OK</button>
@@ -161,30 +162,30 @@
 <!-- Payment Modal -->
 <div class="payment-modal-overlay" id="payment-modal">
     <div class="payment-modal allocation-modal">
-        <h3>Record Payment</h3>
+        <h3>{{ _('Record Payment') }}</h3>
         <p class="payment-payer-line" id="payment-payer"></p>
 
         <div id="payment-error" class="error-box" style="display: none; margin-bottom: 1rem;"></div>
 
         <div class="payment-fields">
             <div class="payment-field">
-                <label for="payment-amount">Amount received</label>
+                <label for="payment-amount">{{ _('Amount received') }}</label>
                 <input type="{{ amount_type }}" id="payment-amount" step="0.01" min="0">
             </div>
             <div class="payment-field">
-                <label>Date received</label>
+                <label>{{ _('Date received') }}</label>
                 <div id="payment-date-picker"></div>
                 <input type="hidden" id="payment-date">
             </div>
         </div>
 
-        <label>Applies to</label>
+        <label>{{ _('Applies to') }}</label>
         <table class="allocation-table">
             <thead>
                 <tr>
-                    <th>Statement</th>
-                    <th class="numeric">Outstanding</th>
-                    <th class="numeric">Applied</th>
+                    <th>{{ _('Statement') }}</th>
+                    <th class="numeric">{{ _('Outstanding') }}</th>
+                    <th class="numeric">{{ _('Applied') }}</th>
                 </tr>
             </thead>
             <tbody id="allocation-rows"></tbody>
@@ -192,12 +193,12 @@
 
         <p class="allocation-summary" id="allocation-summary"></p>
 
-        <label for="payment-notes">Notes</label>
-        <textarea id="payment-notes" rows="2" placeholder="Optional"></textarea>
+        <label for="payment-notes">{{ _('Notes') }}</label>
+        <textarea id="payment-notes" rows="2" placeholder="{{ _('Optional') }}"></textarea>
 
         <div class="payment-modal-buttons">
-            <button class="btn-small btn-secondary" onclick="hidePaymentModal()">Cancel</button>
-            <button class="btn-small" onclick="confirmPayment()">Confirm</button>
+            <button class="btn-small btn-secondary" onclick="hidePaymentModal()">{{ _('Cancel') }}</button>
+            <button class="btn-small" onclick="confirmPayment()">{{ _('Confirm') }}</button>
         </div>
     </div>
 </div>
@@ -205,30 +206,30 @@
 <!-- Write-Off Modal -->
 <div class="payment-modal-overlay" id="writeoff-modal">
     <div class="payment-modal writeoff-modal">
-        <h3>Write Off Statement</h3>
-        <p class="writeoff-amount-display">Amount: <strong id="writeoff-amount-text">{{ money(0) }}</strong></p>
+        <h3>{{ _('Write Off Statement') }}</h3>
+        <p class="writeoff-amount-display">{{ _('Amount') }}: <strong id="writeoff-amount-text">{{ money(0) }}</strong></p>
         
         <div id="writeoff-error" class="error-box" style="display: none; margin-bottom: 1rem;"></div>
         
-        <label for="writeoff-reason">Reason</label>
+        <label for="writeoff-reason">{{ _('Reason') }}</label>
         <select id="writeoff-reason" onchange="toggleWriteOffNote()">
-            <option value="">Select a reason...</option>
-            <option value="uncollectible">Uncollectible</option>
-            <option value="waived">Waived</option>
-            <option value="billing_error">Billing Error</option>
-            <option value="other">Other</option>
+            <option value="">{{ _('Select a reason...') }}</option>
+            <option value="uncollectible">{{ _('Uncollectible') }}</option>
+            <option value="waived">{{ _('Waived') }}</option>
+            <option value="billing_error">{{ _('Billing Error') }}</option>
+            <option value="other">{{ _('Other') }}</option>
         </select>
         
         <div id="writeoff-note-group" style="display: none; margin-top: 1rem;">
-            <label for="writeoff-note">Explanation</label>
-            <textarea id="writeoff-note" rows="3" placeholder="Please explain..."></textarea>
+            <label for="writeoff-note">{{ _('Explanation') }}</label>
+            <textarea id="writeoff-note" rows="3" placeholder="{{ _('Please explain...') }}"></textarea>
         </div>
         
         <p class="writeoff-hint" id="writeoff-hint"></p>
         
         <div class="payment-modal-buttons">
-            <button class="btn-small btn-secondary" onclick="hideWriteOffModal()">Cancel</button>
-            <button class="btn-small" onclick="confirmWriteOff()">Write Off</button>
+            <button class="btn-small btn-secondary" onclick="hideWriteOffModal()">{{ _('Cancel') }}</button>
+            <button class="btn-small" onclick="confirmWriteOff()">{{ _('Write Off') }}</button>
         </div>
     </div>
 </div>
@@ -236,20 +237,20 @@
 <!-- Email Review Modal (pre-send) -->
 <div class="payment-modal-overlay" id="email-modal">
     <div class="payment-modal email-modal">
-        <h3>Review Email Before Sending</h3>
-        <p class="email-recipient-line">To: <strong id="email-recipient"></strong></p>
+        <h3>{{ _('Review Email Before Sending') }}</h3>
+        <p class="email-recipient-line">{{ _('To:') }} <strong id="email-recipient"></strong></p>
 
-        <label for="email-subject">Subject</label>
+        <label for="email-subject">{{ _('Subject') }}</label>
         <input type="text" id="email-subject">
 
-        <label for="email-body">Message</label>
+        <label for="email-body">{{ _('Message') }}</label>
         <textarea id="email-body" rows="10"></textarea>
 
-        <p class="email-modal-hint">This text is recorded in the client file as the Communication entry.</p>
+        <p class="email-modal-hint">{{ _('This text is recorded in the client file as the Communication entry.') }}</p>
 
         <div class="payment-modal-buttons">
-            <button class="btn-small btn-secondary" onclick="hideEmailModal()">Cancel</button>
-            <button class="btn-small" onclick="confirmSendEmail()">Send Email</button>
+            <button class="btn-small btn-secondary" onclick="hideEmailModal()">{{ _('Cancel') }}</button>
+            <button class="btn-small" onclick="confirmSendEmail()">{{ _('Send Email') }}</button>
         </div>
     </div>
 </div>
