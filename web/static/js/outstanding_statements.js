@@ -289,11 +289,12 @@ function findUnbilled() {
     // bill". Say what is actually wrong, before asking the server (which
     // refuses it too).
     if (endDate < startDate) {  // YYYY-MM-DD compares as text
+        const problem = t('The To date (%(end)s) is before the From date (%(start)s). Pick a To date on or after the From date.',
+                          {end: formatRangeDate(endDate), start: formatRangeDate(startDate)});
         container.innerHTML = `
             <div class="unbilled-results">
                 <div class="warning-box" style="margin-bottom: 0;">
-                    The To date (${formatRangeDate(endDate)}) is before the From date
-                    (${formatRangeDate(startDate)}). Pick a To date on or after the From date.
+                    ${problem}
                 </div>
             </div>
         `;
@@ -302,29 +303,32 @@ function findUnbilled() {
     
     fetch(`/statements/find-unbilled?start=${startDate}&end=${endDate}`)
         .then(response => response.json().then(data => {
-            if (!response.ok) throw new Error(data.error || 'Unknown error');
+            if (!response.ok) throw new Error(data.error || t('Unknown error'));
             return data;
         }))
         .then(data => {
             let beforeNote = '';
             if (data.earlier_unbilled) {
                 const eu = data.earlier_unbilled;
-                const plural = eu.count === 1 ? 'entry' : 'entries';
+                const note = tn('%(n)s unbilled entry from before this range (earliest %(date)s). Widen the range start to include it.',
+                                '%(n)s unbilled entries from before this range (earliest %(date)s). Widen the range start to include them.',
+                                eu.count, {n: eu.count, date: eu.earliest});
                 beforeNote = `
                     <div class="warning-box" style="margin-bottom: 0.75rem;">
-                        ${eu.count} unbilled ${plural} from before this range (earliest ${eu.earliest}).
-                        Widen the range start to include ${eu.count === 1 ? 'it' : 'them'}.
+                        ${note}
                     </div>`;
             }
             
             if (data.clients && data.clients.length > 0) {
+                const words = {title: t('Clients with Unbilled Sessions (%(n)s)', {n: data.clients.length}), all: t('Select All'),
+                               inactive: ' · ' + t('Inactive'), generate: t('Generate Statements')};
                 let html = `
                     <div class="unbilled-results">
                         ${beforeNote}
-                        <h4>Clients with Unbilled Sessions (${data.clients.length})</h4>
+                        <h4>${words.title}</h4>
                         <div class="select-all-row">
                             <input type="checkbox" id="select-all" onchange="toggleSelectAll()">
-                            <label for="select-all">Select All</label>
+                            <label for="select-all">${words.all}</label>
                         </div>
                         <div id="unbilled-list">
                 `;
@@ -334,7 +338,7 @@ function findUnbilled() {
                         <div class="unbilled-client">
                             <input type="checkbox" class="client-checkbox" value="${client.id}" data-amount="${client.unbilled_total}">
                             <span class="client-name">${escapeHtml(client.name)}</span>
-                            <span class="file-number">${escapeHtml(client.file_number)}${client.inactive ? ' · Inactive' : ''}</span>
+                            <span class="file-number">${escapeHtml(client.file_number)}${client.inactive ? words.inactive : ''}</span>
                             <span class="unbilled-amount">${money(client.unbilled_total)}</span>
                         </div>
                     `;
@@ -343,27 +347,29 @@ function findUnbilled() {
                 html += `
                         </div>
                         <div class="generate-actions">
-                            <button class="btn" onclick="generateStatements(this)">Generate Statements</button>
+                            <button class="btn" onclick="generateStatements(this)">${words.generate}</button>
                         </div>
                     </div>
                 `;
                 
                 container.innerHTML = html;
             } else {
+                const none = t('No unbilled sessions found for the selected date range.');
                 container.innerHTML = `
                     <div class="unbilled-results">
                         ${beforeNote}
-                        <p style="color: #718096; padding: 1rem 0;">No unbilled sessions found for the selected date range.</p>
+                        <p style="color: #718096; padding: 1rem 0;">${none}</p>
                     </div>
                 `;
             }
         })
         .catch(error => {
             console.error('Error finding unbilled:', error);
+            const problem = error.message || t('Error searching for unbilled sessions');
             container.innerHTML = `
                 <div class="unbilled-results">
                     <div class="error-box" style="margin-bottom: 0;">
-                        ${escapeHtml(error.message || 'Error searching for unbilled sessions')}
+                        ${escapeHtml(problem)}
                     </div>
                 </div>
             `;
@@ -402,7 +408,7 @@ function generateStatements(btnEl) {
     const clientIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
 
     if (clientIds.length === 0) {
-        showSuccessModal('Please select at least one client', 'No Selection');
+        showSuccessModal(t('Please select at least one client'), t('No Selection'));
         return;
     }
 
@@ -422,18 +428,13 @@ function generateStatements(btnEl) {
     .then(data => {
         if (data.success) {
             // Build smart message based on statements vs portions
-            let message;
             const stmtCount = data.count;
             const portionCount = data.portion_count || stmtCount;
+            let message = tn('Generated %(n)s statement', 'Generated %(n)s statements', stmtCount, {n: stmtCount});
             
             if (portionCount > stmtCount) {
                 // Guardian billing created extra portions
-                const stmtWord = stmtCount === 1 ? 'statement' : 'statements';
-                const portionWord = portionCount === 1 ? 'portion' : 'portions';
-                message = `Generated ${stmtCount} ${stmtWord} (${portionCount} ${portionWord})`;
-            } else {
-                const word = stmtCount === 1 ? 'statement' : 'statements';
-                message = `Generated ${stmtCount} ${word}`;
+                message += tn(' (%(n)s portion)', ' (%(n)s portions)', portionCount, {n: portionCount});
             }
 
             // Clients whose credits outweighed their charges get no
@@ -444,20 +445,18 @@ function generateStatements(btnEl) {
                 // Negative totals format as -$40.00, not $-40.00
                 const names = skipped.map(s =>
                     `${s.name} (-${money(Math.abs(s.total))})`).join(', ');
-                message += `. No statement for ${names} — credits exceed charges `
-                         + `for this period, so those entries stay unbilled and `
-                         + `will appear on the next statement that covers them.`;
+                message += t('. No statement for %(names)s — credits exceed charges for this period, so those entries stay unbilled and will appear on the next statement that covers them.', {names});
             }
 
-            showSuccessModal(message, 'Success');
+            showSuccessModal(message, t('Success'));
         } else {
-            showMessage('Error: ' + (data.error || 'Unknown error'));
+            showMessage(t('Error: %(error)s', {error: data.error || t('Unknown error')}));
         }
     })
     .catch(error => {
         console.error('Error generating statements:', error);
-        showMessage('Error generating statements');
-    }), 'Generating...');
+        showMessage(t('Error generating statements'));
+    }), t('Generating...'));
 }
 
 // ============================================================
@@ -482,17 +481,17 @@ function markSent(portionId) {
             if (data.success) {
                 currentEmailPortionId = portionId;
                 document.getElementById('email-recipient').textContent =
-                    data.recipient_email || '(no email on file — Mail will open without a recipient)';
+                    data.recipient_email || t('(no email on file — Mail will open without a recipient)');
                 document.getElementById('email-subject').value = data.subject;
                 document.getElementById('email-body').value = data.body;
                 document.getElementById('email-modal').classList.add('visible');
             } else {
-                showMessage('Error: ' + (data.error || 'Unknown error'));
+                showMessage(t('Error: %(error)s', {error: data.error || t('Unknown error')}));
             }
         })
         .catch(error => {
             console.error('Error loading email preview:', error);
-            showMessage('Error loading email preview');
+            showMessage(t('Error loading email preview'));
         }));
 }
 
@@ -533,13 +532,13 @@ function confirmSendEmail() {
                     triggerMailtoEmail(data);
                 }
             } else {
-                showMessage('Error: ' + (data.error || 'Unknown error'));
+                showMessage(t('Error: %(error)s', {error: data.error || t('Unknown error')}));
             }
         })
         .catch(error => {
             console.error('Error marking sent:', error);
-            showMessage('Error marking statement as sent');
-        }), 'Sending...');
+            showMessage(t('Error marking statement as sent'));
+        }), t('Sending...'));
 }
 
 /**
@@ -571,13 +570,13 @@ function generateOnly(portionId) {
                 setTimeout(() => window.location.reload(), 500);
             } else {
                 if (pdfWindow) pdfWindow.close();
-                showMessage('Error: ' + (data.error || 'Unknown error'));
+                showMessage(t('Error: %(error)s', {error: data.error || t('Unknown error')}));
             }
         })
         .catch(error => {
             if (pdfWindow) pdfWindow.close();
             console.error('Error generating statement:', error);
-            showMessage('Error generating statement');
+            showMessage(t('Error generating statement'));
         }));
 }
 
@@ -636,13 +635,13 @@ function triggerAppleScriptEmail(data) {
             // Delay reload so Mail.app keeps focus after activate
             setTimeout(() => window.location.reload(), 2000);
         } else {
-            showMessage('AppleScript email failed: ' + result.error + '\n\nFalling back to mailto...');
+            showMessage(t('AppleScript email failed: %(error)s', {error: result.error}) + '\n\n' + t('Falling back to mailto...'));
             triggerMailtoEmail(data);
         }
     })
     .catch(error => {
         console.error('AppleScript error:', error);
-        showMessage('AppleScript email failed. Falling back to mailto...');
+        showMessage(t('AppleScript email failed. Falling back to mailto...'));
         triggerMailtoEmail(data);
     });
 }
@@ -680,7 +679,7 @@ function showPaymentForm(portionId) {
         .then(response => response.json())
         .then(data => {
             if (!data.success) {
-                showMessage('Error: ' + (data.error || 'Unknown error'));
+                showMessage(t('Error: %(error)s', {error: data.error || t('Unknown error')}));
                 return;
             }
             currentProposal = data;
@@ -698,7 +697,7 @@ function showPaymentForm(portionId) {
         })
         .catch(error => {
             console.error('Error loading payment proposal:', error);
-            showMessage('Error loading outstanding statements for this client');
+            showMessage(t('Error loading outstanding statements for this client'));
         });
 }
 
@@ -712,7 +711,7 @@ function renderPayerLine(data) {
         text += ' — ' + data.payer_label;
     }
     if (data.credit > 0) {
-        text += ` · ${money(data.credit)} on account`;
+        text += t(' · %(amount)s on account', {amount: money(data.credit)});
     }
     document.getElementById('payment-payer').textContent = text;
 }
@@ -725,9 +724,10 @@ function renderAllocationRows(data) {
     const tbody = document.getElementById('allocation-rows');
 
     if (!data.portions || data.portions.length === 0) {
+        const nothing = t('Nothing outstanding — the full amount will be held as credit.');
         tbody.innerHTML = `
             <tr><td colspan="3" class="allocation-empty">
-                Nothing outstanding — the full amount will be held as credit.
+                ${nothing}
             </td></tr>`;
         return;
     }
@@ -822,15 +822,15 @@ function updateAllocationSummary() {
     const remainder = Math.round((amount - applied) * 100) / 100;
 
     if (remainder < 0) {
-        summary.textContent = `Applied ${money(applied)}, which is more than `
-                            + `the ${money(amount)} received.`;
+        summary.textContent = t('Applied %(applied)s, which is more than the %(amount)s received.',
+                                {applied: money(applied), amount: money(amount)});
         summary.classList.add('over');
     } else if (remainder > 0) {
-        summary.textContent = `Applied ${money(applied)} · ${money(remainder)} `
-                            + `held as credit on the client's account.`;
+        summary.textContent = t("Applied %(applied)s · %(credit)s held as credit on the client's account.",
+                                {applied: money(applied), credit: money(remainder)});
         summary.classList.remove('over');
     } else {
-        summary.textContent = `Applied ${money(applied)} of ${money(amount)}.`;
+        summary.textContent = t('Applied %(applied)s of %(amount)s.', {applied: money(applied), amount: money(amount)});
         summary.classList.remove('over');
     }
 }
@@ -878,7 +878,7 @@ function confirmPayment() {
 
     const amount = parseFloat(document.getElementById('payment-amount').value);
     if (isNaN(amount) || amount <= 0) {
-        showError('Enter the amount received.');
+        showError(t('Enter the amount received.'));
         return;
     }
 
@@ -888,11 +888,11 @@ function confirmPayment() {
         const value = parseFloat(input.value);
         if (isNaN(value) || value === 0) return;
         if (value < 0) {
-            invalid = 'Amounts applied to a statement cannot be negative.';
+            invalid = t('Amounts applied to a statement cannot be negative.');
             return;
         }
         if (value > parseFloat(input.dataset.owing) + 0.001) {
-            invalid = 'An amount applied is more than that statement has outstanding.';
+            invalid = t('An amount applied is more than that statement has outstanding.');
             return;
         }
         allocations.push({
@@ -907,7 +907,7 @@ function confirmPayment() {
     }
 
     if (allocationTotal() > amount + 0.001) {
-        showError('The amounts applied add up to more than the payment received.');
+        showError(t('The amounts applied add up to more than the payment received.'));
         return;
     }
 
@@ -920,14 +920,11 @@ function confirmPayment() {
         creditAcknowledged = true;
         const applied = allocationTotal();
         // Numbers only — safe as HTML.
+        const amounts = {amount: money(amount), applied: money(applied), leftover: money(leftover)};
         errorBox.innerHTML =
-            `<strong>Amount received is ${money(amount)}, but only ${money(applied)} `
-            + `is applied to statements.</strong> The other ${money(leftover)} would be held `
-            + `as credit on the client's account.<br><br>`
-            + `If the client paid ${money(applied)}: change <em>Amount received</em> to `
-            + `${money(applied)}.<br>`
-            + `If the client really paid ${money(amount)}: press Confirm again to hold `
-            + `${money(leftover)} as credit.`;
+            t("<strong>Amount received is %(amount)s, but only %(applied)s is applied to statements.</strong> The other %(leftover)s would be held as credit on the client's account.", amounts)
+            + '<br><br>' + t('If the client paid %(applied)s: change <em>Amount received</em> to %(applied)s.', amounts)
+            + '<br>' + t('If the client really paid %(amount)s: press Confirm again to hold %(leftover)s as credit.', amounts);
         errorBox.style.display = 'block';
         return;
     }
@@ -947,20 +944,19 @@ function confirmPayment() {
     .then(data => {
         if (data.success) {
             hidePaymentModal();
-            let message = 'Payment recorded';
+            let message = t('Payment recorded');
             if (data.credit > 0) {
-                message += `. ${money(data.credit)} is held as credit on the `
-                         + `client's account.`;
+                message += t(". %(amount)s is held as credit on the client's account.", {amount: money(data.credit)});
             }
-            showSuccessModal(message, 'Success');
+            showSuccessModal(message, t('Success'));
         } else {
-            showError(data.error || 'Unknown error');
+            showError(data.error || t('Unknown error'));
         }
     })
     .catch(error => {
         console.error('Error recording payment:', error);
-        showError('Error recording payment');
-    }), 'Saving...');
+        showError(t('Error recording payment'));
+    }), t('Saving...'));
 }
 
 // ============================================================
@@ -1007,20 +1003,19 @@ function toggleWriteOffNote() {
     
     switch (reason) {
         case 'uncollectible':
-            hint.textContent = 'No ledger entry will be created. The unpaid amount was never counted as income.';
+            hint.textContent = t('No ledger entry will be created. The unpaid amount was never counted as income.');
             hint.style.color = '#718096';
             break;
         case 'billing_error':
-            hint.textContent = 'The entries can be corrected and billed again. ' +
-                'Anything already paid goes back to the client\'s credit.';
+            hint.textContent = t("The entries can be corrected and billed again. Anything already paid goes back to the client's credit.");
             hint.style.color = '#718096';
             break;
         case 'waived':
-            hint.textContent = 'The debt will be resolved. No ledger entry will be created.';
+            hint.textContent = t('The debt will be resolved. No ledger entry will be created.');
             hint.style.color = '#718096';
             break;
         case 'other':
-            hint.textContent = 'Please provide an explanation. No ledger entry will be created.';
+            hint.textContent = t('Please provide an explanation. No ledger entry will be created.');
             hint.style.color = '#718096';
             break;
         default:
@@ -1041,13 +1036,13 @@ function confirmWriteOff() {
     errorBox.style.display = 'none';
 
     if (!reason) {
-        errorBox.textContent = 'Please select a reason';
+        errorBox.textContent = t('Please select a reason');
         errorBox.style.display = 'block';
         return;
     }
 
     if (reason === 'other' && !note) {
-        errorBox.textContent = 'Please provide an explanation';
+        errorBox.textContent = t('Please provide an explanation');
         errorBox.style.display = 'block';
         return;
     }
@@ -1066,15 +1061,15 @@ function confirmWriteOff() {
     .then(data => {
         if (data.success) {
             hideWriteOffModal();
-            showSuccessModal('Statement written off', 'Success');
+            showSuccessModal(t('Statement written off'), t('Success'));
         } else {
-            showMessage('Error: ' + (data.error || 'Unknown error'));
+            showMessage(t('Error: %(error)s', {error: data.error || t('Unknown error')}));
         }
     })
     .catch(error => {
         console.error('Error writing off statement:', error);
-        showMessage('Error writing off statement');
-    }), 'Saving...');
+        showMessage(t('Error writing off statement'));
+    }), t('Saving...'));
 }
 
 // ============================================================
@@ -1087,7 +1082,7 @@ function confirmWriteOff() {
  * @param {string} title - Modal title (default: 'Success')
  */
 function showSuccessModal(message, title) {
-    document.getElementById('success-title').textContent = title || 'Success';
+    document.getElementById('success-title').textContent = title || t('Success');
     document.getElementById('success-message').textContent = message;
     document.getElementById('success-modal').classList.add('visible');
 }

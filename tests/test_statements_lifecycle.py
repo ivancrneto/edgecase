@@ -341,13 +341,12 @@ def test_applescript_permission_denial_is_explained():
     macOS Automation permission for Mail is missing — which a macOS major
     upgrade silently clears. The user must be told where to turn it on, not
     shown the raw stderr."""
-    from web.blueprints.statements.delivery import (
-        describe_applescript_failure, AUTOMATION_DENIED_MSG)
+    from web.blueprints.statements.delivery import describe_applescript_failure
 
     raw = ('execution error: Not authorized to send Apple events to Mail. '
            '(-1743)')
-    assert describe_applescript_failure(raw) == AUTOMATION_DENIED_MSG
-    assert 'Automation' in AUTOMATION_DENIED_MSG
+    assert describe_applescript_failure(raw).startswith('macOS is not allowing EdgeCase')
+    assert 'Automation' in describe_applescript_failure(raw)
 
     # Anything else passes through untouched.
     other = "execution error: Mail got an error: Can't get account 1. (-1728)"

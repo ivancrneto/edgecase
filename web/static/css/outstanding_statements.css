@@ -3,7 +3,7 @@
 
 /* Fix filter button width to prevent resizing when text changes */
 .dropdown-btn {
-    width: 140px;
+    width: 150px;
 }
 
 .card {
@@ -175,7 +175,7 @@
 
 .statements-table th:nth-child(3),
 .statements-table td:nth-child(3) {
-    width: 100px;  /* Amount */
+    width: 150px;  /* Amount: R$ 100.000,00 */
     text-align: right;
     padding-right: 1.5rem;
 }
