@@ -5,12 +5,13 @@ Extracted from the entries.py split (Step B-I).
 from datetime import datetime
 
 from flask import render_template, request, redirect, url_for
+from core.i18n import gettext
 from web.utils import get_link_group_fees
 from web.blueprints.entries.common import entries_bp, get_db, safe_float, safe_money
 from web.blueprints.entries.saving import SaveRefused, create_entry, revision, save_entry
 
 
-def _day(text, what):
+def _day(text, problem):
     """Midnight on a YYYY-MM-DD date, or None if it was left blank."""
     if not text:
         return None
@@ -18,7 +19,7 @@ def _day(text, what):
         return int(datetime.strptime(text, '%Y-%m-%d').timestamp())
     except ValueError:
         # A malformed date is a mistake in the form, not a 500 (CODE_REVIEW L12)
-        raise SaveRefused(f"Invalid date: please enter the {what} date as YYYY-MM-DD.")
+        raise SaveRefused(problem)
 
 
 def _absence_from_form(form, old=None):
@@ -33,7 +34,8 @@ def _absence_from_form(form, old=None):
             'format', 'absence_date', 'base_fee', 'tax_rate', 'fee')}}
     return {**data,
             'format': form.get('format', ''),
-            'absence_date': _day(form.get('date'), 'absence'),
+            'absence_date': _day(form.get('date'), gettext(
+            "Invalid date: please enter the absence date as YYYY-MM-DD.")),
             'base_fee': safe_money(form.get('base_fee'), 0),
             'tax_rate': safe_float(form.get('tax_rate'), 0),
             'fee': safe_money(form.get('fee'), 0)}
@@ -45,7 +47,7 @@ def create_absence(client_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     
@@ -93,14 +95,14 @@ def edit_absence(client_id, entry_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     absence = db.get_entry(entry_id)
     
     # Verify entry belongs to this client (CODE_REVIEW M6)
     if not absence or absence['class'] != 'absence' or absence['client_id'] != client_id:
-        return "Absence not found", 404
+        return gettext("Absence not found"), 404
     
     # Redirect to redacted view if this entry has been redacted
     if absence.get('is_redacted'):

@@ -5,6 +5,7 @@ Extracted from the entries.py split (Step B-I).
 from datetime import datetime
 
 from flask import render_template, request, redirect, url_for
+from core.i18n import gettext
 from web.utils import parse_date_from_form, get_today_date_parts
 from web.blueprints.entries.common import entries_bp, get_db
 from web.blueprints.entries.saving import create_entry, revision, save_entry
@@ -27,7 +28,7 @@ def create_communication(client_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     
@@ -53,14 +54,14 @@ def edit_communication(client_id, entry_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     communication = db.get_entry(entry_id)
     
     # Verify entry belongs to this client (CODE_REVIEW M6)
     if not communication or communication['class'] != 'communication' or communication['client_id'] != client_id:
-        return "Communication not found", 404
+        return gettext("Communication not found"), 404
     
     # Redirect to redacted view if this entry has been redacted
     if communication.get('is_redacted'):

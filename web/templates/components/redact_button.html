@@ -4,23 +4,23 @@
 
 {% if is_edit and entry.locked and not entry.is_redacted and not entry.statement_id %}
 <button type="button" class="btn btn-danger btn-sm" onclick="showRedactReasonModal()">
-    <i data-lucide="shield-alert" class="icon-sm"></i> Redact
+    <i data-lucide="shield-alert" class="icon-sm"></i> {{ _('Redact') }}
 </button>
 
 <!-- Modal 1: Enter Reason -->
 <div id="redact-reason-modal" class="modal-overlay" style="display: none;">
     <div class="modal-content">
-        <h3>Redact Entry</h3>
-        <p>Please provide a reason for this redaction.</p>
+        <h3>{{ _('Redact Entry') }}</h3>
+        <p>{{ _('Please provide a reason for this redaction.') }}</p>
         <div class="form-group">
-            <label for="redact-reason">Reason *</label>
+            <label for="redact-reason">{{ _('Reason') }} *</label>
             <input type="text" id="redact-reason" required minlength="10" 
-                   placeholder="e.g., Entry created in wrong client file">
-            <small class="text-muted">Minimum 10 characters</small>
+                   placeholder="{{ _('e.g., Entry created in wrong client file') }}">
+            <small class="text-muted">{{ _('Minimum 10 characters') }}</small>
         </div>
         <div class="modal-actions">
-            <button type="button" class="btn btn-secondary" onclick="hideRedactModals()">Cancel</button>
-            <button type="button" class="btn btn-primary" onclick="showRedactConfirmModal()">Continue</button>
+            <button type="button" class="btn btn-secondary" onclick="hideRedactModals()">{{ _('Cancel') }}</button>
+            <button type="button" class="btn btn-primary" onclick="showRedactConfirmModal()">{{ _('Continue') }}</button>
         </div>
     </div>
 </div>
@@ -28,15 +28,15 @@
 <!-- Modal 2: Confirm Redaction -->
 <div id="redact-confirm-modal" class="modal-overlay" style="display: none;">
     <div class="modal-content">
-        <h3>Confirm Redaction</h3>
-        <p>This will <strong>permanently remove all content</strong> from this entry, including its edit history and any attached files. The entry will be marked as [REDACTED] and cannot be restored.</p>
-        <p>Are you sure you want to proceed?</p>
+        <h3>{{ _('Confirm Redaction') }}</h3>
+        <p>{{ _('This will <strong>permanently remove all content</strong> from this entry, including its edit history and any attached files. The entry will be marked as [REDACTED] and cannot be restored.')|safe }}</p>
+        <p>{{ _('Are you sure you want to proceed?') }}</p>
         <form method="POST" action="{{ url_for('entries.redact_entry', client_id=client.id, entry_id=entry.id) }}" id="redact-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <input type="hidden" id="redact-reason-hidden" name="reason" value="">
             <div class="modal-actions">
-                <button type="button" class="btn btn-secondary" onclick="backToReasonModal()">Back</button>
-                <button type="submit" class="btn btn-danger">Redact Entry</button>
+                <button type="button" class="btn btn-secondary" onclick="backToReasonModal()">{{ _('Back') }}</button>
+                <button type="submit" class="btn btn-danger">{{ _('Redact Entry') }}</button>
             </div>
         </form>
     </div>

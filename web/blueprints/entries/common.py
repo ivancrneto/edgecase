@@ -10,6 +10,7 @@ import os
 from flask import Blueprint
 
 from core.config import DATA_ROOT
+from core.i18n import LANGUAGES, gettext
 from core.money import money_float
 
 # Blueprint name MUST stay 'entries' — url_for('entries.<fn>') is used throughout
@@ -86,10 +87,17 @@ def numbered_sessions(entries):
     return sorted(sessions, key=lambda s: (s['session_date'], s['id']))
 
 
-def session_description(number, is_consultation, is_pro_bono):
+def session_description(number, is_consultation, is_pro_bono, old=None):
+    """A session's name. `old` is the name it has now, whose language it keeps."""
+    language = None     # the app's
+    if old:
+        language = next((code for code in LANGUAGES
+                         if old == gettext('Consultation', code)
+                         or old.startswith(gettext('Session %(number)s', code).split('%')[0])), 'en')
     if is_consultation:
-        return 'Consultation'
-    return f"Session {number}" + (" (Pro Bono)" if is_pro_bono else "")
+        return gettext('Consultation', language)
+    name = gettext('Session %(number)s', language) % {'number': number}
+    return f"{name} ({gettext('Pro Bono', language)})" if is_pro_bono else name
 
 
 def renumber_sessions(client_id):
@@ -101,5 +109,6 @@ def renumber_sessions(client_id):
         if sess['session_number'] != number:
             db.update_entry(sess['id'], {
                 'session_number': number,
-                'description': session_description(number, False, sess.get('is_pro_bono')),
+                'description': session_description(
+                    number, False, sess.get('is_pro_bono'), sess.get('description')),
             }, allow_locked=True)  # System invariant; not user-initiated.

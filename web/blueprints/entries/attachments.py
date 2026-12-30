@@ -7,6 +7,7 @@ import os
 
 import sqlcipher3 as sqlite3
 from flask import send_file
+from core.i18n import gettext
 from core.encryption import decrypt_file_to_bytes
 from web.blueprints.entries.common import entries_bp, get_db, resolve_attachment_path
 
@@ -34,21 +35,22 @@ def download_attachment(attachment_id):
     attachment = cursor.fetchone()
     
     if not attachment:
-        return "Attachment not found", 404
+        return gettext("Attachment not found"), 404
     
     # Resolve filepath (handles both absolute and relative paths)
     filepath = resolve_attachment_path(attachment['filepath'])
     
     # Check file exists
     if not os.path.exists(filepath):
-        return "Attachment file is missing from disk", 404
+        return gettext("Attachment file is missing from disk"), 404
     
     # Decrypt file if database is encrypted
     if db.password:
         try:
             decrypted = decrypt_file_to_bytes(filepath, db.password)
         except Exception as e:
-            return f"Cannot read attachment: file may be corrupted ({type(e).__name__})", 500
+            return gettext("Cannot read attachment: file may be corrupted (%(error)s)") % {
+                'error': type(e).__name__}, 500
         response = send_file(
             BytesIO(decrypted),
             as_attachment=True,
@@ -80,14 +82,14 @@ def view_attachment(attachment_id):
     attachment = cursor.fetchone()
 
     if not attachment:
-        return "Attachment not found", 404
+        return gettext("Attachment not found"), 404
 
     # Resolve filepath (handles both absolute and relative paths)
     filepath = resolve_attachment_path(attachment['filepath'])
 
     # Check file exists
     if not os.path.exists(filepath):
-        return "Attachment file is missing from disk", 404
+        return gettext("Attachment file is missing from disk"), 404
 
     # Decide inline vs. download from the stored filename's extension (L17)
     ext = os.path.splitext(attachment['filename'] or '')[1].lower()
@@ -99,7 +101,8 @@ def view_attachment(attachment_id):
         try:
             decrypted = decrypt_file_to_bytes(filepath, db.password)
         except Exception as e:
-            return f"Cannot read attachment: file may be corrupted ({type(e).__name__})", 500
+            return gettext("Cannot read attachment: file may be corrupted (%(error)s)") % {
+                'error': type(e).__name__}, 500
         if serve_inline:
             mimetype = inline_mimetype
         else:
@@ -137,7 +140,7 @@ def delete_attachment(attachment_id):
     attachment = cursor.fetchone()
     
     if not attachment:
-        return "Attachment not found", 404
+        return gettext("Attachment not found"), 404
     
     cursor.execute("SELECT * FROM entries WHERE id = ?", (attachment['entry_id'],))
     entry = cursor.fetchone()
@@ -152,7 +155,7 @@ def delete_attachment(attachment_id):
     with db.transaction():
         conn.execute("DELETE FROM attachments WHERE id = ?", (attachment_id,))
         if entry and entry['class'] in ('upload', 'communication', 'item'):
-            db.add_to_edit_history(entry_id, f"Deleted file: {filename}")
+            db.add_to_edit_history(entry_id, gettext('Deleted file: %(name)s') % {'name': filename})
     
     # Now delete file from disk (if DB succeeded, safe to remove file)
     try:

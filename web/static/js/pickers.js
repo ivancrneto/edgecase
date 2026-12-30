@@ -12,13 +12,13 @@
 // ============================================================
 
 const PICKER_CONFIG = {
-    months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-    monthsFull: ['January', 'February', 'March', 'April', 'May', 'June',
-                 'July', 'August', 'September', 'October', 'November', 'December'],
-    daysOfWeek: ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
+    monthsFull: [t('January'), t('February'), t('March'), t('April'), t('May'), t('June'),
+                 t('July'), t('August'), t('September'), t('October'), t('November'), t('December')],
+    daysOfWeek: [t('Su'), t('Mo'), t('Tu'), t('We'), t('Th'), t('Fr'), t('Sa')],
     yearRangeStart: 2020,
     yearRangeEnd: 2030
 };
+PICKER_CONFIG.months = PICKER_CONFIG.monthsFull.map(month => month.slice(0, 3));
 
 // ============================================================
 // SHARED OUTSIDE-CLICK HANDLER
@@ -96,10 +96,10 @@ class DatePicker {
             const month = PICKER_CONFIG.monthsFull[this.selectedDate.getMonth()];
             const day = this.selectedDate.getDate();
             const year = this.selectedDate.getFullYear();
-            this.displayValue.textContent = `${month} ${day}, ${year}`;
+            this.displayValue.textContent = t('%(month)s %(day)s, %(year)s', {month, day, year});
             this.displayValue.classList.remove('picker-display-placeholder');
         } else {
-            this.displayValue.textContent = 'Select date';
+            this.displayValue.textContent = t('Select date');
             this.displayValue.classList.add('picker-display-placeholder');
         }
     }
@@ -581,9 +581,10 @@ class TimePicker {
      * Render hour selection grid
      */
     renderHoursView() {
+        const title = t('Select Hour');
         let html = `
             <div class="picker-header">
-                <span class="picker-title">Select Hour</span>
+                <span class="picker-title">${title}</span>
                 <div></div>
             </div>
             <div class="time-picker-section">
@@ -617,10 +618,11 @@ class TimePicker {
      * Render minute selection grid (5-minute increments, 4x3)
      */
     renderMinutesView() {
+        const title = t('Select Minutes'), back = t('Hour');
         let html = `
             <div class="picker-header">
-                <button type="button" class="picker-back-btn" data-action="back-to-hours">← Hour</button>
-                <span class="picker-title">Select Minutes</span>
+                <button type="button" class="picker-back-btn" data-action="back-to-hours">← ${back}</button>
+                <span class="picker-title">${title}</span>
                 <div></div>
             </div>
             <div class="time-picker-section">
@@ -659,11 +661,12 @@ class TimePicker {
      */
     renderAmPmView() {
         const isAM = this.hour < 12;
+        const title = t('AM or PM?'), back = t('Minutes');
         
         let html = `
             <div class="picker-header">
-                <button type="button" class="picker-back-btn" data-action="back-to-minutes">← Minutes</button>
-                <span class="picker-title">AM or PM?</span>
+                <button type="button" class="picker-back-btn" data-action="back-to-minutes">← ${back}</button>
+                <span class="picker-title">${title}</span>
                 <div></div>
             </div>
             <div class="time-picker-section">

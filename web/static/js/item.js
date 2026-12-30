@@ -207,9 +207,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const fee = document.getElementById('fee');
             if (cents(g1) + cents(g2) !== cents(fee)) {
                 e.preventDefault();
-                showValidationModal('The guardians\' shares add up to '
-                    + ((cents(g1) + cents(g2)) / 100).toFixed(2) + ', but the item is '
-                    + (cents(fee) / 100).toFixed(2) + '. Please enter the split again.');
+                showValidationModal(t("The guardians' shares add up to %(shares)s, but the item is %(price)s. Please enter the split again.", {
+                    shares: ((cents(g1) + cents(g2)) / 100).toFixed(2), price: (cents(fee) / 100).toFixed(2)}));
             }
         });
     }
@@ -224,7 +223,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 if (total === 0) {
                     e.preventDefault();
-                    showValidationModal('Please enter a non-zero price.');
+                    showValidationModal(t('Please enter a non-zero price.'));
                     return;
                 }
             });

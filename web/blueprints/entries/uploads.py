@@ -5,6 +5,7 @@ Extracted from the entries.py split (Step B-I).
 from datetime import datetime
 
 from flask import render_template, request, redirect, url_for
+from core.i18n import gettext
 from web.utils import parse_date_from_form, get_today_date_parts
 from web.blueprints.entries.common import entries_bp, get_db
 from web.blueprints.entries.saving import create_entry, revision, save_entry
@@ -25,7 +26,7 @@ def create_upload(client_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     
@@ -51,14 +52,14 @@ def edit_upload(client_id, entry_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     upload = db.get_entry(entry_id)
     
     # Verify entry belongs to this client (CODE_REVIEW M6)
     if not upload or upload['class'] != 'upload' or upload['client_id'] != client_id:
-        return "Upload not found", 404
+        return gettext("Upload not found"), 404
     
     if request.method == 'POST':
         with db.transaction():

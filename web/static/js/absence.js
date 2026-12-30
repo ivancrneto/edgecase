@@ -134,16 +134,17 @@ function updateFeesForFormat(format) {
     
     if (format === 'individual') {
         fees = feeSources.profileFees;
-        source = 'Profile';
+        source = t('Profile');
     } else if (format === 'couples' || format === 'family' || format === 'group') {
         // Couples/Family/Group: Check Link Group
         if (feeSources.linkGroups && feeSources.linkGroups[format]) {
             fees = feeSources.linkGroups[format];
-            source = `Link Group (${format.charAt(0).toUpperCase() + format.slice(1)})`;
+            source = t('Link Group (%(format)s)', {format: t(format.charAt(0).toUpperCase() + format.slice(1))});
         } else {
             // No link group for this format - show modal
-            const formatName = format.charAt(0).toUpperCase() + format.slice(1);
-            const message = `This client is not in a ${formatName} link group. To bill ${format} absences, you need to create a link group with the "${formatName}" format first.`;
+            const formatName = t(format.charAt(0).toUpperCase() + format.slice(1));
+            const message = t('This client is not in a %(name)s link group. To bill %(format)s absences, you need to create a link group with the "%(name)s" format first.',
+                {name: formatName, format: formatName.toLowerCase()});
             
             document.getElementById('missing-link-message').textContent = message;
             document.getElementById('missing-link-modal').style.display = 'flex';
@@ -161,7 +162,7 @@ function updateFeesForFormat(format) {
         feeInput.value = fees.total.toFixed(2);
         
         if (feeSourceSpan) {
-            feeSourceSpan.textContent = source ? `Fee loaded from ${source}. ` : '';
+            feeSourceSpan.textContent = source ? t('Fee loaded from %(source)s.', {source}) + ' ' : '';
         }
     }
 }

@@ -6,6 +6,7 @@ from datetime import datetime
 
 import sqlcipher3 as sqlite3
 from flask import render_template, request, redirect, url_for
+from core.i18n import gettext
 from web.utils import parse_date_from_form, get_today_date_parts, get_link_group_fees
 from web.blueprints.entries.common import (
     entries_bp, get_db, numbered_sessions, renumber_sessions, safe_float,
@@ -52,7 +53,8 @@ def _session_from_form(form, old=None):
         'tax_rate': 0 if pro_bono else safe_float(form.get('tax_rate')),
         'fee': 0 if pro_bono else safe_money(form.get('fee')),
         'description': session_description(
-            (old or {}).get('session_number') or 999, consultation, pro_bono),
+            (old or {}).get('session_number') or 999, consultation, pro_bono,
+            (old or {}).get('description')),
     })
     return data
 
@@ -63,7 +65,7 @@ def create_session(client_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     
@@ -164,7 +166,7 @@ def edit_session(client_id, entry_id):
     # Get client info
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     # Get client type for defaults
     client_type = db.get_client_type(client['type_id'])
@@ -174,7 +176,7 @@ def edit_session(client_id, entry_id):
     
     # Verify entry belongs to this client (CODE_REVIEW M6)
     if not session_entry or session_entry['class'] != 'session' or session_entry['client_id'] != client_id:
-        return "Session not found", 404
+        return gettext("Session not found"), 404
     
     # Redirect to redacted view if this entry has been redacted
     if session_entry.get('is_redacted'):

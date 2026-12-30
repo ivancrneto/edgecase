@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{% if entry %}Edit{% else %}Create{% endif %} Item - EdgeCase Equalizer{% endblock %}
+{% block title %}{{ _('Edit Item') if entry else _('Create Item') }} - EdgeCase Equalizer{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/item.css', v=static_v) }}">
@@ -19,18 +19,18 @@
 <div class="card item-card">
     <div class="entry-header">
         <div>
-            <h2><i data-lucide="package" class="page-icon"></i>Item Entry</h2>
+            <h2><i data-lucide="package" class="page-icon"></i>{{ _('Item Entry') }}</h2>
             <div class="text-muted">
                 <div class="client-info-line">
                     <span class="type-badge" style="background-color: {{ client_type['color'] }}">
-                        {{ client_type['name'] }}
+                        {{ client_type['name']|client_type_name }}
                     </span>
                 </div>
                 <div class="client-info-line">
                     {{ client['first_name'] }} {% if client['middle_name'] %}{{ client['middle_name'] }}{% endif %} {{ client['last_name'] }}
                 </div>
                 <div>
-                    File #{{ client['file_number'] }}
+                    {{ _('File #%(number)s')|format(number=client['file_number']) }}
                 </div>
             </div>
         </div>
@@ -45,21 +45,21 @@
         {% if is_billed %}
         <div class="billed-warning">
             <i data-lucide="alert-circle"></i>
-            <span>This item has been billed. Date and fee fields cannot be changed.</span>
+            <span>{{ _('This item has been billed. Date and fee fields cannot be changed.') }}</span>
         </div>
         {% endif %}
         
         <!-- Date and Time on same line -->
         <div class="two-column-grid">
             <div class="form-group {% if is_billed %}field-disabled{% endif %}">
-                <label>Date</label>
+                <label>{{ _('Date') }}</label>
                 <div id="item-date-picker" {% if is_billed %}class="picker-disabled"{% endif %}></div>
                 <input type="hidden" id="item_date" name="item_date" value="{% if entry %}{{ item_date }}{% else %}{{ today }}{% endif %}">
-                <div class="helper-text">Optional - defaults to today if blank</div>
+                <div class="helper-text">{{ _('Optional - defaults to today if blank') }}</div>
             </div>
             
             <div class="form-group">
-                <label>Time</label>
+                <label>{{ _('Time') }}</label>
                 <div id="item-time-picker"></div>
                 <input type="hidden" id="item_time" name="item_time" value="{{ entry.item_time or '' if entry else '' }}">
             </div>
@@ -67,59 +67,59 @@
         
         <!-- Description -->
         <div class="form-group">
-            <label for="description">Description *</label>
+            <label for="description">{{ _('Description') }} *</label>
             <input type="text" 
                    id="description" 
                    name="description" 
                    value="{{ entry.description or '' if entry else '' }}"
-                   placeholder="Brief summary (e.g., 'Book: Feeling Good', 'Court report')"
+                   placeholder="{{ _("Brief summary (e.g., 'Book: Feeling Good', 'Court report')") }}"
                    required>
-            <div class="helper-text">Short description that appears in the entry list</div>
+            <div class="helper-text">{{ _('Short description that appears in the entry list') }}</div>
         </div>
         
         <!-- Fee Fields -->
-        <h3 class="section-heading">Item Price</h3>
+        <h3 class="section-heading">{{ _('Item Price') }}</h3>
         <div class="fee-grid">
             <div class="fee-field">
-                <label for="base_price">Base Price</label>
+                <label for="base_price">{{ _('Base Price') }}</label>
                 <input type="number" id="base_price" name="base_price" 
                     step="0.01"
                     value="{{ '%.2f'|format(entry.base_price) if entry and entry.base_price else '0.00' }}"
                     placeholder="0.00"
                     oninput="calculateItemFee('base')"
                     onblur="formatToTwoDecimals(this)" {% if is_billed %}disabled{% endif %}>
-                <small>Before tax</small>
+                <small>{{ _('Before tax') }}</small>
             </div>
             
             <div class="fee-field">
-                <label for="tax_rate">Tax Rate</label>
+                <label for="tax_rate">{{ _('Tax Rate') }}</label>
                 <input type="number" id="tax_rate" name="tax_rate" 
                     step="0.01" min="0" max="100"
                     value="{{ '%.2f'|format(entry.tax_rate) if entry and entry.tax_rate else '0.00' }}"
                     placeholder="0.00"
                     oninput="calculateItemFee('tax')"
                     onblur="formatToTwoDecimals(this)" {% if is_billed %}disabled{% endif %}>
-                <small>Percentage (%)</small>
+                <small>{{ _('Percentage (%)') }}</small>
             </div>
             
             <div class="fee-field">
-                <label for="fee">Total</label>
+                <label for="fee">{{ _('Total') }}</label>
                 <input type="number" id="fee" name="fee" 
                     step="0.01"
                     value="{{ '%.2f'|format(entry.fee) if entry and entry.fee else '0.00' }}"
                     placeholder="0.00"
                     oninput="calculateItemFee('total')"
                     onblur="formatToTwoDecimals(this)" {% if is_billed %}disabled{% endif %}>
-                <small>With tax</small>
+                <small>{{ _('With tax') }}</small>
             </div>
         </div>
-        <p class="helper-text fee-helper-text">Edit any two fields and the third will auto-calculate. Use negative amounts for credits.</p>
+        <p class="helper-text fee-helper-text">{{ _('Edit any two fields and the third will auto-calculate. Use negative amounts for credits.') }}</p>
         
         <!-- Guardian Split (only for minors with two guardians) -->
         {% if profile and profile.is_minor and profile.guardian1_name and profile.has_guardian2 and profile.guardian2_name %}
         <div class="guardian-split-section">
-            <h4 class="section-heading">Guardian Billing Split</h4>
-            <p class="helper-text">How this item splits between guardians &mdash; must total the amount above.</p>
+            <h4 class="section-heading">{{ _('Guardian Billing Split') }}</h4>
+            <p class="helper-text">{{ _('How this item splits between guardians — must total the amount above.') }}</p>
             <div class="guardian-split-grid">
                 <div class="guardian-split-field">
                     <label for="guardian1_amount">{{ profile.guardian1_name }}</label>
@@ -145,18 +145,18 @@
         
         <!-- Content -->
         <div class="form-group">
-            <label for="content">Notes</label>
+            <label for="content">{{ _('Notes') }}</label>
             <textarea id="content" 
                       name="content" 
-                      placeholder="Additional notes about the item...">{{ entry.content or '' if entry else '' }}</textarea>
+                      placeholder="{{ _('Additional notes about the item...') }}">{{ entry.content or '' if entry else '' }}</textarea>
             <div class="helper-text">
-                Supports Markdown formatting.
+                {{ _('Supports Markdown formatting.') }}
             </div>
         </div>
         
         <!-- File Upload Section -->
         <div class="form-group attachments-section">
-            <label>Attachments</label>
+            <label>{{ _('Attachments') }}</label>
             
             {% if is_edit and attachments %}
             <!-- Existing attachments -->
@@ -173,13 +173,13 @@
                     <span class="attachment-actions">
                         <a href="#" 
                             onclick="openFile('{{ url_for('entries.view_attachment', attachment_id=attachment.id) }}'); return false;"
-                            class="btn-small">View</a>
+                            class="btn-small">{{ _('View') }}</a>
                         <a href="#" 
                             onclick="downloadFile('{{ url_for('entries.download_attachment', attachment_id=attachment.id) }}'); return false;"
-                            class="btn-small">Download</a>
+                            class="btn-small">{{ _('Download') }}</a>
                         <button type="button" 
                                 class="btn-small btn-danger" 
-                                onclick="deleteAttachment({{ attachment.id }})">Delete</button>
+                                onclick="deleteAttachment({{ attachment.id }})">{{ _('Delete') }}</button>
                     </span>
                 </div>
                 {% endfor %}
@@ -192,40 +192,40 @@
                         class="upload-toggle-btn" 
                         onclick="toggleUploadSection()">
                     <span id="upload-toggle-icon">▶</span>
-                    <span>Upload Files</span>
+                    <span>{{ _('Upload Files') }}</span>
                 </button>
             </div>
             
             <div id="upload-section" style="display: none;">
-                <div class="helper-text mb-1">Attach receipts or related documents</div>
+                <div class="helper-text mb-1">{{ _('Attach receipts or related documents') }}</div>
                 
                 <div class="upload-section">
                     <div id="file-inputs">
                         <div class="file-input-row">
                             <div class="file-row-grid">
                                 <div class="file-col">
-                                    <label>Choose file</label>
+                                    <label>{{ _('Choose file') }}</label>
                                     <input type="file" 
                                            name="files[]" 
                                            class="file-input"
                                            onchange="handleFileSelected(this)">
                                 </div>
                                 <div class="file-col">
-                                    <label>Description (optional)</label>
+                                    <label>{{ _('Description (optional)') }}</label>
                                     <input type="text" 
                                            name="file_descriptions[]" 
-                                           placeholder="Brief description">
+                                           placeholder="{{ _('Brief description') }}">
                                 </div>
                                 <button type="button" 
                                         class="btn-small btn-danger remove-file-btn"
                                         onclick="removeFileRow(this)"
-                                        style="display: none;">Remove</button>
+                                        style="display: none;">{{ _('Remove') }}</button>
                             </div>
                         </div>
                     </div>
                     
                     <div class="helper-text mt-1">
-                        Maximum file size: 50MB per file
+                        {{ _('Maximum file size: 50MB per file') }}
                     </div>
                 </div>
             </div>
@@ -238,11 +238,11 @@
         
         <!-- Form Actions -->
         <div class="entry-form-actions">
-            <a href="{{ url_for('clients.client_file', client_id=client['id']) }}" class="btn btn-secondary">Cancel</a>
+            <a href="{{ url_for('clients.client_file', client_id=client['id']) }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
             {% if is_edit %}
-            <button type="submit" class="btn" data-dirty-save data-dirty-label="Save Item" disabled>No Changes</button>
+            <button type="submit" class="btn" data-dirty-save data-dirty-label="{{ _('Save Item') }}" disabled>{{ _('No Changes') }}</button>
             {% else %}
-            <button type="submit" class="btn">Save Item</button>
+            <button type="submit" class="btn">{{ _('Save Item') }}</button>
             {% endif %}
         </div>
     </form>
@@ -250,7 +250,7 @@
     <!-- Validation Error Modal -->
     <div id="validation-modal" class="modal">
         <div class="modal-content validation-modal-content">
-            <h3>Missing Information</h3>
+            <h3>{{ _('Missing Information') }}</h3>
             <p id="validation-message"></p>
             <div class="validation-modal-actions">
                 <button onclick="closeValidationModal()" class="btn">OK</button>
@@ -261,11 +261,11 @@
     <!-- Delete Attachment Confirmation Modal -->
     <div id="delete-modal" class="modal">
         <div class="modal-content">
-            <h3>Delete Attachment?</h3>
-            <p>Are you sure you want to delete this attachment? This cannot be undone.</p>
+            <h3>{{ _('Delete Attachment?') }}</h3>
+            <p>{{ _('Are you sure you want to delete this attachment? This cannot be undone.') }}</p>
             <div class="modal-actions">
-                <button onclick="closeDeleteModal()" class="btn btn-secondary">Cancel</button>
-                <button onclick="confirmDelete()" class="btn btn-danger">Delete</button>
+                <button onclick="closeDeleteModal()" class="btn btn-secondary">{{ _('Cancel') }}</button>
+                <button onclick="confirmDelete()" class="btn btn-danger">{{ _('Delete') }}</button>
             </div>
         </div>
     </div>
