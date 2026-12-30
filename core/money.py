@@ -92,7 +92,7 @@ def format_currency(amount, currency_code, thousands=True, space=False) -> str:
 def show_money(amount, symbol, thousands=False) -> str:
     """An amount on screen, in the app's language: $1234.50, or R$ 1.234,50.
     PDFs use format_currency, which is always in English."""
-    amount = 0 if amount is None else amount
+    amount = amount or 0
     if get_language() == 'en':
         return f'{symbol}{decimal_text(amount, thousands=thousands)}'
     minus = '-' if to_cents(amount) < 0 else ''

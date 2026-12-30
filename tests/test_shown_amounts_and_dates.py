@@ -7,6 +7,7 @@ from datetime import datetime
 import pytest
 
 from core import i18n
+from core.config import APP_ROOT
 from core.money import show_money
 from tests.test_client_file_portuguese import visible
 from tests.test_entry_forms_portuguese import FORMS, add, cid  # noqa: F401,F811
@@ -18,7 +19,7 @@ needs_node = pytest.mark.skipif(not shutil.which('node'), reason='needs node')
 @pytest.mark.parametrize('amount, thousands, english, portuguese', [
     (1234.5, False, 'R$1234.50', 'R$\u00a01.234,50'), (1234.5, True, 'R$1,234.50', 'R$\u00a01.234,50'),
     (-10, False, 'R$-10.00', '-R$\u00a010,00'), (0, False, 'R$0.00', 'R$\u00a00,00'),
-    (None, True, 'R$0.00', 'R$\u00a00,00'), (1234567.89, True, 'R$1,234,567.89', 'R$\u00a01.234.567,89'),
+    (None, True, 'R$0.00', 'R$\u00a00,00'), ('', False, 'R$0.00', 'R$\u00a00,00'), (1234567.89, True, 'R$1,234,567.89', 'R$\u00a01.234.567,89'),
     (-0.001, False, 'R$-0.00', 'R$\u00a00,00')])
 def test_an_amount(amount, thousands, english, portuguese):
     assert show_money(amount, 'R$', thousands) == english
@@ -86,18 +87,56 @@ def test_amounts_in_scripts(language, shown):
 
 @needs_node
 @pytest.mark.parametrize('term, found', [
-    ('4.321,50', True), ('4321,50', True), ('4321,5', True), ('r$ 4.321', True), ('4321.5', True), ('4321,51', False)])
-def test_ledger_search_takes_amounts_as_shown(client, app_db, cid, add, term, found):  # noqa: F811
+    ('4.321,50', [4321.5]), ('4321,50', [4321.5]), ('4321,5', [4321.5]), ('r$ 4.321', [4321.5]), ('R$ 4321,50', [4321.5]),
+    ('4321.5', [4321.5]), ('4321,51', []), ('12,50', [12.5]), ('12.500', [12500]), ('\\', [])])
+def test_ledger_search_takes_amounts_as_shown(client, app_db, term, found):
     i18n.set_language('pt_BR')
-    pages(client, app_db, cid, add)
-    amount = re.search(r'data-amount="([^"]*4321[^"]*)"', client.get('/ledger').get_data(as_text=True))[1]
-    assert scripts('pt_BR', f"""
-        const row = new El(); row.dataset = {{description: '', amount: {json.dumps(amount)}}}; row.closest = () => null;
-        document.querySelectorAll = s => s.includes('entry-row') ? [row] : [];
+    app_db.set_setting('currency', 'BRL')
+    amounts = [4321.5, 12.5, 12500]
+    for amount in amounts:
+        app_db.add_entry({'client_id': None, 'class': 'income', 'ledger_type': 'income', 'source': 'Q', 'content': '',
+                          'ledger_date': int(datetime(2026, 6, 10).timestamp()), 'total_amount': amount, 'tax_amount': 0})
+    rows = re.findall(r'data-amount="([^"]*)"', client.get('/ledger').get_data(as_text=True))
+    shown = scripts('pt_BR', f"""
+        const rows = {json.dumps(rows)}.map(amount => {{ const row = new El(); row.dataset = {{description: '', amount}};
+            row.closest = () => null; return row; }});
+        document.querySelectorAll = s => s.includes('entry-row') ? rows : [];
         document.querySelector = () => null; get('search-input').value = {json.dumps(term)};
         const readAmount = eval('(' + load('shared_utils').match(/function readAmount[^]*?\\n}}/)[0] + ')');
         eval(load('ledger') + ';searchEntries()');
-        console.log(JSON.stringify(row.style.display !== 'none'));""") is found
+        console.log(JSON.stringify(rows.filter(r => r.style.display !== 'none').map(r => parseFloat(r.dataset.amount))));""")
+    assert len(rows) == 3 and sorted(shown) == sorted(found)
+
+
+@pytest.mark.parametrize('language, day, fee', [('en', '2026-06-10', 'R$12.50'), ('pt_BR', '10/06/2026', 'R$ 12,50')])
+def test_other_screens(client, app_db, cid, language, day, fee):  # noqa: F811
+    i18n.set_language(language)
+    app_db.set_setting('currency', 'BRL')
+    when = int(datetime(2026, 6, 10, 9, 5).timestamp())
+    connection = app_db.connect()
+    connection.execute("UPDATE clients SET waitlisted_at=?, type_id=(SELECT id FROM client_types WHERE name='Inactive') WHERE id=?", (when, cid))
+    connection.execute("""INSERT INTO entries (client_id, class, description, created_at, modified_at) VALUES (?, 'statement', 'S', ?, ?)""", (cid, when, when))
+    connection.execute("""INSERT INTO statement_portions (statement_entry_id, client_id, amount_due, amount_paid, status, created_at)
+                          VALUES (last_insert_rowid(), ?, 12.5, 0, 'sent', ?)""", (cid, when))
+    portion = connection.execute('SELECT max(id) FROM statement_portions').fetchone()[0]
+    connection.commit()
+
+    def text(url):
+        return visible(client.get(url).get_data(as_text=True)).replace('\u00a0', ' ')
+    statements = text('/statements/')
+    assert fee in statements and day in statements
+    assert client.get(f'/statements/payment-proposal?portion_id={portion}').get_json()['portions'][0]['date'] == day
+    assert day in text('/wait-list')
+    app_db.archive_and_delete_client(cid)
+    connection.execute('UPDATE archived_clients SET deleted_at=?', (when,))
+    connection.commit()
+    assert f'{day} 09:05' in text('/deleted-clients')
+
+
+def test_scripts_and_pages_never_build_an_amount_themselves():
+    for path in [*(APP_ROOT / 'web/static/js').glob('*.js'), *(APP_ROOT / 'web/templates').rglob('*.html')]:
+        found = re.findall(r'CURRENCY_SYMBOL\}?\$\{|CURRENCY_SYMBOL \+ \w+\.toFixed|currency_symbol \}\}\{\{', path.read_text(encoding='utf-8'))
+        assert not found, path.name
 
 
 @pytest.mark.parametrize('setting, stored, shown', [

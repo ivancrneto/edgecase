@@ -753,8 +753,8 @@ def deleted_clients():
         client['first_contact_display'] = short_date(datetime.fromtimestamp(client['first_contact'])) if client['first_contact'] else '-'
         client['last_contact_display'] = short_date(datetime.fromtimestamp(client['last_contact'])) if client['last_contact'] else '-'
         client['retain_until_display'] = short_date(datetime.fromtimestamp(client['retain_until'])) if client['retain_until'] else '-'
-        deleted = datetime.fromtimestamp(client['deleted_at'])
-        client['deleted_at_display'] = f'{short_date(deleted)} {deleted:%H:%M}'
+        deleted_at = datetime.fromtimestamp(client['deleted_at'])
+        client['deleted_at_display'] = f'{short_date(deleted_at)} {deleted_at:%H:%M}'
     
     return render_template('deleted_clients.html', deleted=deleted)
 
