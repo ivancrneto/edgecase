@@ -75,10 +75,15 @@ from web.blueprints.backups import backups_bp
 from web.blueprints.ai import ai_bp
 from web.blueprints.airlock import airlock_bp
 
+from core import i18n
 from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = _get_secret_key()
+
+app.jinja_env.add_extension('jinja2.ext.i18n')
+# newstyle=False: the newer mode marks translated text as safe HTML and fails on a plain "%".
+app.jinja_env.install_gettext_callables(i18n.gettext, i18n.ngettext, newstyle=False)
 
 # Static asset cache-busting: a per-process version appended to asset URLs
 # (?v=...) so browsers fetch fresh CSS/JS after every server restart.
@@ -91,6 +96,11 @@ app.config['STATIC_VERSION'] = str(int(time.time()))
 @app.context_processor
 def inject_static_version():
     return {'static_v': app.config['STATIC_VERSION']}
+
+
+@app.context_processor
+def inject_html_lang():
+    return {'html_lang': i18n.html_lang()}
 
 
 @app.context_processor

@@ -107,6 +107,17 @@ def isolate_backup_locations(tmp_path_factory, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def isolate_language(tmp_path_factory, monkeypatch):
+    """Every test starts in English, with no language file."""
+    from core import i18n
+    state_dir = tmp_path_factory.mktemp("language")
+    monkeypatch.setattr(i18n, "language_file", lambda: state_dir / "language")
+    i18n._language = None
+    yield
+    i18n._language = None
+
+
+@pytest.fixture(autouse=True)
 def isolate_restore_unverified_marker(tmp_path_factory, monkeypatch):
     """No test may read or clear the real install's unverified-restore marker.
 

@@ -13,6 +13,7 @@ import json
 import os
 import tempfile
 
+from core import i18n
 from web.session_state import (ensure_epoch, start_session, session_is_current,
                                session_expired, another_session_active,
                                forget_session)
@@ -33,8 +34,12 @@ _logout_claim_lock = threading.Lock()
 # than hardcoding the number, so the rule and the message it produces cannot
 # drift apart across the three screens.
 MIN_PASSWORD_LENGTH = 12
-PASSWORD_LENGTH_ERROR = (
-    f"Password must be at least {MIN_PASSWORD_LENGTH} characters")
+
+
+def password_length_error():
+    """A function, not a constant: the language isn't known at import."""
+    return i18n.gettext('Password must be at least %(n)s characters') % {
+        'n': MIN_PASSWORD_LENGTH}
 
 
 # ============================================================================
@@ -331,8 +336,9 @@ def _restore_login_context():
         note = restored.get('credential_note', '')
         date = (restored.get('original_date') or '')[:10]
     if not note:
-        note = ('It opens with the master password that was in use when '
-                'the backup was made — not necessarily your current one.')
+        note = i18n.gettext(
+            'It opens with the master password that was in use when '
+            'the backup was made — not necessarily your current one.')
 
     return {
         **context,
@@ -377,11 +383,11 @@ def login():
             if password != confirm:
                 return render_template('login.html', 
                                      first_run=True, 
-                                     error="Passwords don't match")
+                                     error=i18n.gettext("Passwords don't match"))
             if len(password) < MIN_PASSWORD_LENGTH:
                 return render_template('login.html', 
                                      first_run=True, 
-                                     error=PASSWORD_LENGTH_ERROR)
+                                     error=password_length_error())
         
         # Try to open/create database with this password
         from core.config import DATA_DIR
@@ -459,9 +465,11 @@ def login():
             
             error_msg = str(e)
             if 'file is not a database' in error_msg or 'encrypted' in error_msg.lower():
-                error = "Incorrect password"
+                error = i18n.gettext("Incorrect password")
+            elif error_msg == "Invalid master password.":   # core/encryption_v3.py
+                error = i18n.gettext("Database error: Invalid master password.")
             else:
-                error = f"Database error: {error_msg}"
+                error = i18n.gettext("Database error: %(error)s") % {'error': error_msg}
             return render_template('login.html', first_run=first_run,
                                    error=error, **restore_ctx)
     
@@ -574,7 +582,7 @@ def _route_into_rotation(password, restore_ctx):
     except Exception:
         _record_failed_attempt()
         return render_template('login.html', first_run=False,
-                               error="Incorrect password", **restore_ctx)
+                               error=i18n.gettext("Incorrect password"), **restore_ctx)
 
     _clear_failed_attempts()
     token = _store_migration_handoff(password)
@@ -860,10 +868,10 @@ def recover_reset():
         confirm = request.form.get('confirm_password', '')
         if new_password != confirm:
             return render_template('recover_reset.html', token=token,
-                                   error="Passwords don't match")
+                                   error=i18n.gettext("Passwords don't match"))
         if len(new_password) < MIN_PASSWORD_LENGTH:
             return render_template('recover_reset.html', token=token,
-                                   error=PASSWORD_LENGTH_ERROR)
+                                   error=password_length_error())
 
         try:
             migrate_crypto.reset_password_with_recovery_key(key, new_password)
@@ -1250,7 +1258,7 @@ def change_password():
             return render_template('change_password.html', error="New passwords don't match")
         
         if len(new_password) < MIN_PASSWORD_LENGTH:
-            return render_template('change_password.html', error=PASSWORD_LENGTH_ERROR)
+            return render_template('change_password.html', error=password_length_error())
         
         db = current_app.config.get('db')
         if not db:

@@ -70,7 +70,9 @@ def test_every_imported_third_party_package_is_declared(imported_app_modules,
                 "backports", "importlib_metadata", "zipp", "platformdirs",
                 "wheel", "py2app", "macholib", "modulegraph", "altgraph",
                 # the AirLock browser tests (Chromium via Playwright)
-                "playwright", "pyee", "greenlet"}
+                "playwright", "pyee", "greenlet",
+                # tools/translations.py
+                "babel"}
     assert not missing, f"undeclared runtime packages: {sorted(missing)}"
 
 
