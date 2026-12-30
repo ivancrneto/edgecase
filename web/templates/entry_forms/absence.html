@@ -94,7 +94,7 @@
         <div class="fee-grid">
             <div class="fee-field">
                 <label for="base_fee">{{ _('Base Price') }}</label>
-                <input type="number" id="base_fee" name="base_fee" 
+                <input type="{{ amount_type }}" id="base_fee" name="base_fee" 
                     step="0.01" min="0"
                     value="{{ '%.2f'|format(entry.base_fee) if entry and entry.base_fee else '0.00' }}"
                     placeholder="0.00"
@@ -105,7 +105,7 @@
             
             <div class="fee-field">
                 <label for="tax_rate">{{ _('Tax Rate') }}</label>
-                <input type="number" id="tax_rate" name="tax_rate" data-rate 
+                <input type="{{ amount_type }}" id="tax_rate" name="tax_rate" data-rate 
                     step="0.01" min="0" max="100"
                     value="{{ '%.2f'|format(entry.tax_rate) if entry and entry.tax_rate else '0.00' }}"
                     placeholder="0.00"
@@ -116,7 +116,7 @@
             
             <div class="fee-field">
                 <label for="fee">{{ _('Total') }}</label>
-                <input type="number" id="fee" name="fee" 
+                <input type="{{ amount_type }}" id="fee" name="fee" 
                     step="0.01" min="0"
                     value="{{ '%.2f'|format(entry.fee) if entry and entry.fee else '0.00' }}"
                     placeholder="0.00"

@@ -40,7 +40,7 @@
                 <label for="total_amount">Total Amount *</label>
                 <div class="input-with-prefix">
                     <span class="input-prefix">{{ currency|currency_symbol }}</span>
-                    <input type="number" 
+                    <input type="{{ amount_type }}" 
                            id="total_amount" 
                            name="total_amount" 
                            value="{{ '%.2f'|format(entry.total_amount) if entry and entry.total_amount else '' }}"
@@ -56,7 +56,7 @@
                 <label for="tax_amount">Tax Paid</label>
                 <div class="input-with-prefix">
                     <span class="input-prefix">{{ currency|currency_symbol }}</span>
-                    <input type="number" 
+                    <input type="{{ amount_type }}" 
                            id="tax_amount" 
                            name="tax_amount" 
                            value="{{ '%.2f'|format(entry.tax_amount) if entry and entry.tax_amount else '' }}"

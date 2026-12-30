@@ -148,7 +148,7 @@ function localizeAmounts(root = document) {
     const shown = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
     const withComma = (number) => String(number).replace('.', ',');
 
-    root.querySelectorAll('input[type="number"][step="0.01"]').forEach((input) => {
+    root.querySelectorAll('input[step="0.01"]').forEach((input) => {
         const read = () => readAmount(shown.get.call(input), 'rate' in input.dataset);
         const check = () => {
             const number = read();
@@ -159,7 +159,7 @@ function localizeAmounts(root = document) {
             input.setCustomValidity(problem);
         };
         const original = input.value;
-        input.type = 'text';
+        input.type = 'text';        // pages already say so; rows added by scripts don't
         input.classList.add('amount');      // the stylesheets' type="number" rules
         if (input.min) input.inputMode = 'decimal';     // that keyboard has no minus sign
         if (input.placeholder) input.placeholder = withComma(input.placeholder);
@@ -167,11 +167,16 @@ function localizeAmounts(root = document) {
             get: () => read() ?? '',
             set: (number) => { shown.set.call(input, withComma(number)); check(); },
         });
-        input.value = original;
+        if (original === input.defaultValue) input.value = original;
+        else check();       // typed before, and put back by the browser
         input.addEventListener('input', check);
         // An unreadable amount goes as typed, for the server to refuse
         if (input.form) input.form.addEventListener('formdata', (event) => {
-            if (event.formData.has(input.name)) event.formData.set(input.name, read() ?? shown.get.call(input));
+            if (event.formData.has(input.name)) {
+                const number = read() ?? shown.get.call(input);
+                // Forms show rates with two decimals, so that is what is saved
+                event.formData.set(input.name, 'rate' in input.dataset && Number(number) ? Number(number).toFixed(2) : number);
+            }
         });
     });
 }

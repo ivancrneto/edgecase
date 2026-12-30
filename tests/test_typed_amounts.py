@@ -1,10 +1,12 @@
 """Typing amounts with a comma, in Portuguese; refusing what isn't an amount, in every language."""
 import json
+import re
 import shutil
 
 import pytest
 
 from core import i18n
+from core.config import APP_ROOT
 from tests.test_entry_forms_portuguese import FORMS, add, cid  # noqa: F401
 from tests.test_outside_review_editing import DOM, node
 
@@ -15,7 +17,7 @@ PAGE = DOM + r"""
 class HTMLInputElement extends El {
     constructor(attributes = {}) {
         super(); delete this.value; this.raw = ''; this.type = 'number'; this.dataset = {};
-        this.classList = {add: name => { this.className = name; }}; Object.assign(this, attributes);
+        this.classList = {add: name => { this.className = name; }}; this.defaultValue = attributes.raw; Object.assign(this, attributes);
     }
     get value() { return this.raw; }
     set value(text) { this.raw = text; }
@@ -131,3 +133,76 @@ def test_settings_and_link_groups_refuse_an_unreadable_amount(client, app_db, ci
     bad = {**group, 'member_fees': {**fees, str(cid): {**fees[str(cid)], 'total_fee': '1,5'}}}
     assert client.post('/links/add', json=bad).status_code == 400
     assert client.post('/links/add', json=group).status_code < 300
+    group_id = app_db.get_all_link_groups()[0]['id']
+    assert client.post(f'/links/{group_id}/edit', json=bad).status_code == 400
+
+
+@pytest.mark.parametrize('kind', ['income', 'expense'])
+def test_editing_the_ledger_refuses_an_unreadable_amount(client, app_db, kind):
+    data = {'year': '2026', 'month': '6', 'day': '1', 'date': '2026-06-01', 'source': 'Quem', 'payee_name': 'Quem', 'total_amount': '12.50'}
+    client.post(f'/ledger/{kind}', data=data)
+    entry = app_db.get_all_ledger_entries()[0]
+    for field in ('total_amount', 'tax_amount'):
+        assert client.post(f'/ledger/{kind}/{entry["id"]}', data={**data, field: '1,5'}).status_code == 400
+    assert app_db.get_all_ledger_entries()[0]['total_amount'] == 12.5
+
+
+# --- The pages and scripts that turn it on ----------------------------------------------
+
+@pytest.mark.parametrize('language, kind', [('en', 'number'), ('pt_BR', 'text')])
+def test_every_page_sends_its_amount_fields_ready(client, cid, language, kind):  # noqa: F811
+    """Safari drops a typed fee on Back if a script changes the field's type."""
+    i18n.set_language(language)
+    urls = [f'/client/{cid}/{page}' for page in ('profile', 'session', 'absence', 'item')]
+    for url in urls + ['/ledger/income', '/ledger/expense', '/statements/', '/settings']:
+        page = client.get(url).get_data(as_text=True)
+        fields = [tag for tag in re.findall(r'<input[^>]*>', page) if 'step="0.01"' in tag]
+        assert fields and all(f'type="{kind}"' in tag for tag in fields), url
+        assert all('data-rate' in tag for tag in fields if re.search(r'id="[^"]*tax(_rate)?"', tag)), url
+        assert re.search(r'shared_utils\.js[^>]*></script>\s*<script>localizeAmounts\(\);', page), url
+
+
+@needs_node
+def test_a_value_the_browser_restored_stays_as_typed():
+    assert run(r"""
+        const seen = [];
+        for (const raw of ['1.234,56', '200,75', 'abc']) { const i = field(raw, {defaultValue: '0.00'}); seen.push(i.raw, i.value, !!i.message); }
+        console.log(JSON.stringify(seen));""") == ['1.234,56', '1234.56', False, '200,75', '200.75', False, 'abc', '', True]
+
+
+@needs_node
+def test_a_tax_rate_is_sent_with_the_two_decimals_shown():
+    assert run(r"""
+        const input = field('', {}); input.dataset.rate = ''; input.raw = '9,975';
+        const event = new Event('formdata'); event.formData = new Map([['fee', '9,975']]); input.form.dispatchEvent(event);
+        console.log(JSON.stringify(event.formData.get('fee')));""") == '9.97'
+
+
+@needs_node
+def test_fields_added_later_are_set_up_and_unreadable_ones_refused():
+    shown = run(r"""
+        const seen = [], bad = {value: '', validity: {customError: true}, reportValidity: () => { seen.push('refused'); return false; }};
+        const fees = get('member-fees-container');
+        globalThis.fetch = () => { seen.push('sent'); return new Promise(() => {}); };
+        const part = (file, name) => { const text = load(file); const at = text.search(new RegExp(`^(async )?function ${name}\\(`, 'm'));
+            return text.slice(at, text.indexOf('\n}\n', at) + 2); };
+        const resolveEventButton = () => null; document.querySelectorAll = () => [];
+        get('payment-amount').validity = bad.validity; get('payment-amount').reportValidity = bad.reportValidity;
+        eval(part('outstanding_statements', 'confirmPayment') + ';confirmPayment()');
+        for (const id of ['base', 'tax', 'total']) get('consultation-' + id).reportValidity = () => true;
+        get('consultation-total').reportValidity = bad.reportValidity;
+        eval(part('settings', 'savePracticeInfo') + ';savePracticeInfo()');
+        const format = eval('(' + part('add_edit_link_group', 'formatToTwoDecimals') + ')');
+        for (const validity of [{customError: true}, {badInput: true}, {stepMismatch: true}]) {
+            const input = {value: '9.975', validity, checkValidity: () => false}; format(input); seen.push(input.value); }
+        const selectedClients = [], allClientsData = [], existingGroupData = null; selectedClients.push(1);
+        globalThis.localizeAmounts = root => seen.push(root === fees ? 'fees' : 'other');
+        eval(part('add_edit_link_group', 'updateMemberFees') + ';updateMemberFees()');
+        console.log(JSON.stringify(seen));""")
+    assert shown == ['refused', 'refused', '9.975', '9.975', '9.97', 'fees']
+
+
+def test_payment_rows_are_set_up():
+    script = (APP_ROOT / 'web/static/js/outstanding_statements.js').read_text(encoding='utf-8')
+    rows = script.index('class="allocation-input')
+    assert 'localizeAmounts(tbody);' in script[rows:script.index('\n}\n', rows)]

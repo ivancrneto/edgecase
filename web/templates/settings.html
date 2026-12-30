@@ -801,7 +801,7 @@ details[open] .settings-section-header .arrow {
             <div class="grid-3col max-w-600">
                 <div>
                     <label for="consultation-base" class="text-muted label-light">Base Fee</label>
-                    <input type="number" 
+                    <input type="{{ amount_type }}" 
                            id="consultation-base" 
                            step="0.01" 
                            min="0" 
@@ -810,7 +810,7 @@ details[open] .settings-section-header .arrow {
                 </div>
                 <div>
                     <label for="consultation-tax" class="text-muted label-light">Tax Rate (%)</label>
-                    <input type="number" 
+                    <input type="{{ amount_type }}" 
                            id="consultation-tax" data-rate
                            step="0.01" 
                            min="0" 
@@ -820,7 +820,7 @@ details[open] .settings-section-header .arrow {
                 </div>
                 <div>
                     <label for="consultation-total" class="text-muted label-light">Total Fee</label>
-                    <input type="number" 
+                    <input type="{{ amount_type }}" 
                            id="consultation-total" 
                            step="0.01" 
                            min="0" 

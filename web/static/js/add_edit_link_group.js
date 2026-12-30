@@ -322,7 +322,7 @@ function updateMemberFees() {
  * @param {HTMLInputElement} input - The input element to format
  */
 function formatToTwoDecimals(input) {
-    if (!input.checkValidity()) return;     // left as typed, for the form to refuse
+    if (input.validity.badInput || input.validity.customError) return;     // left as typed, for the form to refuse
     const value = parseFloat(input.value) || 0;
     input.value = value.toFixed(2);
 }
