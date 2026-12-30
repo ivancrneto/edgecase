@@ -11,6 +11,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
 #, python-format
+msgid "\"%(text)s\" is not an amount."
+msgstr "\"%(text)s\" não é um valor válido."
+
+#, python-format
 msgid "%(error)s Nothing else was changed."
 msgstr "%(error)s Nada mais foi alterado."
 
@@ -688,6 +692,9 @@ msgstr "Criptografia atualizada"
 
 msgid "Encryption upgraded."
 msgstr "Criptografia atualizada."
+
+msgid "Enter an amount such as 150.50."
+msgstr "Informe um valor como 150,50."
 
 msgid "Enter both guardians' shares, or leave both blank."
 msgstr "Informe a parte dos dois responsáveis, ou deixe as duas em branco."
@@ -1711,12 +1718,20 @@ msgstr ""
 "As partes dos responsáveis somam %(shares)s, mas o item custa %(price)s. "
 "Informe a divisão de novo."
 
+#, python-format
+msgid "The highest value is %(value)s."
+msgstr "O valor máximo é %(value)s."
+
 msgid ""
 "The key issued during your upgrade is no longer available to display — it"
 " was never stored anywhere, by design."
 msgstr ""
 "A chave gerada durante a atualização não pode mais ser exibida. Por "
 "segurança, ela nunca foi armazenada."
+
+#, python-format
+msgid "The lowest value is %(value)s."
+msgstr "O valor mínimo é %(value)s."
 
 msgid "The restore didn't finish, and nothing was changed."
 msgstr "A restauração não foi concluída, e nada foi alterado."

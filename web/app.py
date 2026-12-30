@@ -100,7 +100,10 @@ def inject_static_version():
 
 @app.context_processor
 def inject_html_lang():
-    return {'html_lang': i18n.html_lang(), 'script_catalog': i18n.script_catalog}
+    # Text from the start in Portuguese: Safari drops a typed amount on Back if
+    # localizeAmounts changes the field's type
+    return {'html_lang': i18n.html_lang(), 'script_catalog': i18n.script_catalog,
+            'amount_type': 'number' if i18n.get_language() == 'en' else 'text'}
 
 
 @app.context_processor

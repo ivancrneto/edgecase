@@ -21,7 +21,7 @@ from flask import render_template, request
 from core.i18n import get_language, gettext
 from core.money import format_currency
 from web.blueprints.entries.common import entries_bp, get_db
-from web.utils import AttachmentError, choice_name, generate_content_diff, save_uploaded_files
+from web.utils import AttachmentError, SaveRefused, choice_name, generate_content_diff, save_uploaded_files
 
 
 # ---------------------------------------------------------------------------
@@ -261,10 +261,6 @@ def revision(entry):
 
 class EditConflict(Exception):
     """The entry was changed elsewhere after this form was opened."""
-
-
-class SaveRefused(Exception):
-    """The form can't be saved as it is. Carries the sentence to show."""
 
 
 def check_revision(entry, sent):

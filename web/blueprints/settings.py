@@ -14,6 +14,7 @@ from core.encryption import encrypt_file, decrypt_file_to_bytes
 from core import i18n
 from core.database import Database
 from core.config import ASSETS_DIR
+from web.utils import SaveRefused, form_number
 
 # Initialize blueprint
 settings_bp = Blueprint('settings', __name__)
@@ -136,6 +137,12 @@ def practice_info():
             'consultation_duration': data.get('consultation_duration', '20')
         }
         
+        try:
+            for key in ('consultation_base_price', 'consultation_tax_rate', 'consultation_fee'):
+                form_number(settings_map[key])
+        except SaveRefused as error:
+            return jsonify({'success': False, 'error': str(error)}), 400
+
         modified_at = int(time.time())
         
         conn = db.connect()

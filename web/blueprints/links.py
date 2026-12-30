@@ -10,6 +10,7 @@ import sqlcipher3 as sqlite3
 import time
 
 from core.database import Database
+from web.utils import SaveRefused, form_number
 
 # Initialize blueprint
 links_bp = Blueprint('links', __name__)
@@ -65,6 +66,13 @@ def add_link_group():
         
         if not data.get('member_fees'):
             return 'Missing member fees', 400
+
+        try:
+            for fees in data['member_fees'].values():
+                for fee in fees.values():
+                    form_number(fee)
+        except SaveRefused as error:
+            return str(error), 400
         
         # Get duration (default to 50 if not provided)
         session_duration = int(data.get('session_duration', 50))
@@ -142,6 +150,13 @@ def edit_link_group(group_id):
         
         if not data.get('member_fees'):
             return 'Missing member fees', 400
+
+        try:
+            for fees in data['member_fees'].values():
+                for fee in fees.values():
+                    form_number(fee)
+        except SaveRefused as error:
+            return str(error), 400
         
         # Get duration (default to 50 if not provided)
         session_duration = int(data.get('session_duration', 50))

@@ -119,6 +119,69 @@ function autoResizeTextarea(textarea, maxHeight = 600) {
 }
 
 // ============================================================
+// TYPED AMOUNTS
+//
+// Outside English, amount fields show and accept a decimal comma. Only what
+// the user sees changes: input.value still reads and takes "1234.50", and so
+// does what the form sends, so no other script has to know.
+// ============================================================
+
+/**
+ * @param {string} typed
+ * @param {boolean} [isRate] - A percentage: no thousands, no negative
+ * @returns {string|null} The number with a dot, '' when blank, null when it isn't one
+ */
+function readAmount(typed, isRate) {
+    const text = typed.trim();
+    if (!text) return '';
+    // 1.234 is a thousand, but 0.500 is refused: it could mean either
+    const thousands = /^-?[1-9]\d{0,2}(\.\d{3})+(,\d{0,2})?$/;
+    const plain = isRate ? /^(\d+([.,]\d*)?|[.,]\d+)$/ : /^-?(\d+([.,]\d{0,2})?|[.,]\d{1,2})$/;
+    const number = !isRate && thousands.test(text) ? text.replace(/\./g, '')
+        : plain.test(text) ? text : null;
+    return number && number.replace(',', '.').replace(/\.$/, '');
+}
+
+/** Set up the amount fields under `root`. Call again for fields added later. */
+function localizeAmounts(root = document) {
+    if (document.documentElement.lang === 'en') return;
+    const shown = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    const withComma = (number) => String(number).replace('.', ',');
+
+    root.querySelectorAll('input[step="0.01"]').forEach((input) => {
+        const read = () => readAmount(shown.get.call(input), 'rate' in input.dataset);
+        const check = () => {
+            const number = read();
+            let problem = '';
+            if (number === null) problem = t('Enter an amount such as 150.50.');
+            else if (number && input.min && Number(number) < Number(input.min)) problem = t('The lowest value is %(value)s.', {value: withComma(input.min)});
+            else if (number && input.max && Number(number) > Number(input.max)) problem = t('The highest value is %(value)s.', {value: withComma(input.max)});
+            input.setCustomValidity(problem);
+        };
+        const original = input.value;
+        input.type = 'text';        // pages already say so; rows added by scripts don't
+        input.classList.add('amount');      // the stylesheets' type="number" rules
+        if (input.min) input.inputMode = 'decimal';     // that keyboard has no minus sign
+        if (input.placeholder) input.placeholder = withComma(input.placeholder);
+        Object.defineProperty(input, 'value', {
+            get: () => read() ?? '',
+            set: (number) => { shown.set.call(input, withComma(number)); check(); },
+        });
+        if (original === input.defaultValue) input.value = original;
+        else check();       // typed before, and put back by the browser
+        input.addEventListener('input', check);
+        // An unreadable amount goes as typed, for the server to refuse
+        if (input.form) input.form.addEventListener('formdata', (event) => {
+            if (event.formData.has(input.name)) {
+                const number = read() ?? shown.get.call(input);
+                // Forms show rates with two decimals, so that is what is saved
+                event.formData.set(input.name, 'rate' in input.dataset && Number(number) ? Number(number).toFixed(2) : number);
+            }
+        });
+    });
+}
+
+// ============================================================
 // THREE-WAY FEE CALCULATION
 // ============================================================
 

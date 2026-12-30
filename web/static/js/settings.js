@@ -564,6 +564,10 @@ async function savePracticeInfo() {
         return;
     }
     document.getElementById('practice-phone').style.borderColor = '';
+
+    // Unreadable text has no value, and would erase the saved fee
+    if (!['consultation-base', 'consultation-tax', 'consultation-total']
+        .every((id) => document.getElementById(id).reportValidity())) return;
     
     const practiceData = {
         practice_name: document.getElementById('practice-name').value,

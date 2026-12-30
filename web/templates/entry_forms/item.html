@@ -82,7 +82,7 @@
         <div class="fee-grid">
             <div class="fee-field">
                 <label for="base_price">{{ _('Base Price') }}</label>
-                <input type="number" id="base_price" name="base_price" 
+                <input type="{{ amount_type }}" id="base_price" name="base_price" 
                     step="0.01"
                     value="{{ '%.2f'|format(entry.base_price) if entry and entry.base_price else '0.00' }}"
                     placeholder="0.00"
@@ -93,7 +93,7 @@
             
             <div class="fee-field">
                 <label for="tax_rate">{{ _('Tax Rate') }}</label>
-                <input type="number" id="tax_rate" name="tax_rate" 
+                <input type="{{ amount_type }}" id="tax_rate" name="tax_rate" data-rate 
                     step="0.01" min="0" max="100"
                     value="{{ '%.2f'|format(entry.tax_rate) if entry and entry.tax_rate else '0.00' }}"
                     placeholder="0.00"
@@ -104,7 +104,7 @@
             
             <div class="fee-field">
                 <label for="fee">{{ _('Total') }}</label>
-                <input type="number" id="fee" name="fee" 
+                <input type="{{ amount_type }}" id="fee" name="fee" 
                     step="0.01"
                     value="{{ '%.2f'|format(entry.fee) if entry and entry.fee else '0.00' }}"
                     placeholder="0.00"
@@ -123,7 +123,7 @@
             <div class="guardian-split-grid">
                 <div class="guardian-split-field">
                     <label for="guardian1_amount">{{ profile.guardian1_name }}</label>
-                    <input type="number" id="guardian1_amount" name="guardian1_amount" 
+                    <input type="{{ amount_type }}" id="guardian1_amount" name="guardian1_amount" 
                         step="0.01"
                         value="{{ '%.2f'|format(entry.guardian1_amount) if entry and entry.guardian1_amount is not none else '' }}"
                         placeholder="0.00"
@@ -132,7 +132,7 @@
                 </div>
                 <div class="guardian-split-field">
                     <label for="guardian2_amount">{{ profile.guardian2_name }}</label>
-                    <input type="number" id="guardian2_amount" name="guardian2_amount" 
+                    <input type="{{ amount_type }}" id="guardian2_amount" name="guardian2_amount" 
                         step="0.01"
                         value="{{ '%.2f'|format(entry.guardian2_amount) if entry and entry.guardian2_amount is not none else '' }}"
                         placeholder="0.00"

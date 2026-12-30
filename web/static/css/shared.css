@@ -283,7 +283,7 @@ select, input, textarea, button {
 }
 
 .form-group input[type="text"],
-.form-group input[type="number"],
+.form-group input:is([type="number"], .amount),
 .form-group input[type="email"],
 .form-group input[type="tel"],
 .form-group input[type="url"],
@@ -304,7 +304,7 @@ select, input, textarea, button {
 }
 
 .form-group input[type="text"]:focus,
-.form-group input[type="number"]:focus,
+.form-group input:is([type="number"], .amount):focus,
 .form-group input[type="email"]:focus,
 .form-group input[type="tel"]:focus,
 .form-group input[type="url"]:focus,
@@ -361,7 +361,7 @@ input[type="number"]::-webkit-outer-spin-button {
     margin: 0;
 }
 
-input[type="number"] {
+input:is([type="number"], .amount) {
     -moz-appearance: textfield;
 }
 
@@ -1961,7 +1961,7 @@ tbody tr:hover {
 }
 
 .form-section input[type="text"],
-.form-section input[type="number"],
+.form-section input:is([type="number"], .amount),
 .form-section select {
     width: 100%;
     padding: 0.75rem;
@@ -1973,7 +1973,7 @@ tbody tr:hover {
 }
 
 .form-section input[type="text"]:focus,
-.form-section input[type="number"]:focus,
+.form-section input:is([type="number"], .amount):focus,
 .form-section select:focus {
     outline: none;
     border-color: #9FCFC0;

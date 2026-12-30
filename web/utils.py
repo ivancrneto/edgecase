@@ -20,6 +20,22 @@ from core.i18n import gettext
 from core.config import DATA_ROOT, ATTACHMENTS_DIR
 
 
+class SaveRefused(Exception):
+    """The form can't be saved as it is. Carries the sentence to show."""
+
+
+def form_number(value):
+    """The number a form field sent, as a float; None when blank. The page
+    sends a dot for decimals in every language, so a comma is refused here
+    rather than guessed at."""
+    text = str(value if value is not None else '').strip()
+    if not text:
+        return None
+    if not re.fullmatch(r'[-+]?(\d+\.?\d*|\.\d+)(e\+?\d)?', text, re.ASCII | re.IGNORECASE):
+        raise SaveRefused(gettext('"%(text)s" is not an amount.') % {'text': text})
+    return float(text)
+
+
 def private_pdf_dir() -> Path:
     """Create a private (0700, randomized name) temp dir for a generated PDF.
 
