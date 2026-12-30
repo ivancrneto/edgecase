@@ -672,8 +672,8 @@ class StatementPDFGenerator:
         # Current date formatted nicely
         today_str = weekday_date(datetime.now(), self.language)
         
-        # Calculate date width based on actual text width
-        date_width = len(today_str) * 5.5
+        # Calculate date width based on actual text width, ending at the table's edge
+        date_width = min(len(today_str) * 5.5, 2.75*inch)
         
         # Build signature with line matching signature width
         sig_width = 2.0 * inch  # Default/max width

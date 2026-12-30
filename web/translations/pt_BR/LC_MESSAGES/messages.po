@@ -302,7 +302,7 @@ msgid "Amount"
 msgstr "Valor"
 
 msgid "Amount Written Off:"
-msgstr "Valor baixado:"
+msgstr "Valor da baixa:"
 
 msgid "Amount received"
 msgstr "Valor recebido"

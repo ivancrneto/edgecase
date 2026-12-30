@@ -91,6 +91,7 @@ def test_a_statement_keeps_its_language_whatever_the_app_uses(client, issue):
     for words in ('Data Serviço Duração Valor', '10/07/2026 Psicoterapia 50 min R$ 1.234,50', 'TOTAL R$ 1.234,50',
                   i18n.weekday_date(datetime.now(), 'pt_BR'), 'Assinatura'):
         assert words in after[0], words
+    assert after[0].count('Data') == 2 and 'Date' not in after[0]      # the table's and the signature's
     i18n.set_language('en')
     assert pdf(client, portuguese) == after
 
@@ -151,15 +152,28 @@ def test_settings_shows_the_translated_attestation(client, app_db):
 
 
 @needs_node
-def test_the_note_shows_only_beside_an_untouched_attestation():
+def test_the_note_shows_only_beside_an_untouched_attestation(client):
+    """As the page loads, then as it is typed in. An erased attestation stays erased."""
+    i18n.set_language('pt_BR')
+    assert 'oninput="updateAttestationNote()"' in re.search(
+        r'<textarea id="attestation_text"[^>]*>', client.get('/settings').get_data(as_text=True))[0]
     assert node('''
-        const source = require('fs').readFileSync('web/static/js/settings.js', 'utf8');
-        const code = source.match(/function updateAttestationNote[^]*?\\n}/)[0], seen = [];
-        const page = {attestation_text: {value: 'A', defaultValue: 'A'}, 'attestation-note': {style: {}}};
-        globalThis.document = {getElementById: id => page[id] || null};
-        const update = eval('(' + code + ')');
-        for (const value of ['A', 'B', '']) { page.attestation_text.value = value; update(); seen.push(page['attestation-note'].style.display); }
-        delete page['attestation-note']; update(); console.log(JSON.stringify(seen));''') == ['block', 'none', 'none']
+        const source = require('fs').readFileSync('web/static/js/settings.js', 'utf8'), seen = [], page = {};
+        const take = name => source.match(new RegExp('function ' + name + '[^]*?\\n}'))[0];
+        globalThis.document = {getElementById: id => page[id] ??= {style: {}, value: ''}};
+        globalThis.window = {setChoicesValue() {}};
+        globalThis.toggleEmailFromField = globalThis.toggleAttestationText = globalThis.updateColorPreview = globalThis.updateColorSwatchSelection = () => {};
+        const [load, update] = eval(`${take('updateAttestationNote')} ${take('loadStatementSettings')} [loadStatementSettings, updateAttestationNote]`);
+        (async () => {
+            for (const saved of ['A', 'B', '']) {
+                page.attestation_text = {value: 'A', defaultValue: 'A'};
+                globalThis.fetch = async () => ({json: async () => ({attestation_text: saved})});
+                load(); await new Promise(done => setTimeout(done, 5));
+                seen.push([page.attestation_text.value, page['attestation-note'].style.display]);
+            }
+            page.attestation_text.value = 'A'; update(); seen.push(page['attestation-note'].style.display);
+            console.log(JSON.stringify(seen));
+        })();''') == [['A', 'block'], ['B', 'none'], ['', 'none'], 'block']
 
 
 def sent_record(app_db, cid):  # noqa: F811
@@ -190,7 +204,9 @@ def test_the_email_and_its_record_follow_the_statement(client, app_db, cid, issu
 
 
 def test_viewing_without_sending(client, app_db, cid, issue):  # noqa: F811
-    client.post(f'/statements/mark-sent/{issue("pt_BR")}?skip_email=1', json={})
+    portion = issue('pt_BR')
+    i18n.set_language('en')
+    client.post(f'/statements/mark-sent/{portion}?skip_email=1', json={})
     assert sent_record(app_db, cid)[:2] == ('Extrato gerado - junho de 2026', 'Extrato gerado: junho de 2026.')
 
 
@@ -199,7 +215,7 @@ def test_a_write_off_note(client, app_db, cid, issue):  # noqa: F811
     client.post('/statements/write-off', json={'portion_id': portion, 'reason': 'billing_error', 'note': 'nota'})
     entry = app_db.get_client_entries(cid, 'communication')[0]
     assert entry['description'] == 'Baixa no extrato - Erro de cobrança'
-    assert entry['content'] == ('**Extrato:** Extrato de junho de 2026\n\n**Valor baixado:** R$\u00a01.234,50\n\n'
+    assert entry['content'] == ('**Extrato:** Extrato de junho de 2026\n\n**Valor da baixa:** R$\u00a01.234,50\n\n'
                                 '**Motivo:** Erro de cobrança\n\n**Observação:** nota')
 
 
@@ -217,10 +233,11 @@ def test_the_mailto_line_comes_from_the_server():
 def test_the_client_report_and_airlock_records_stay_as_they_are(client, app_db, cid, issue):  # noqa: F811
     from pdf.airlock_records import _doc
     from pdf.generator import StatementPDFGenerator, generate_client_report_pdf
+    app_db.set_setting('include_attestation', 'true')
     issue('pt_BR')
     assert StatementPDFGenerator(app_db).language == 'en' and _doc(app_db, 'T', '')
     page = PdfReader(generate_client_report_pdf(app_db, cid)).pages[0]
-    assert int(page.mediabox.width) == LETTER[0] and 'Therapist Signature' in page.extract_text()
+    assert int(page.mediabox.width) == LETTER[0] and 'Therapist Signature' in page.extract_text() and ATTESTATION in page.extract_text()
 
 
 def test_the_table_lines_up_with_the_client_name_on_both_papers(client, issue):

@@ -128,7 +128,7 @@ def test_billing_saves_the_same_in_both_languages_apart_from_its_words(both_lang
             ('en', ('Statement June 2026', 'Client Payment (Guardian 1)', 'Statement Written Off - Billing Error',
                     '**Amount Written Off:** $50.00', '**Returned to Credit:** $10.00', 'Statement Sent')),
             ('pt_BR', ('Extrato de junho de 2026', 'Client Payment (Guardian 1)', 'Baixa no extrato - Erro de cobrança',
-                       '**Valor baixado:** $\xa050,00', '**Devolvido ao crédito:** $\xa010,00', 'Extrato enviado'))):
+                       '**Valor da baixa:** $\xa050,00', '**Devolvido ao crédito:** $\xa010,00', 'Extrato enviado'))):
         for words in expected:
             assert repr(words)[1:-1] in str(both_languages[language]), words
 

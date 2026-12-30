@@ -1222,7 +1222,7 @@ function loadStatementSettings() {
             attestationCheckbox.checked = data.include_attestation === true || data.include_attestation === 'true';
             toggleAttestationText();
             
-            if (data.attestation_text) document.getElementById('attestation_text').value = data.attestation_text;
+            if (data.attestation_text != null) document.getElementById('attestation_text').value = data.attestation_text;
             updateAttestationNote();
             
             // Load statement name color
