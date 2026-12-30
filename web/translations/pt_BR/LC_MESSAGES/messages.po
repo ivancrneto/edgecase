@@ -22,6 +22,9 @@ msgstr "Já tinha um consultório neste computador?"
 msgid "Can't open it?"
 msgstr "Não consegue abrir?"
 
+msgid "Cancel"
+msgstr "Cancelar"
+
 msgid "Confirm Password"
 msgstr "Confirmar senha"
 

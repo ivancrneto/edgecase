@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -295,6 +295,7 @@
 <!-- Shared utilities (escapeHtml, autoResizeTextarea, calculateThreeWayFee, color palette)
          Must load before page-specific scripts -->
     <script>window.CURRENCY_SYMBOL = {{ currency_symbol|tojson }};</script>
+    <script>window.TRANSLATIONS = {{ script_catalog()|tojson }};</script>
     <script src="{{ url_for('static', filename='js/shared_utils.js', v=static_v) }}"></script>
 
     <!-- Choices.js for styled dropdowns -->

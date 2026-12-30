@@ -2,7 +2,8 @@
 
     venv/bin/python tools/translations.py
 
-Run it after adding or rewording text in _(), gettext() or ngettext(), fill in
+Run it after adding or rewording text in _(), gettext() or ngettext(), or in t()
+or tn() in a script (not inside a backtick string: it isn't found there), fill in
 the empty msgstr lines in web/translations/*/LC_MESSAGES/messages.po, and run
 it again to compile them. Reworded English loses its translation until then.
 """
@@ -18,20 +19,24 @@ from babel.messages.pofile import read_po, write_po
 ROOT = Path(__file__).resolve().parent.parent
 TRANSLATIONS = ROOT / 'web' / 'translations'
 KEYWORDS = {'_': None, 'gettext': None, 'ngettext': (1, 2)}
+SCRIPT_KEYWORDS = {'t': None, 'tn': (1, 2)}
 
 
 def extract() -> Catalog:
-    """Every text marked for translation in the code and the templates."""
+    """Every text marked for translation in the code, the templates and the scripts."""
     python = [ROOT / 'desktop.py']
     for folder in ('core', 'web', 'utils', 'pdf', 'ai'):
         python += (ROOT / folder).rglob('*.py')
-    sources = [(path, 'python', {}) for path in python]
-    sources += [(path, 'jinja2', {'silent': 'false'})
+    sources = [(path, 'python', KEYWORDS, {}) for path in python]
+    sources += [(path, 'jinja2', KEYWORDS, {'silent': 'false'})
                 for path in (ROOT / 'web' / 'templates').rglob('*.html')]
+    sources += [(path, 'javascript', SCRIPT_KEYWORDS, {})
+                for path in (ROOT / 'web' / 'static' / 'js').glob('*.js')
+                if not path.name.endswith('.min.js')]
     found = Catalog()
-    for path, method, options in sorted(sources, key=lambda source: source[0]):
+    for path, method, keywords, options in sorted(sources, key=lambda source: source[0]):
         for _line, message, _comments, _context in extract_from_file(
-                method, path, keywords=KEYWORDS, options=options):
+                method, path, keywords=keywords, options=options):
             found.add(message)
     return found
 

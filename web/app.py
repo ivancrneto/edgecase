@@ -100,7 +100,7 @@ def inject_static_version():
 
 @app.context_processor
 def inject_html_lang():
-    return {'html_lang': i18n.html_lang()}
+    return {'html_lang': i18n.html_lang(), 'script_catalog': i18n.script_catalog}
 
 
 @app.context_processor
