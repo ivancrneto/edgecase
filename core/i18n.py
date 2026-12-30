@@ -76,7 +76,7 @@ def script_catalog() -> dict | None:
     if code == 'en':
         return None
     texts = {}
-    for key, text in _catalog(code)._catalog.items():
+    for key, text in getattr(_catalog(code), '_catalog', {}).items():    # none without the .mo file
         if isinstance(key, tuple):
             texts.setdefault(key[0], [None, None])[key[1]] = text
         elif key:       # '' is the catalog's header

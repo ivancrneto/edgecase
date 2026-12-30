@@ -23,6 +23,14 @@ msgstr[1] "Faltam %(n)s caracteres."
 msgid "A restore is waiting, so changes can't be saved."
 msgstr "Há uma restauração pendente, por isso não é possível salvar alterações."
 
+msgid ""
+"A restore is waiting, so this was not saved. Close EdgeCase and reopen it"
+" to finish the restore, or cancel it on the Backups page."
+msgstr ""
+"Há uma restauração pendente, por isso isto não foi salvo. Feche o "
+"EdgeCase e abra de novo para concluir a restauração, ou cancele-a na "
+"página Backups."
+
 msgid "Active"
 msgstr "Ativo"
 
@@ -164,7 +172,7 @@ msgid "File Number"
 msgstr "Nº do prontuário"
 
 msgid "File Retention Review Required"
-msgstr "Prontuários com prazo de guarda vencido"
+msgstr "Revisar prontuários com prazo de guarda vencido"
 
 #, python-format
 msgid "Filter: %(n)s type"
@@ -395,7 +403,7 @@ msgid ""
 msgstr ""
 "Os prontuários abaixo ultrapassaram o prazo de guarda e estão previstos "
 "para exclusão. Selecione os que você deseja excluir permanentemente. Um "
-"registro de arquivo será mantido para fins de auditoria."
+"registro resumido da exclusão será mantido para fins de auditoria."
 
 msgid "The restore didn't finish, and nothing was changed."
 msgstr "A restauração não foi concluída, e nada foi alterado."

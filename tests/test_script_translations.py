@@ -57,6 +57,17 @@ def test_scripts_get_the_active_catalog(client):
     assert page.index('window.TRANSLATIONS') < page.index('js/shared_utils.js')
 
 
+def test_pages_open_without_the_compiled_catalog(client, monkeypatch, tmp_path):
+    """A package built without messages.mo shows English, and Settings still opens."""
+    i18n.set_language('pt_BR')
+    monkeypatch.setattr(i18n, 'TRANSLATIONS_DIR', tmp_path)
+    i18n._catalog.cache_clear()
+    try:
+        assert client.get('/').status_code == client.get('/settings').status_code == 200
+    finally:
+        i18n._catalog.cache_clear()
+
+
 def test_text_in_scripts_is_collected():
     """Babel misses some calls, such as a t() inside another t()'s values."""
     pytest.importorskip('babel')

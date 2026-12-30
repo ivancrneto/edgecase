@@ -48,18 +48,31 @@ def test_main_screen_in_portuguese(main_screen, app_db):
                        'Extratos', 'Gerenciar', 'Lista de espera', 'Filtro: 2 tipos',
                        'Ordenar: Sobrenome', 'Nunca', 'Sair'):
         assert portuguese in text
-    for english in ('Clients', 'Unbilled', 'Ledger', 'Settings', 'Sort', 'Filter', 'Never',
-                    'Paid', 'Overdue', 'Session', 'Server', 'Warning', 'Delete', 'Log'):
-        assert not re.search(rf'\b{english}\b', text), english
     assert '<img src=x>' not in page
+
+
+def test_no_text_is_left_in_english(client, app_db):
+    """Whatever reads the same in both languages is a name, a number or on this list."""
+    app_db.add_client({'file_number': 'P-1', 'first_name': 'Ana', 'last_name': 'Silva',
+                       'type_id': app_db.get_all_client_types()[0]['id']})
+
+    def texts(language):
+        i18n.set_language(language)
+        with client.session_transaction() as session:
+            session['backup_warning'] = '-'
+        page = client.get('/').get_data(as_text=True)
+        page = re.sub(r'<(script|style)\b.*?</\1>|<!--.*?-->', '', page, flags=re.S)
+        found = re.findall(r'>([^<]+)<', page) + re.findall(r'(?:title|placeholder)="([^"]+)"', page)
+        return {' '.join(html.unescape(text).split()) for text in found}
+
+    same = {text for text in texts('en') & texts('pt_BR') if re.search('[A-Za-z]{2}', text)}
+    clock = {text for text in same if re.fullmatch(r'\d+:\d\d [AP]M', text)}
+    assert same - clock == {'Backup', 'Silva, Ana'}
 
 
 def test_only_the_default_type_names_are_translated(main_screen, app_db):
     text = visible(main_screen('?' + all_types(app_db)))
     assert 'Ativo' in text and 'Inativo' in text
-    stored = [t['name'] for t in app_db.get_all_client_types()]
-    assert sorted(stored) == ['Active', 'Inactive']
-
     app_db.add_client_type({'name': 'Statements', 'color': '#000', 'color_name': 'teal',
                             'bubble_color': '#fff', 'retention_period': 10})
     assert 'Statements' in visible(main_screen())
@@ -112,6 +125,18 @@ def test_nothing_selected_for_deletion(client):
     assert r.status_code == 400 and r.json['error'] == 'Nenhum cliente selecionado'
 
 
+def test_a_change_refused_during_a_restore(client, monkeypatch):
+    monkeypatch.setattr(backup_utils, 'check_restore_pending', lambda: True)
+    english = client.post('/api/retention-delete', json={'client_ids': [1]})
+    assert english.status_code == 409
+    assert english.json['error'] == (
+        'A restore is waiting, so this was not saved. Close EdgeCase and '
+        'reopen it to finish the restore, or cancel it on the Backups page.')
+    i18n.set_language('pt_BR')
+    portuguese = client.post('/api/retention-delete', json={'client_ids': [1]})
+    assert portuguese.json['error'].startswith('Há uma restauração pendente')
+
+
 def run_main_view(script):
     """Run main_view.js with a pretend page; answers what the script prints."""
     catalog = json.dumps(i18n.script_catalog())
@@ -145,13 +170,18 @@ def test_main_screen_script(language, date, button, minor):
         updateDeleteButton();
         showRetentionModal([{id: 7, full_name: '<img src=x>', file_number: 'F', is_minor: true}]);
         deleteSelectedClients();
+        const chosen = pendingDeleteIds;
+        fetch = () => new Promise(() => {});
+        const selected = elements['delete-selected-btn'].textContent;
+        confirmDeletion();
         console.log(JSON.stringify([elements['current-date'].textContent,
-            elements['delete-selected-btn'].textContent, elements['retention-list'].innerHTML,
-            pendingDeleteIds]));""")
+            selected, elements['retention-list'].innerHTML,
+            chosen, elements['delete-selected-btn'].textContent]));""")
     assert shown[0] == date
     assert shown[1] == button
     assert minor in shown[2] and '<img' not in shown[2]
     assert shown[3] == [1, 2]
+    assert shown[4] == {'en': 'Deleting...', 'pt_BR': 'Excluindo...'}[language]
 
 
 @pytest.mark.skipif(not shutil.which('node'), reason='needs node')

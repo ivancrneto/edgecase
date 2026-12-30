@@ -608,7 +608,9 @@ def refuse_changes_during_restore():
         return
     if request.path.startswith('/api/') or request.is_json or (
             request.headers.get('X-Requested-With') == 'XMLHttpRequest'):
-        return jsonify({'success': False, 'error': restore_gate.MESSAGE}), 409
+        return jsonify({'success': False, 'error': i18n.gettext(
+            'A restore is waiting, so this was not saved. Close EdgeCase and '
+            'reopen it to finish the restore, or cancel it on the Backups page.')}), 409
     # Pages are never cached (add_security_headers), so Back would open an
     # empty form. Anything long enough to miss is handed back here.
     typed = [value for name, value in request.form.items()
