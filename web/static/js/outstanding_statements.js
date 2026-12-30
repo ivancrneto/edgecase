@@ -586,7 +586,7 @@ function generateOnly(portionId) {
  */
 function triggerMailtoEmail(data) {
     const subject = encodeURIComponent(data.subject);
-    const body = encodeURIComponent(data.body + '\n\n[Please attach the downloaded PDF]');
+    const body = encodeURIComponent(data.body + '\n\n' + data.attach_note);
     const mailto = `mailto:${data.recipient_email}?subject=${subject}&body=${body}`;
     
     // Check if running in desktop mode

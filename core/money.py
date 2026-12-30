@@ -89,11 +89,12 @@ def format_currency(amount, currency_code, thousands=True, space=False) -> str:
     return f"{symbol}{sep}{amount:.2f}"
 
 
-def show_money(amount, symbol, thousands=False) -> str:
-    """An amount on screen, in the app's language: $1234.50, or R$ 1.234,50.
-    PDFs use format_currency, which is always in English."""
+def show_money(amount, symbol, thousands=False, language=None) -> str:
+    """An amount in the app's language, or in ``language``: $1234.50, or R$ 1.234,50.
+    Reports and exports still use format_currency, which is always in English."""
     amount = amount or 0
-    if get_language() == 'en':
-        return f'{symbol}{decimal_text(amount, thousands=thousands)}'
+    language = language or get_language()
+    if language == 'en':
+        return f'{symbol}{decimal_text(amount, thousands=thousands, language=language)}'
     minus = '-' if to_cents(amount) < 0 else ''
-    return f'{minus}{symbol}\N{NO-BREAK SPACE}{decimal_text(abs(amount))}'
+    return f'{minus}{symbol}\N{NO-BREAK SPACE}{decimal_text(abs(amount), language=language)}'

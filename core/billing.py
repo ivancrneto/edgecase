@@ -14,8 +14,25 @@ storage with money_float().
 from decimal import Decimal
 from typing import Any, Dict, List, Optional, Tuple
 
-from core.i18n import decimal_text, gettext
+from core.i18n import LANGUAGES, decimal_text, gettext
 from core.money import dec, quantize_cents, to_cents
+
+
+def statement_name(period: str, language: Optional[str] = None) -> str:
+    """What a statement is saved as: Statement June 2026, or Extrato de junho de 2026."""
+    return gettext('Statement %(period)s', language) % {'period': period}
+
+
+def read_statement_name(name: Optional[str]) -> Tuple[str, str]:
+    """(language, period) of a saved statement_name, whatever the app's language is now.
+    The name is the only record of the language a statement was issued in. An
+    unfamiliar one is English, and is its own period."""
+    name = name or ''
+    for language in LANGUAGES:
+        start = statement_name('', language)
+        if name.startswith(start):
+            return language, name[len(start):]
+    return 'en', name
 
 
 def entry_fee(entry: Dict[str, Any]) -> Decimal:

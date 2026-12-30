@@ -80,15 +80,6 @@ def test_refusals(client, app_db, cid, portion):  # noqa: F811
     assert again.get_json()['error'] == 'Já foi dada baixa neste extrato.'
 
 
-def test_what_is_saved_stays_in_english_until_the_pdfs_are_translated(client, app_db, cid, portion):  # noqa: F811
-    i18n.set_language('pt_BR')
-    preview = client.get(f'/statements/email-preview/{portion["ready"]}').get_json()
-    assert preview['subject'] == 'Statement for June 2026'
-    client.post('/statements/write-off', json={'portion_id': portion['ready'], 'reason': 'waived'})
-    note = app_db.get_client_entries(cid, 'communication')[0]
-    assert note['description'] == 'Statement Written Off - Waived' and '**Amount Written Off:** $50.00' in note['content']
-
-
 def test_older_unbilled_entries_show_the_date_as_the_language_does(client, app_db, add):  # noqa: F811
     app_db.lock_entry(add('session'))
     url = '/statements/find-unbilled?start=2026-07-01&end=2026-07-31'
@@ -131,11 +122,19 @@ def both_languages(client, app_db, cid, add):  # noqa: F811
     return result
 
 
-def test_billing_saves_the_same_in_both_languages(both_languages):
-    text = str(both_languages['en'])
-    for words in ('Statement June 2026', 'Client Payment (Guardian 1)', 'Statement Written Off - Billing Error', 'Statement Sent'):
-        assert words in text, words
-    assert both_languages['pt_BR'] == both_languages['en']
+def test_billing_saves_the_same_in_both_languages_apart_from_its_words(both_languages):
+    # The ledger's own words are still English; 'Guardian 1' in them must always be.
+    for language, expected in (
+            ('en', ('Statement June 2026', 'Client Payment (Guardian 1)', 'Statement Written Off - Billing Error',
+                    '**Amount Written Off:** $50.00', '**Returned to Credit:** $10.00', 'Statement Sent')),
+            ('pt_BR', ('Extrato de junho de 2026', 'Client Payment (Guardian 1)', 'Baixa no extrato - Erro de cobrança',
+                       '**Valor da baixa:** $\xa050,00', '**Devolvido ao crédito:** $\xa010,00', 'Extrato enviado'))):
+        for words in expected:
+            assert repr(words)[1:-1] in str(both_languages[language]), words
+
+    def without_words(saved):
+        return [(row[0], *row[3:]) if isinstance(row, tuple) and len(row) == 7 else row for row in saved if not isinstance(row, dict)]
+    assert without_words(both_languages['pt_BR']) == without_words(both_languages['en'])
 
 
 def test_the_filters_and_reasons_keep_their_values(client):

@@ -9,19 +9,29 @@ import os
 import re
 from datetime import datetime
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter
+from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image, HRFlowable
 from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
 from core.encryption import decrypt_file_to_bytes
 from core.config import get_assets_path
-from core.billing import entry_fee, entry_tax, payer_lines
-from core.money import dec, quantize_cents, to_cents, get_currency_symbol, format_currency
+from core.billing import entry_fee, entry_tax, payer_lines, read_statement_name
+from core.i18n import gettext, short_date, weekday_date
+from core.money import dec, quantize_cents, to_cents, get_currency_symbol, format_currency, show_money
 from core.db.providers import provider_line
 from pdf.unicode_fonts import needs_font, with_fonts
 from io import BytesIO
 from xml.sax.saxutils import escape as _xml_escape
+
+
+ATTESTATION = 'I attest that I have performed the services listed above.'
+
+
+def attestation_text(db, language):
+    """The practitioner's own words as written, or the default in ``language``."""
+    text = db.get_setting('attestation_text', ATTESTATION)
+    return gettext(ATTESTATION, language) if text == ATTESTATION else text
 
 
 def esc(value):
@@ -108,10 +118,15 @@ def payment_status_label(portion_statuses):
 
 
 class StatementPDFGenerator:
-    """Generates PDF statements/invoices."""
+    """Generates PDF statements/invoices.
+
+    Statements are drawn in the language they were issued in, not the app's.
+    Everything else that borrows this class (client report, AirLock records)
+    is in English."""
     
     def __init__(self, db):
         self.db = db
+        self.language = 'en'
         self.styles = getSampleStyleSheet()
         self._setup_custom_styles()
         
@@ -223,8 +238,7 @@ class StatementPDFGenerator:
             'email': self.db.get_setting('email', ''),
             'payment_instructions': self.db.get_setting('payment_instructions', ''),
             'include_attestation': self.db.get_setting('include_attestation', 'false') == 'true',
-            'attestation_text': self.db.get_setting('attestation_text', 
-                'I attest that I have performed the services listed above.'),
+            'attestation_text': attestation_text(self.db, self.language),
             'currency': self.db.get_setting('currency', 'CAD'),
             'logo_filename': self.db.get_setting('logo_filename', ''),
             'signature_filename': self.db.get_setting('signature_filename', '')
@@ -235,8 +249,8 @@ class StatementPDFGenerator:
         return get_currency_symbol(currency_code)
 
     def _format_currency(self, amount, currency_code):
-        """Format amount with currency symbol, e.g. '$1,234.56'."""
-        return format_currency(amount, currency_code)
+        """Format amount with currency symbol, e.g. '$1,234.56' or 'R$ 1.234,56'."""
+        return show_money(amount, get_currency_symbol(currency_code), thousands=True, language=self.language)
     
     def _format_payment_instructions(self, text):
         """Format payment instructions with emails in non-italic.
@@ -460,9 +474,9 @@ class StatementPDFGenerator:
                 service = entry.get('service', 'Session')
                 # If this is a consultation, use "Consultation" instead of generic "Session"
                 if entry.get('is_consultation', 0) and service == 'Session':
-                    service = 'Consultation'
+                    service = gettext('Consultation', self.language)
                 duration = entry.get('duration', 0)
-                duration_str = f"{duration} mins." if duration else ''
+                duration_str = gettext('%(minutes)s mins.', self.language) % {'minutes': duration} if duration else ''
                 tax_rate = entry.get('tax_rate', 0) or 0
             elif entry_class == 'absence':
                 date_ts = entry.get('absence_date', 0)
@@ -489,7 +503,7 @@ class StatementPDFGenerator:
                 has_tax = True
             
             # Format date
-            date_str = datetime.fromtimestamp(date_ts).strftime('%Y-%m-%d') if date_ts else ''
+            date_str = short_date(datetime.fromtimestamp(date_ts), self.language) if date_ts else ''
             
             line_items.append({
                 'date': date_str,
@@ -503,7 +517,9 @@ class StatementPDFGenerator:
         # Build table based on whether tax is present
         if has_tax:
             # 5-column table: Date, Service, Duration, Amount, Tax
-            data = [['Date', 'Service', 'Duration', 'Amount', 'Tax']]
+            data = [[gettext('Date', self.language), gettext('Service', self.language),
+                     gettext('Duration', self.language), gettext('Amount', self.language),
+                     gettext('Tax', self.language)]]
             subtotal = 0
             total_tax = 0
             
@@ -521,9 +537,9 @@ class StatementPDFGenerator:
             grand_total = subtotal + total_tax
             
             # Add summary rows
-            data.append(['', '', '', 'Subtotal', self._format_currency(subtotal, currency_code)])
-            data.append(['', '', '', 'Tax', self._format_currency(total_tax, currency_code)])
-            data.append(['', '', '', 'TOTAL', self._format_currency(grand_total, currency_code)])
+            data.append(['', '', '', gettext('Subtotal', self.language), self._format_currency(subtotal, currency_code)])
+            data.append(['', '', '', gettext('Tax', self.language), self._format_currency(total_tax, currency_code)])
+            data.append(['', '', '', gettext('TOTAL', self.language), self._format_currency(grand_total, currency_code)])
             
             # Column widths: Date(1.0) + Service(2.4) + Duration(1.0) + Amount(1.3) + Tax(1.3) = 7.0
             table = Table(data, colWidths=[1.0*inch, 2.4*inch, 1.0*inch, 1.3*inch, 1.3*inch])
@@ -532,7 +548,8 @@ class StatementPDFGenerator:
             total = grand_total
         else:
             # 4-column table (original): Date, Service, Duration, Fee
-            data = [['Date', 'Service', 'Duration', 'Fee']]
+            data = [[gettext('Date', self.language), gettext('Service', self.language),
+                     gettext('Duration', self.language), gettext('Fee', self.language)]]
             total = 0
             
             for item in line_items:
@@ -544,7 +561,7 @@ class StatementPDFGenerator:
                     self._format_currency(item['fee'], currency_code)
                 ])
             
-            data.append(['', '', 'TOTAL', self._format_currency(total, currency_code)])
+            data.append(['', '', gettext('TOTAL', self.language), self._format_currency(total, currency_code)])
             
             # Column widths: Date(1.2) + Service(2.8) + Duration(1.5) + Fee(1.5) = 7.0
             table = Table(data, colWidths=[1.2*inch, 2.8*inch, 1.5*inch, 1.5*inch])
@@ -610,15 +627,15 @@ class StatementPDFGenerator:
         combined = quantize_cents(current + prior - credit)
 
         data = [
-            ['Current charges', self._format_currency(current, currency_code)],
+            [gettext('Current charges', self.language), self._format_currency(current, currency_code)],
         ]
         if to_cents(prior) > 0:
-            data.append(['Previous balance',
+            data.append([gettext('Previous balance', self.language),
                          self._format_currency(prior, currency_code)])
         if to_cents(credit) > 0:
-            data.append(['Credit applied',
+            data.append([gettext('Credit applied', self.language),
                          '-' + self._format_currency(credit, currency_code)])
-        data.append(['TOTAL AMOUNT DUE',
+        data.append([gettext('TOTAL AMOUNT DUE', self.language),
                      self._format_currency(combined, currency_code)])
 
         summary = Table(data, colWidths=[1.9*inch, 1.3*inch], hAlign='RIGHT')
@@ -653,10 +670,10 @@ class StatementPDFGenerator:
                 signature_path = None
         
         # Current date formatted nicely
-        today_str = datetime.now().strftime('%A %B %d, %Y')
+        today_str = weekday_date(datetime.now(), self.language)
         
-        # Calculate date width based on actual text width
-        date_width = len(today_str) * 5.5
+        # Calculate date width based on actual text width, ending at the table's edge
+        date_width = min(len(today_str) * 5.5, 2.75*inch)
         
         # Build signature with line matching signature width
         sig_width = 2.0 * inch  # Default/max width
@@ -680,7 +697,7 @@ class StatementPDFGenerator:
         sig_data = [
             [sig_content],
             [HRFlowable(width=sig_width, thickness=0.5, color=colors.black, hAlign='LEFT')],
-            [Paragraph('Therapist Signature', self.styles['SignatureLabel'])]
+            [Paragraph(gettext('Therapist Signature', self.language), self.styles['SignatureLabel'])]
         ]
         sig_table = Table(sig_data, colWidths=[sig_width + 10])
         sig_table.setStyle(TableStyle([
@@ -696,7 +713,7 @@ class StatementPDFGenerator:
         date_data = [
             [Paragraph(today_str, self.styles['Normal'])],
             [HRFlowable(width=date_width, thickness=0.5, color=colors.black, hAlign='LEFT')],
-            [Paragraph('Date', self.styles['DateLabel'])]
+            [Paragraph(gettext('Date', self.language), self.styles['DateLabel'])]
         ]
         date_table = Table(date_data, colWidths=[date_width + 10])
         date_table.setStyle(TableStyle([
@@ -758,7 +775,7 @@ class StatementPDFGenerator:
         cursor = conn.cursor()
         
         cursor.execute("""
-            SELECT sp.*, e.id as entry_id
+            SELECT sp.*, e.id as entry_id, e.description as statement_description
             FROM statement_portions sp
             JOIN entries e ON sp.statement_entry_id = e.id
             WHERE sp.id = ?
@@ -767,6 +784,7 @@ class StatementPDFGenerator:
         
         if not portion:
             raise ValueError(f"Statement portion {statement_portion_id} not found")
+        self.language, _ = read_statement_name(portion['statement_description'])
         
         # Get the client
         client = self.db.get_client(portion['client_id'])
@@ -797,12 +815,15 @@ class StatementPDFGenerator:
         guardian_number = portion['guardian_number']  # None, 1, or 2
         bill_to = self._get_bill_to_info(client, profile, guardian_number)
         
-        # Create the PDF document
+        # Create the PDF document. The tables are 7 inches wide, so the sides
+        # take what is left: 0.75 inch on Letter, a little less on A4.
+        pagesize = letter if self.language == 'en' else A4
+        side = (pagesize[0] - 7*inch) / 2
         doc = SimpleDocTemplate(
             output_path,
-            pagesize=letter,
-            rightMargin=0.75*inch,
-            leftMargin=0.75*inch,
+            pagesize=pagesize,
+            rightMargin=side,
+            leftMargin=side,
             topMargin=0.75*inch,
             bottomMargin=0.75*inch
         )
@@ -1032,7 +1053,7 @@ def generate_client_report_pdf(db, client_id, start_date=None, end_date=None,
         'logo_filename': db.get_setting('logo_filename'),
         'signature_filename': db.get_setting('signature_filename'),
         'include_attestation': db.get_setting('include_attestation', '1') in ['1', 'true', 'True'],
-        'attestation_text': db.get_setting('attestation_text', 'I attest that I have performed the services listed above.'),
+        'attestation_text': attestation_text(db, 'en'),
     }
     
     assets_path = get_assets_path()

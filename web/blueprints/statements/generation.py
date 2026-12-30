@@ -10,7 +10,7 @@ import time
 from core.i18n import gettext, short_date
 from core.money import dec, money_float, to_cents
 from core.billing import (compute_statement_totals, entry_fee, item_shares_problem,
-                          payer_lines, split_guardian_amounts)
+                          payer_lines, split_guardian_amounts, statement_name)
 from web.blueprints.statements.common import statements_bp, get_db
 
 
@@ -343,9 +343,12 @@ def generate_statements():
         # Create statement description (use already-clamped values)
         start_dt = datetime(start_year, start_month, start_day)
         end_dt = datetime(end_year, end_month, end_day)
-        description = f"Statement {start_dt.strftime('%B %Y')}"
+        first, last = (gettext(day.strftime('%B')) for day in (start_dt, end_dt))
+        period = gettext('%(month)s %(year)s') % {'month': first, 'year': start_dt.year}
         if start_dt.month != end_dt.month:
-            description = f"Statement {start_dt.strftime('%B')} - {end_dt.strftime('%B %Y')}"
+            period = gettext('%(first)s - %(last)s %(year)s') % {
+                'first': first, 'last': last, 'year': end_dt.year}
+        description = statement_name(period)
         
         # Create Statement entry
         cursor.execute("""
