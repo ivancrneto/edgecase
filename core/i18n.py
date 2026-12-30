@@ -84,21 +84,29 @@ def script_catalog() -> dict | None:
     return texts
 
 
-def long_date(date) -> str:
+def long_date(date, language: str | None = None) -> str:
     """December 05, 2026, or 05 de dezembro de 2026."""
-    return gettext('%(month)s %(day)s, %(year)s') % {
-        'month': gettext(date.strftime('%B')), 'day': f'{date:%d}', 'year': date.year}
+    return gettext('%(month)s %(day)s, %(year)s', language) % {
+        'month': gettext(date.strftime('%B'), language), 'day': f'{date:%d}', 'year': date.year}
 
 
-def short_date(date) -> str:
+def weekday_date(date, language: str | None = None) -> str:
+    """Saturday December 05, 2026, or sábado, 05 de dezembro de 2026."""
+    weekday = (gettext('Monday', language), gettext('Tuesday', language), gettext('Wednesday', language),
+               gettext('Thursday', language), gettext('Friday', language), gettext('Saturday', language),
+               gettext('Sunday', language))[date.weekday()]
+    return gettext('%(weekday)s %(date)s', language) % {'weekday': weekday, 'date': long_date(date, language)}
+
+
+def short_date(date, language: str | None = None) -> str:
     """2026-12-05, or 05/12/2026. For showing only: forms, scripts and file
     names keep the first."""
-    return date.strftime('%Y-%m-%d' if get_language() == 'en' else '%d/%m/%Y')
+    return date.strftime('%Y-%m-%d' if (language or get_language()) == 'en' else '%d/%m/%Y')
 
 
-def decimal_text(number, places: int = 2, thousands: bool = False) -> str:
+def decimal_text(number, places: int = 2, thousands: bool = False, language: str | None = None) -> str:
     """1234.50, or 1.234,50. English groups thousands only when asked."""
-    if get_language() == 'en':
+    if (language or get_language()) == 'en':
         return f'{number:,.{places}f}' if thousands else f'{number:.{places}f}'
     return f'{number:,.{places}f}'.translate({ord(','): '.', ord('.'): ','})
 

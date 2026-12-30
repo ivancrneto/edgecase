@@ -33,6 +33,10 @@ msgid "%(field)s must be 10-15 digits"
 msgstr "%(field)s: informe de 10 a 15 dígitos"
 
 #, python-format
+msgid "%(first)s - %(last)s %(year)s"
+msgstr "%(first)s a %(last)s de %(year)s"
+
+#, python-format
 msgid "%(format)s Link"
 msgstr "Vínculo: %(format)s"
 
@@ -41,8 +45,16 @@ msgid "%(label)s before this change"
 msgstr "%(label)s antes desta alteração"
 
 #, python-format
+msgid "%(minutes)s mins."
+msgstr "%(minutes)s min"
+
+#, python-format
 msgid "%(month)s %(day)s, %(year)s"
 msgstr "%(day)s de %(month)s de %(year)s"
+
+#, python-format
+msgid "%(month)s %(year)s"
+msgstr "%(month)s de %(year)s"
 
 #, python-format
 msgid "%(month)s %(year)s only has %(days)s days. Please select a valid day."
@@ -103,6 +115,10 @@ msgstr[0] ""
 msgstr[1] ""
 "%(n)s registros a faturar anteriores a este período (o mais antigo é de "
 "%(date)s). Antecipe a data inicial para incluí-los."
+
+#, python-format
+msgid "%(weekday)s %(date)s"
+msgstr "%(weekday)s, %(date)s"
 
 msgid "(613) 555-1234"
 msgstr "(11) 91234-5678"
@@ -284,6 +300,9 @@ msgstr "Já tinha um consultório neste computador?"
 
 msgid "Amount"
 msgstr "Valor"
+
+msgid "Amount Written Off:"
+msgstr "Valor baixado:"
 
 msgid "Amount received"
 msgstr "Valor recebido"
@@ -631,6 +650,12 @@ msgstr ""
 msgid "Credit"
 msgstr "Crédito"
 
+msgid "Credit applied"
+msgstr "Crédito aplicado"
+
+msgid "Current charges"
+msgstr "Cobranças deste extrato"
+
 #, python-format
 msgid "Database error: %(error)s"
 msgstr "Erro no banco de dados: %(error)s"
@@ -652,6 +677,10 @@ msgstr "Data do recebimento"
 
 msgid "Day"
 msgstr "Dia"
+
+#, python-format
+msgid "Dear %(name)s,"
+msgstr "Olá, %(name)s!"
 
 msgid "December"
 msgstr "dezembro"
@@ -931,6 +960,9 @@ msgstr "Família"
 msgid "February"
 msgstr "fevereiro"
 
+msgid "Fee"
+msgstr "Valor"
+
 #, python-format
 msgid "Fee loaded from %(source)s."
 msgstr "Valor obtido de: %(source)s."
@@ -1021,6 +1053,9 @@ msgstr "Formato"
 
 msgid "Fr"
 msgstr "sex"
+
+msgid "Friday"
+msgstr "sexta-feira"
 
 msgid "From"
 msgstr "De"
@@ -1126,6 +1161,9 @@ msgid "How this item splits between guardians — must total the amount above."
 msgstr ""
 "Como este item se divide entre os responsáveis. A soma deve ser igual ao "
 "valor acima."
+
+msgid "I attest that I have performed the services listed above."
+msgstr "Declaro que prestei os serviços listados acima."
 
 msgid "I have saved my recovery key somewhere safe"
 msgstr "Guardei minha chave de recuperação em um lugar seguro"
@@ -1405,6 +1443,9 @@ msgstr "seg"
 msgid "Modality"
 msgstr "Modalidade"
 
+msgid "Monday"
+msgstr "segunda-feira"
+
 msgid "Month"
 msgstr "Mês"
 
@@ -1493,6 +1534,9 @@ msgstr "Não salvo"
 
 msgid "Not set"
 msgstr "Não definida"
+
+msgid "Note:"
+msgstr "Observação:"
 
 msgid "Notes"
 msgstr "Anotações"
@@ -1629,6 +1673,10 @@ msgstr ""
 "Preencha os dados obrigatórios da sessão (data, horário, modalidade, "
 "formato, duração) antes de usar o AI Scribe."
 
+#, python-format
+msgid "Please find attached your statement for %(period)s."
+msgstr "Segue em anexo o seu extrato de %(period)s."
+
 msgid "Please log in again to continue."
 msgstr "Entre novamente para continuar."
 
@@ -1674,6 +1722,9 @@ msgstr "Preparando…"
 msgid "Press Cmd+C"
 msgstr "Pressione Cmd+C"
 
+msgid "Previous balance"
+msgstr "Saldo anterior"
+
 msgid "Primary Guardian"
 msgstr "Responsável principal"
 
@@ -1704,6 +1755,9 @@ msgstr "Prontos para enviar"
 
 msgid "Reason"
 msgstr "Motivo"
+
+msgid "Reason:"
+msgstr "Motivo:"
 
 msgid "Recipient"
 msgstr "Destinatário"
@@ -1762,6 +1816,9 @@ msgstr "Dentro do período de guarda"
 msgid "Retention Period:"
 msgstr "Período de guarda:"
 
+msgid "Returned to Credit:"
+msgstr "Devolvido ao crédito:"
+
 msgid "Review Email Before Sending"
 msgstr "Revise o e-mail antes de enviar"
 
@@ -1776,6 +1833,9 @@ msgstr "Risco"
 
 msgid "Sa"
 msgstr "sáb"
+
+msgid "Saturday"
+msgstr "sábado"
 
 msgid "Save & Lock"
 msgstr "Salvar e bloquear"
@@ -1976,6 +2036,30 @@ msgstr "Número inicial de sessões"
 msgid "Statement"
 msgstr "Extrato"
 
+#, python-format
+msgid "Statement %(period)s"
+msgstr "Extrato de %(period)s"
+
+#, python-format
+msgid "Statement Generated - %(period)s"
+msgstr "Extrato gerado - %(period)s"
+
+#, python-format
+msgid "Statement Sent - %(period)s"
+msgstr "Extrato enviado - %(period)s"
+
+#, python-format
+msgid "Statement Written Off - %(reason)s"
+msgstr "Baixa no extrato - %(reason)s"
+
+#, python-format
+msgid "Statement for %(period)s"
+msgstr "Extrato de %(period)s"
+
+#, python-format
+msgid "Statement generated for %(period)s."
+msgstr "Extrato gerado: %(period)s."
+
 msgid "Statement is not open for this payer"
 msgstr "Este extrato não está em aberto para este pagador"
 
@@ -1988,6 +2072,9 @@ msgstr "Extrato não encontrado"
 msgid "Statement written off"
 msgstr "Baixa registrada"
 
+msgid "Statement:"
+msgstr "Extrato:"
+
 msgid "Statements"
 msgstr "Extratos"
 
@@ -1997,6 +2084,14 @@ msgid ""
 msgstr ""
 "Os extratos e registros de pagamento deste cliente mostrarão seu número "
 "de credenciamento no convênio escolhido."
+
+#, python-format
+msgid ""
+"Statements issued in this language say: “%(text)s” To say something else,"
+" replace the text above."
+msgstr ""
+"Os extratos emitidos em português dizem: “%(text)s” Para usar outro "
+"texto, substitua o texto acima."
 
 msgid "Status"
 msgstr "Situação"
@@ -2016,17 +2111,32 @@ msgstr "dom"
 msgid "Subject"
 msgstr "Assunto"
 
+msgid "Subtotal"
+msgstr "Subtotal"
+
 msgid "Success"
 msgstr "Pronto"
 
 msgid "Suicide/Violence Risk"
 msgstr "Risco de suicídio/violência"
 
+msgid "Sunday"
+msgstr "domingo"
+
 msgid "Supports Markdown formatting"
 msgstr "Aceita formatação Markdown"
 
 msgid "Supports Markdown formatting."
 msgstr "Aceita formatação Markdown."
+
+msgid "TOTAL"
+msgstr "TOTAL"
+
+msgid "TOTAL AMOUNT DUE"
+msgstr "TOTAL A PAGAR"
+
+msgid "Tax"
+msgstr "Imposto"
 
 msgid "Tax Rate"
 msgstr "Imposto"
@@ -2160,6 +2270,9 @@ msgstr ""
 "alterados e continuam com a criptografia anterior. Tente entrar "
 "novamente."
 
+msgid "Therapist Signature"
+msgstr "Assinatura"
+
 msgid "This absence has been billed. Date and fee fields cannot be changed."
 msgstr "Esta falta já foi faturada. A data e os valores não podem ser alterados."
 
@@ -2283,6 +2396,9 @@ msgstr "Isto vai excluir permanentemente %(name)s e todos os seus registros."
 msgid "Threat"
 msgstr "Ameaça"
 
+msgid "Thursday"
+msgstr "quinta-feira"
+
 msgid "Time"
 msgstr "Horário"
 
@@ -2320,6 +2436,9 @@ msgstr "Tente de novo em"
 
 msgid "Tu"
 msgstr "ter"
+
+msgid "Tuesday"
+msgstr "terça-feira"
 
 msgid "Type"
 msgstr "Tipo"
@@ -2421,6 +2540,9 @@ msgstr "Atenção:"
 msgid "We"
 msgstr "qua"
 
+msgid "Wednesday"
+msgstr "quarta-feira"
+
 msgid "What went wrong:"
 msgstr "O que deu errado:"
 
@@ -2489,6 +2611,9 @@ msgstr "Seu acesso vai expirar em %(seconds)s segundos."
 
 msgid "Your upgrade session expired. Please log in again."
 msgstr "O tempo para concluir esta etapa expirou. Entre novamente."
+
+msgid "[Please attach the downloaded PDF]"
+msgstr "[Anexe o PDF baixado]"
 
 msgid "[REDACTED]"
 msgstr "[SUPRIMIDO]"

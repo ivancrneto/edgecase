@@ -11,6 +11,7 @@ import tempfile
 import uuid
 from flask import send_file
 from pdf.generator import generate_statement_pdf
+from core.billing import read_statement_name
 from core.config import ASSETS_DIR, ATTACHMENTS_DIR, DATA_ROOT
 from core.i18n import gettext
 from web.utils import private_pdf_dir
@@ -75,7 +76,8 @@ def _statement_filename(portion):
 def _compose_statement_email(db, portion, profile):
     """Build the default statement email for a portion.
 
-    Returns (recipient_email, subject, body, billing_period). Pure
+    Returns (recipient_email, subject, body, billing_period, language): the
+    email is in the language the statement was issued in. Pure
     composition — the single source of the recipient resolution (guardian 1/2
     vs client) and the templated subject/body, used by both the pre-send
     preview and the actual send so they can never drift apart.
@@ -90,15 +92,15 @@ def _compose_statement_email(db, portion, profile):
         recipient_first_name = portion['first_name']
         recipient_email = profile.get('email', '') if profile else ''
 
-    # Billing period from the statement description (e.g. "Statement Dec 2025")
-    statement_description = portion.get('statement_description', '')
-    billing_period = statement_description.replace('Statement ', '') if statement_description.startswith('Statement ') else statement_description
+    language, billing_period = read_statement_name(portion.get('statement_description'))
 
     email_body_template = db.get_setting('statement_email_body', '').strip()
-    subject = f"Statement for {billing_period}"
-    body = f"Dear {recipient_first_name},\n\nPlease find attached your statement for {billing_period}.\n\n{email_body_template}".strip()
+    subject = gettext('Statement for %(period)s', language) % {'period': billing_period}
+    body = gettext('Dear %(name)s,', language) % {'name': recipient_first_name} + '\n\n'
+    body += gettext('Please find attached your statement for %(period)s.', language) % {'period': billing_period}
+    body = f'{body}\n\n{email_body_template}'.strip()
 
-    return recipient_email, subject, body, billing_period
+    return recipient_email, subject, body, billing_period, language
 
 
 @statements_bp.route('/email-preview/<int:portion_id>')
@@ -119,7 +121,7 @@ def email_preview(portion_id):
     if not portion:
         return jsonify({'success': False, 'error': gettext('Statement portion not found')}), 404
 
-    recipient_email, subject, body, _ = _compose_statement_email(db, portion, profile)
+    recipient_email, subject, body, *_ = _compose_statement_email(db, portion, profile)
 
     return jsonify({
         'success': True,
@@ -159,7 +161,7 @@ def mark_sent(portion_id):
         return jsonify({'success': False, 'error': gettext('This statement has already been dealt with. '
                                                           'Reload the page to see where it stands.')}), 409
 
-    recipient_email, email_subject, email_body, billing_period = \
+    recipient_email, email_subject, email_body, billing_period, language = \
         _compose_statement_email(db, portion, profile)
     if not skip_email:
         if subject_override:
@@ -191,11 +193,11 @@ def mark_sent(portion_id):
     # (printed in session, mailed) is recorded as a separate, manually
     # created Communication.
     if skip_email:
-        comm_description = f"Statement Generated - {billing_period}"
-        comm_content = f"Statement generated for {billing_period}."
+        comm_description = gettext('Statement Generated - %(period)s', language) % {'period': billing_period}
+        comm_content = gettext('Statement generated for %(period)s.', language) % {'period': billing_period}
         comm_recipient, comm_type = 'internal_note', 'administrative'
     else:
-        comm_description = f"Statement Sent - {billing_period}"
+        comm_description = gettext('Statement Sent - %(period)s', language) % {'period': billing_period}
         comm_content = email_body
         comm_recipient, comm_type = 'to_client', 'email'
     
@@ -260,7 +262,7 @@ def mark_sent(portion_id):
     """, (
         comm_entry_id,
         pdf_filename,
-        f"Statement for {billing_period}",
+        gettext('Statement for %(period)s', language) % {'period': billing_period},
         stored_path,
         final_pdf_path.stat().st_size,
         now
@@ -306,6 +308,7 @@ def mark_sent(portion_id):
             'recipient_email': recipient_email,
             'subject': email_subject,
             'body': email_body,
+            'attach_note': gettext('[Please attach the downloaded PDF]', language),
             'pdf_path': str(temp_pdf_path) if for_mail else '',
             'email_from': email_from
         })

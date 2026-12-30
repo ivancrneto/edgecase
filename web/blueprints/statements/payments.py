@@ -7,7 +7,7 @@ from datetime import datetime
 import calendar
 import time
 from core.i18n import gettext, short_date
-from core.money import dec, format_currency, quantize_cents, money_float, to_cents
+from core.money import dec, get_currency_symbol, money_float, quantize_cents, show_money, to_cents
 from core.billing import apply_payment, propose_allocation
 from web.blueprints.statements.common import statements_bp, get_db
 
@@ -584,27 +584,26 @@ def write_off_statement():
     
     # Build description for Communication entry
     reason_labels = {
-        'uncollectible': 'Uncollectible',
-        'waived': 'Waived',
-        'billing_error': 'Billing Error',
-        'other': 'Other'
+        'uncollectible': gettext('Uncollectible'),
+        'waived': gettext('Waived'),
+        'billing_error': gettext('Billing Error'),
+        'other': gettext('Other')
     }
     reason_label = reason_labels.get(reason, reason)
     
-    comm_description = f"Statement Written Off - {reason_label}"
+    comm_description = gettext('Statement Written Off - %(reason)s') % {'reason': reason_label}
     
     # Build content for Communication entry
+    symbol = get_currency_symbol(db.get_setting('currency', 'CAD'))
     content_parts = [
-        f"**Statement:** {portion['statement_description']}",
-        "**Amount Written Off:** " + format_currency(
-            amount_owing, db.get_setting('currency', 'CAD'), thousands=False),
-        f"**Reason:** {reason_label}"
+        f"**{gettext('Statement:')}** {portion['statement_description']}",
+        f"**{gettext('Amount Written Off:')}** {show_money(amount_owing, symbol)}",
+        f"**{gettext('Reason:')}** {reason_label}"
     ]
     if to_cents(returned) > 0:
-        content_parts.append("**Returned to Credit:** " + format_currency(
-            returned, db.get_setting('currency', 'CAD'), thousands=False))
+        content_parts.append(f"**{gettext('Returned to Credit:')}** {show_money(returned, symbol)}")
     if note:
-        content_parts.append(f"**Note:** {note}")
+        content_parts.append(f"**{gettext('Note:')}** {note}")
     
     comm_content = '\n\n'.join(content_parts)
     

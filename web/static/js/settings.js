@@ -1114,6 +1114,16 @@ async function saveSecuritySettings() {
 // ============================================================
 
 /**
+ * In other languages, a note says how the default attestation is translated.
+ * It goes once the text is no longer the default.
+ */
+function updateAttestationNote() {
+    const text = document.getElementById('attestation_text');
+    const note = document.getElementById('attestation-note');
+    if (note) note.style.display = text.value === text.defaultValue ? 'block' : 'none';
+}
+
+/**
  * Toggle attestation text field visibility
  */
 function toggleAttestationText() {
@@ -1213,6 +1223,7 @@ function loadStatementSettings() {
             toggleAttestationText();
             
             if (data.attestation_text) document.getElementById('attestation_text').value = data.attestation_text;
+            updateAttestationNote();
             
             // Load statement name color
             const nameColor = data.statement_name_color || '#000000';
