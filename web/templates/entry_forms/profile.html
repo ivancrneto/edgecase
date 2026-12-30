@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Profile - EdgeCase Equalizer{% endblock %}
+{% block title %}{{ _('Profile') }} - EdgeCase Equalizer{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/profile.css', v=static_v) }}">
@@ -15,12 +15,12 @@
 <div class="card profile-card">
     <div class="profile-header">
         <div>
-            <h2><i data-lucide="user-round" class="page-icon"></i>Client Profile</h2>
+            <h2><i data-lucide="user-round" class="page-icon"></i>{{ _('Client Profile') }}</h2>
             <div class="text-muted type-badge-wrapper">
                 <span class="type-badge" 
                       id="profile-type-badge"
                       style="background-color: {{ client.type.color }};">
-                    {{ client.type.name }}
+                    {{ client.type.name|client_type_name }}
                 </span>
                 <!-- Type change dropdown -->
                 <div id="type-dropdown" class="type-dropdown" style="display: none;">
@@ -32,7 +32,7 @@
                             <input type="radio" name="type_id" value="{{ type.id }}" 
                                    {% if type.id == client.type_id %}checked{% endif %}
                                    onchange="this.form.submit()">
-                            <span>{{ type.name }}</span>
+                            <span>{{ type.name|client_type_name }}</span>
                         </label>
                         {% endif %}
                         {% endfor %}
@@ -49,17 +49,17 @@
             <i data-lucide="{% if retention_info.is_due %}alert-triangle{% else %}clock{% endif %}" class="retention-icon {% if retention_info.is_due %}danger{% else %}warning{% endif %}"></i>
             <div class="retention-body">
                 <h4 class="retention-title {% if retention_info.is_due %}danger{% else %}warning{% endif %}">
-                    {% if retention_info.is_due %}Ready for Deletion{% else %}Retention Period Active{% endif %}
+                    {{ _('Ready for Deletion') if retention_info.is_due else _('Retention Period Active') }}
                 </h4>
                 <div class="retention-details">
-                    <p><strong>Retention Period:</strong> {{ retention_info.retention_days }} day{% if retention_info.retention_days != 1 %}s{% endif %}</p>
-                    <p><strong>Last Contact:</strong> {{ retention_info.last_contact }}</p>
-                    <p><strong>Scheduled Deletion:</strong> {{ retention_info.retain_until }}</p>
+                    <p><strong>{{ _('Retention Period:') }}</strong> {{ ngettext('%(n)s day', '%(n)s days', retention_info.retention_days)|format(n=retention_info.retention_days) }}</p>
+                    <p><strong>{{ _('Last Contact:') }}</strong> {{ retention_info.last_contact }}</p>
+                    <p><strong>{{ _('Scheduled Deletion:') }}</strong> {{ retention_info.retain_until }}</p>
                 </div>
                 <div class="retention-actions">
                     <button type="button" onclick="showDeleteConfirmModal()" class="btn btn-danger btn-small">
                         <i data-lucide="trash-2" class="btn-icon-sm"></i>
-                        Delete Now
+                        {{ _('Delete Now') }}
                     </button>
                 </div>
             </div>
@@ -73,13 +73,13 @@
     
     <div class="form-row">
             <div class="form-group">
-                <label for="first_name">First Name</label>
+                <label for="first_name">{{ _('First Name') }}</label>
                 <input type="text" id="first_name" name="first_name" 
                        value="{{ client.first_name }}">
             </div>
             
             <div class="form-group">
-                <label for="middle_name">Middle Name</label>
+                <label for="middle_name">{{ _('Middle Name') }}</label>
                 <input type="text" id="middle_name" name="middle_name" 
                        value="{{ client.middle_name or '' }}">
             </div>
@@ -87,13 +87,13 @@
         
         <div class="form-row">
             <div class="form-group">
-                <label for="last_name">Last Name</label>
+                <label for="last_name">{{ _('Last Name') }}</label>
                 <input type="text" id="last_name" name="last_name" 
                        value="{{ client.last_name }}">
             </div>
             
             <div class="form-group">
-                <label for="file_number">File Number</label>
+                <label for="file_number">{{ _('File Number') }}</label>
                 <input type="text" id="file_number" name="file_number" 
                        value="{{ client.file_number }}">
             </div>
@@ -101,9 +101,9 @@
 
         <div class="form-row">
             <div class="form-group">
-                <label for="provider_id">Insurance Provider</label>
+                <label for="provider_id">{{ _('Insurance Provider') }}</label>
                 <select id="provider_id" name="provider_id">
-                    <option value="">None</option>
+                    <option value="">{{ _('None') }}</option>
                     {% for p in insurance_providers %}
                     {# Option text must stay on one line: Choices.js renders the
                        label verbatim, so Jinja's indentation would show up as
@@ -113,10 +113,9 @@
                 </select>
                 <small class="helper-text">
                     {% if insurance_providers %}
-                    Statements and payment records for this client will carry
-                    your provider number for the selected insurer.
+                    {{ _('Statements and payment records for this client will carry your provider number for the selected insurer.') }}
                     {% else %}
-                    Add providers in Settings › Insurance Providers.
+                    {{ _('Add providers in Settings › Insurance Providers.') }}
                     {% endif %}
                 </small>
             </div>
@@ -124,22 +123,22 @@
         
         <div class="form-row">
             <div class="form-group">
-                <label for="date_of_birth">Date of Birth</label>
+                <label for="date_of_birth">{{ _('Date of Birth') }}</label>
                 <div class="date-input-group">
                     <select id="dob_year" name="dob_year">
-                        <option value="">Year</option>
+                        <option value="">{{ _('Year') }}</option>
                         {% for year in range(2024, 1899, -1) %}
                         <option value="{{ year }}" {% if profile and profile.date_of_birth and profile.date_of_birth[:4] == year|string %}selected{% endif %}>{{ year }}</option>
                         {% endfor %}
                     </select>
                     <select id="dob_month" name="dob_month">
-                        <option value="">Month</option>
+                        <option value="">{{ _('Month') }}</option>
                         {% for month in range(1, 13) %}
                         <option value="{{ '%02d'|format(month) }}" {% if profile and profile.date_of_birth and profile.date_of_birth[5:7] == '%02d'|format(month) %}selected{% endif %}>{{ '%02d'|format(month) }}</option>
                         {% endfor %}
                     </select>
                     <select id="dob_day" name="dob_day">
-                        <option value="">Day</option>
+                        <option value="">{{ _('Day') }}</option>
                         {% for day in range(1, 32) %}
                         <option value="{{ '%02d'|format(day) }}" {% if profile and profile.date_of_birth and profile.date_of_birth[8:10] == '%02d'|format(day) %}selected{% endif %}>{{ '%02d'|format(day) }}</option>
                         {% endfor %}
@@ -149,142 +148,142 @@
             </div>
             
             <div class="form-group">
-                <label for="gender">Gender</label>
+                <label for="gender">{{ _('Gender') }}</label>
                 <input type="text" id="gender" name="gender" 
                        value="{{ profile.content if profile and profile.content else '' }}"
-                       placeholder="Optional">
+                       placeholder="{{ _('Optional') }}">
             </div>
         </div>
         
         <div class="form-row-full">
             <div class="form-group">
-                <label for="address">Address</label>
+                <label for="address">{{ _('Address') }}</label>
                 <textarea id="address" name="address" rows="5" 
-                          placeholder="123 Main Street&#10;Apt 4B&#10;Toronto, ON M5V 1A1&#10;Canada">{{ profile.address or '' if profile else '' }}</textarea>
+                          placeholder="{{ _('123 Main Street\nApt 4B\nToronto, ON M5V 1A1\nCanada') }}">{{ profile.address or '' if profile else '' }}</textarea>
             </div>
         </div>
         
         <div class="form-row">
             <div class="form-group">
-                <label for="email">Email</label>
+                <label for="email">{{ _('Email') }}</label>
                 <input type="email" id="email" name="email" 
                        value="{{ profile.email or '' if profile else '' }}">
             </div>
             
             <div class="form-group">
-                <label for="phone">Cell</label>
+                <label for="phone">{{ _('Cell') }}</label>
                 <input type="tel" id="phone" name="phone" 
                        value="{{ profile.phone or '' if profile else '' }}"
-                       placeholder="(613) 555-1234"
+                       placeholder="{{ _('(613) 555-1234') }}"
                        class="phone-input">
             </div>
         </div>
         
         <div class="form-row">
             <div class="form-group">
-                <label for="home_phone">Home Phone</label>
+                <label for="home_phone">{{ _('Home Phone') }}</label>
                 <input type="tel" id="home_phone" name="home_phone" 
                        value="{{ profile.home_phone or '' if profile else '' }}"
-                       placeholder="(613) 555-1234"
+                       placeholder="{{ _('(613) 555-1234') }}"
                        class="phone-input">
             </div>
             
             <div class="form-group">
-                <label for="work_phone">Work Phone</label>
+                <label for="work_phone">{{ _('Work Phone') }}</label>
                 <input type="tel" id="work_phone" name="work_phone" 
                        value="{{ profile.work_phone or '' if profile else '' }}"
-                       placeholder="(613) 555-1234"
+                       placeholder="{{ _('(613) 555-1234') }}"
                        class="phone-input">
             </div>
         </div>
         
         <div class="form-row">
             <div class="form-group">
-                <label for="text_number">Text Number</label>
+                <label for="text_number">{{ _('Text Number') }}</label>
                 <select id="text_number" name="text_number">
-                    <option value="none" {% if not profile or not profile.text_number or profile.text_number == 'none' %}selected{% endif %}>None (no texting)</option>
-                    <option value="cell" {% if profile and profile.text_number == 'cell' %}selected{% endif %}>Cell</option>
-                    <option value="home" {% if profile and profile.text_number == 'home' %}selected{% endif %}>Home Phone</option>
-                    <option value="work" {% if profile and profile.text_number == 'work' %}selected{% endif %}>Work Phone</option>
+                    <option value="none" {% if not profile or not profile.text_number or profile.text_number == 'none' %}selected{% endif %}>{{ _('None (no texting)') }}</option>
+                    <option value="cell" {% if profile and profile.text_number == 'cell' %}selected{% endif %}>{{ _('Cell') }}</option>
+                    <option value="home" {% if profile and profile.text_number == 'home' %}selected{% endif %}>{{ _('Home Phone') }}</option>
+                    <option value="work" {% if profile and profile.text_number == 'work' %}selected{% endif %}>{{ _('Work Phone') }}</option>
                 </select>
-                <p class="help-text">Which number to use for text messages</p>
+                <p class="help-text">{{ _('Which number to use for text messages') }}</p>
             </div>
             
             <div class="form-group">
-                <label for="ok_to_leave_message">OK to Leave Message?</label>
+                <label for="ok_to_leave_message">{{ _('OK to Leave Message?') }}</label>
                 <select id="ok_to_leave_message" name="ok_to_leave_message">
-                    <option value="">Select...</option>
-                    <option value="yes" {% if profile and profile.ok_to_leave_message == 'yes' %}selected{% endif %}>Yes</option>
-                    <option value="no" {% if profile and profile.ok_to_leave_message == 'no' %}selected{% endif %}>No</option>
+                    <option value="">{{ _('Select...') }}</option>
+                    <option value="yes" {% if profile and profile.ok_to_leave_message == 'yes' %}selected{% endif %}>{{ _('Yes') }}</option>
+                    <option value="no" {% if profile and profile.ok_to_leave_message == 'no' %}selected{% endif %}>{{ _('No') }}</option>
                 </select>
             </div>
         </div>
         
         <div class="form-row">
             <div class="form-group">
-                <label for="preferred_contact">Preferred Contact Method</label>
+                <label for="preferred_contact">{{ _('Preferred Contact Method') }}</label>
                 <select id="preferred_contact" name="preferred_contact">
-                    <option value="">Select...</option>
-                    <option value="email" {% if profile and profile.preferred_contact == 'email' %}selected{% endif %}>Email</option>
-                    <option value="call_cell" {% if profile and profile.preferred_contact == 'call_cell' %}selected{% endif %}>Call Cell</option>
-                    <option value="call_home" {% if profile and profile.preferred_contact == 'call_home' %}selected{% endif %}>Call Home</option>
-                    <option value="call_work" {% if profile and profile.preferred_contact == 'call_work' %}selected{% endif %}>Call Work</option>
-                    <option value="text" {% if profile and profile.preferred_contact == 'text' %}selected{% endif %}>Text Message</option>
+                    <option value="">{{ _('Select...') }}</option>
+                    <option value="email" {% if profile and profile.preferred_contact == 'email' %}selected{% endif %}>{{ _('Email') }}</option>
+                    <option value="call_cell" {% if profile and profile.preferred_contact == 'call_cell' %}selected{% endif %}>{{ _('Call Cell') }}</option>
+                    <option value="call_home" {% if profile and profile.preferred_contact == 'call_home' %}selected{% endif %}>{{ _('Call Home') }}</option>
+                    <option value="call_work" {% if profile and profile.preferred_contact == 'call_work' %}selected{% endif %}>{{ _('Call Work') }}</option>
+                    <option value="text" {% if profile and profile.preferred_contact == 'text' %}selected{% endif %}>{{ _('Text Message') }}</option>
                 </select>
             </div>
         </div>
         
         <div class="form-row">
             <div class="form-group">
-                <label for="emergency_contact_name">Emergency Contact Name</label>
+                <label for="emergency_contact_name">{{ _('Emergency Contact Name') }}</label>
                 <input type="text" id="emergency_contact_name" name="emergency_contact_name" 
                        value="{{ profile.emergency_contact_name or '' if profile else '' }}"
-                       placeholder="Optional">
+                       placeholder="{{ _('Optional') }}">
             </div>
             
             <div class="form-group">
-                <label for="emergency_contact_phone">Emergency Contact Phone</label>
+                <label for="emergency_contact_phone">{{ _('Emergency Contact Phone') }}</label>
                 <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" 
                        value="{{ profile.emergency_contact_phone or '' if profile else '' }}"
-                       placeholder="(613) 555-1234"
+                       placeholder="{{ _('(613) 555-1234') }}"
                        class="phone-input">
             </div>
         </div>
         
         <div class="form-row-full">
             <div class="form-group">
-                <label for="emergency_contact_relationship">Emergency Contact Relationship</label>
+                <label for="emergency_contact_relationship">{{ _('Emergency Contact Relationship') }}</label>
                 <input type="text" id="emergency_contact_relationship" name="emergency_contact_relationship" 
                        value="{{ profile.emergency_contact_relationship or '' if profile else '' }}"
-                       placeholder="e.g., Spouse, Parent, Friend">
+                       placeholder="{{ _('e.g., Spouse, Parent, Friend') }}">
             </div>
         </div>
         
         <div class="form-row-full">
             <div class="form-group">
-                <label for="referral_source">Referral Source</label>
+                <label for="referral_source">{{ _('Referral Source') }}</label>
                 <input type="text" id="referral_source" name="referral_source" 
                        value="{{ profile.referral_source or '' if profile else '' }}"
-                       placeholder="e.g., Referral, Online search, Insurance directory">
+                       placeholder="{{ _('e.g., Referral, Online search, Insurance directory') }}">
             </div>
         </div>
         
         <div class="form-row-full">
             <div class="form-group">
-                <label for="additional_info">Additional Information</label>
+                <label for="additional_info">{{ _('Additional Information') }}</label>
                 <textarea id="additional_info" name="additional_info" 
-                          placeholder="Any other relevant information about the client...">{{ profile.additional_info or '' if profile else '' }}</textarea>
-                <p class="help-text">Supports Markdown formatting</p>
+                          placeholder="{{ _('Any other relevant information about the client...') }}">{{ profile.additional_info or '' if profile else '' }}</textarea>
+                <p class="help-text">{{ _('Supports Markdown formatting') }}</p>
             </div>
         </div>
         
         <div class="form-row-full">
             <div class="form-group">
-                <label for="meeting_link">Meeting Link</label>
+                <label for="meeting_link">{{ _('Meeting Link') }}</label>
                 <input type="url" id="meeting_link" name="meeting_link" 
                        value="{{ profile.meeting_link or '' if profile else '' }}"
                        placeholder="https://meet.google.com/...">
-                <p class="help-text">Default video conferencing link for scheduling appointments</p>
+                <p class="help-text">{{ _('Default video conferencing link for scheduling appointments') }}</p>
             </div>
         </div>
 
@@ -292,71 +291,71 @@
         {% if client.type.is_system_locked %}
         <input type="hidden" name="waitlist_present" value="1">
         <div class="section-divider"></div>
-        <h3 class="section-heading">Wait List</h3>
+        <h3 class="section-heading">{{ _('Wait List') }}</h3>
         <div class="form-row-full">
             <div class="form-group">
                 <label class="checkbox-label">
                     <input type="checkbox" id="on_waitlist" name="on_waitlist" value="1"
                            {% if client.waitlisted_at %}checked{% endif %}>
-                    <span>Client is on the wait list{% if waitlisted_since %} (since {{ waitlisted_since }}){% endif %}</span>
+                    <span>{{ _('Client is on the wait list (since %(date)s)')|format(date=waitlisted_since) if waitlisted_since else _('Client is on the wait list') }}</span>
                 </label>
             </div>
         </div>
         <div id="waitlist-fields" class="form-row-full" style="display: {% if client.waitlisted_at %}block{% else %}none{% endif %};">
             <div class="form-group">
-                <label for="waitlist_note">Wait List Note</label>
+                <label for="waitlist_note">{{ _('Wait List Note') }}</label>
                 <input type="text" id="waitlist_note" name="waitlist_note" maxlength="200"
                        value="{{ client.waitlist_note or '' }}"
-                       placeholder="e.g., Evenings only; couples">
-                <p class="help-text">Shown on the Wait List page (Manage → Wait List)</p>
+                       placeholder="{{ _('e.g., Evenings only; couples') }}">
+                <p class="help-text">{{ _('Shown on the Wait List page (Manage → Wait List)') }}</p>
             </div>
         </div>
         {% endif %}
         
         <!-- Individual Session Fee Section -->
         <div class="section-divider"></div>
-        <h3 class="section-heading">Individual Session Fee</h3>
-        <p class="help-text">Leave blank if this client only attends couples, family, or group sessions.</p>
+        <h3 class="section-heading">{{ _('Individual Session Fee') }}</h3>
+        <p class="help-text">{{ _('Leave blank if this client only attends couples, family, or group sessions.') }}</p>
 
         <div class="fee-grid">
             <div class="fee-field">
-                <label for="session_base">Base Price</label>
+                <label for="session_base">{{ _('Base Price') }}</label>
                 <input type="number" id="session_base" name="session_base" 
                     step="0.01" min="0"
                     value="{{ '%.2f' | format(profile.session_base) if profile and profile.session_base else '' }}"
                     placeholder="100.00">
-                <small>Before tax</small>
+                <small>{{ _('Before tax') }}</small>
             </div>
             
             <div class="fee-field">
-                <label for="session_tax_rate">Tax Rate</label>
+                <label for="session_tax_rate">{{ _('Tax Rate') }}</label>
                 <input type="number" id="session_tax_rate" name="session_tax_rate" 
                     step="0.01" min="0" max="100"
                     value="{{ '%.2f' | format(profile.session_tax_rate) if profile and profile.session_tax_rate else '' }}"
                     placeholder="13.00">
-                <small>Percentage (%)</small>
+                <small>{{ _('Percentage (%)') }}</small>
             </div>
             
             <div class="fee-field">
-                <label for="session_total">Total</label>
+                <label for="session_total">{{ _('Total') }}</label>
                 <input type="number" id="session_total" name="session_total" 
                     step="0.01" min="0"
                     value="{{ '%.2f' | format(profile.session_total) if profile and profile.session_total else '' }}"
                     placeholder="113.00">
-                <small>With tax</small>
+                <small>{{ _('With tax') }}</small>
             </div>
         </div>
-        <p class="help-text">Fill any two fields &mdash; the third calculates automatically.</p>
+        <p class="help-text">{{ _('Fill any two fields — the third calculates automatically.') }}</p>
 
         <!-- Default Session Duration -->
         <div class="form-row-full mt-2">
             <div class="form-group">
-                <label for="default_session_duration">Default Session Duration (minutes)</label>
+                <label for="default_session_duration">{{ _('Default Session Duration (minutes)') }}</label>
                 <input type="number" id="default_session_duration" name="default_session_duration" 
                     step="5" min="0"
                     value="{{ profile.default_session_duration if profile and profile.default_session_duration else '' }}"
                     placeholder="50">
-                <p class="help-text">Auto-populates duration field when creating individual sessions (optional)</p>
+                <p class="help-text">{{ _('Auto-populates duration field when creating individual sessions (optional)') }}</p>
             </div>
         </div>
 
@@ -366,7 +365,7 @@
                 <label class="checkbox-label">
                     <input type="checkbox" id="is_minor" name="is_minor" value="1"
                            {% if profile and profile.is_minor %}checked{% endif %}>
-                    <span>Client is a minor (under age of majority)</span>
+                    <span>{{ _('Client is a minor (under age of majority)') }}</span>
                 </label>
             </div>
         </div>
@@ -374,25 +373,24 @@
         <!-- Guardian/Billing Section -->
         <div id="guardian-fields" style="display: {% if profile and profile.is_minor %}block{% else %}none{% endif %};">
             <h3 class="section-heading pt-2">
-                Guardian/Billing Information
+                {{ _('Guardian/Billing Information') }}
             </h3>
             
             <div class="guardian-info-box" style="margin-bottom: 1rem;">
                 <div class="info-note">
-                    <strong>Tip:</strong> Enter primary contact info (email, phone, preferred method) in the Contact section above. 
-                    This section is for billing splits only.
+                    <strong>{{ _('Tip:') }}</strong> {{ _('Enter primary contact info (email, phone, preferred method) in the Contact section above. This section is for billing splits only.') }}
                 </div>
             </div>
             
             <!-- Calculated Guardian Amounts -->
             <div class="guardian-info-box">
                 <div class="info-label">
-                    <strong>Individual Session Fee:</strong> 
+                    <strong>{{ _('Individual Session Fee:') }}</strong> 
                     <span id="guardian-fee-display">
                     {% if profile and profile.session_total %}
                         {{ currency_symbol }}{{ '%.2f' | format(profile.session_total) }}
                     {% else %}
-                        (Not set - configure above)
+                        {{ _('(Not set - configure above)') }}
                     {% endif %}
                     </span>
                 </div>
@@ -402,35 +400,35 @@
             </div>
             
             <!-- Guardian 1 (Primary) -->
-            <h4 class="guardian-heading">Primary Guardian</h4>
+            <h4 class="guardian-heading">{{ _('Primary Guardian') }}</h4>
             <div class="form-row">
                 <div class="form-group">
-                    <label for="guardian1_name">Name</label>
+                    <label for="guardian1_name">{{ _('Name') }}</label>
                     <input type="text" id="guardian1_name" name="guardian1_name"
                            value="{{ profile.guardian1_name or '' if profile else '' }}"
-                           placeholder="Guardian's full name">
+                           placeholder="{{ _("Guardian's full name") }}">
                 </div>
                 
                 <div class="form-group">
-                    <label for="guardian1_email">Email</label>
+                    <label for="guardian1_email">{{ _('Email') }}</label>
                     <input type="email" id="guardian1_email" name="guardian1_email"
                            value="{{ profile.guardian1_email or '' if profile else '' }}"
-                           placeholder="For invoices">
+                           placeholder="{{ _('For invoices') }}">
                 </div>
             </div>
             
             <div class="form-row">
                 <div class="form-group">
-                    <label for="guardian1_phone">Phone</label>
+                    <label for="guardian1_phone">{{ _('Phone') }}</label>
                     <input type="tel" id="guardian1_phone" name="guardian1_phone"
                            value="{{ profile.guardian1_phone or '' if profile else '' }}"
-                           placeholder="(613) 555-1234"
+                           placeholder="{{ _('(613) 555-1234') }}"
                            class="phone-input guardian-phone">
                 </div>
                 
                 <div class="form-group" id="guardian1-percent-field"
                      style="display: {% if profile and profile.has_guardian2 %}block{% else %}none{% endif %};">
-                    <label for="guardian1_amount">Pays (%)</label>
+                    <label for="guardian1_amount">{{ _('Pays (%)') }}</label>
                     <input type="number" id="guardian1_amount" name="guardian1_amount"
                            step="1" min="0" max="100"
                            value="{{ profile.guardian1_pays_percent | int if profile and profile.guardian1_pays_percent is not none and (profile.guardian1_pays_percent or profile.guardian2_pays_percent) else '' }}"
@@ -441,9 +439,9 @@
             
             <div class="form-row-full">
                 <div class="form-group">
-                    <label for="guardian1_address">Address</label>
+                    <label for="guardian1_address">{{ _('Address') }}</label>
                     <textarea id="guardian1_address" name="guardian1_address" rows="3"
-                              placeholder="For invoices and statements">{{ profile.guardian1_address or '' if profile else '' }}</textarea>
+                              placeholder="{{ _('For invoices and statements') }}">{{ profile.guardian1_address or '' if profile else '' }}</textarea>
                 </div>
             </div>
             
@@ -453,41 +451,41 @@
                     <label class="checkbox-label">
                         <input type="checkbox" id="has_guardian2" name="has_guardian2" value="1"
                                {% if profile and profile.has_guardian2 %}checked{% endif %}>
-                        <span>Add second guardian</span>
+                        <span>{{ _('Add second guardian') }}</span>
                     </label>
                 </div>
             </div>
             
             <!-- Guardian 2 (Secondary) -->
             <div id="guardian2-fields" style="display: {% if profile and profile.has_guardian2 %}block{% else %}none{% endif %};">
-                <h4 class="guardian-heading">Secondary Guardian</h4>
+                <h4 class="guardian-heading">{{ _('Secondary Guardian') }}</h4>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="guardian2_name">Name</label>
+                        <label for="guardian2_name">{{ _('Name') }}</label>
                         <input type="text" id="guardian2_name" name="guardian2_name"
                                value="{{ profile.guardian2_name or '' if profile else '' }}"
-                               placeholder="Guardian's full name">
+                               placeholder="{{ _("Guardian's full name") }}">
                     </div>
                     
                     <div class="form-group">
-                        <label for="guardian2_email">Email</label>
+                        <label for="guardian2_email">{{ _('Email') }}</label>
                         <input type="email" id="guardian2_email" name="guardian2_email"
                                value="{{ profile.guardian2_email or '' if profile else '' }}"
-                               placeholder="For invoices">
+                               placeholder="{{ _('For invoices') }}">
                     </div>
                 </div>
                 
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="guardian2_phone">Phone</label>
+                        <label for="guardian2_phone">{{ _('Phone') }}</label>
                         <input type="tel" id="guardian2_phone" name="guardian2_phone"
                                value="{{ profile.guardian2_phone or '' if profile else '' }}"
-                               placeholder="(613) 555-1234"
+                               placeholder="{{ _('(613) 555-1234') }}"
                                class="phone-input guardian-phone">
                     </div>
                     
                     <div class="form-group">
-                        <label for="guardian2_amount">Pays (%)</label>
+                        <label for="guardian2_amount">{{ _('Pays (%)') }}</label>
                         <input type="number" id="guardian2_amount" name="guardian2_amount"
                                step="1" min="0" max="100"
                                value="{{ profile.guardian2_pays_percent | int if profile and profile.guardian2_pays_percent is not none and (profile.guardian1_pays_percent or profile.guardian2_pays_percent) else '' }}"
@@ -498,9 +496,9 @@
                 
                 <div class="form-row-full">
                     <div class="form-group">
-                        <label for="guardian2_address">Address</label>
+                        <label for="guardian2_address">{{ _('Address') }}</label>
                         <textarea id="guardian2_address" name="guardian2_address" rows="3"
-                                  placeholder="For invoices and statements">{{ profile.guardian2_address or '' if profile else '' }}</textarea>
+                                  placeholder="{{ _('For invoices and statements') }}">{{ profile.guardian2_address or '' if profile else '' }}</textarea>
                     </div>
                 </div>
             </div>
@@ -513,8 +511,8 @@
         
         <!-- Form Buttons -->
         <div class="profile-form-actions">
-            <a href="{{ url_for('clients.client_file', client_id=client.id) }}" class="btn btn-secondary">Cancel</a>
-            <button type="submit" class="btn" data-dirty-save data-dirty-label="Save Profile" disabled>No Changes</button>
+            <a href="{{ url_for('clients.client_file', client_id=client.id) }}" class="btn btn-secondary">{{ _('Cancel') }}</a>
+            <button type="submit" class="btn" data-dirty-save data-dirty-label="{{ _('Save Profile') }}" disabled>{{ _('No Changes') }}</button>
         </div>
     </form>
 </div>
@@ -522,7 +520,7 @@
 <!-- Validation error modal -->
 <div id="validation-modal" class="modal-overlay" style="display: none;">
     <div class="validation-modal-content">
-        <h3>Validation Error</h3>
+        <h3>{{ _('Validation Error') }}</h3>
         <div id="validation-errors" class="errors"></div>
         <button onclick="closeValidationModal()" class="btn-ok">
             OK
@@ -536,19 +534,20 @@
     <div class="delete-modal-content">
         <h3>
             <i data-lucide="alert-triangle" class="page-icon icon-danger"></i>
-            Permanently Delete Client?
+            {{ _('Permanently Delete Client?') }}
         </h3>
         <p>
-            This will permanently delete <strong>{{ client.first_name }} {{ client.last_name }}</strong> and all associated entries.
+            {% set name %}<strong>{{ client.first_name }} {{ client.last_name }}</strong>{% endset %}
+            {{ _('This will permanently delete %(name)s and all associated entries.')|safe|format(name=name) }}
         </p>
         <p class="note">
-            A minimal archive record will be kept for compliance purposes (file number, name, and dates only).
+            {{ _('A minimal archive record will be kept for compliance purposes (file number, name, and dates only).') }}
         </p>
         <div class="modal-actions">
-            <button onclick="closeDeleteConfirmModal()" class="btn btn-secondary">Cancel</button>
+            <button onclick="closeDeleteConfirmModal()" class="btn btn-secondary">{{ _('Cancel') }}</button>
             <button onclick="confirmDelete()" class="btn btn-danger">
                 <i data-lucide="trash-2" class="btn-icon-sm"></i>
-                Delete Permanently
+                {{ _('Delete Permanently') }}
             </button>
         </div>
     </div>
@@ -588,10 +587,10 @@ async function confirmDelete() {
             window.location.href = '/';
         } else {
             const data = await response.json();
-            showMessage('Error deleting client: ' + (data.error || 'Unknown error'));
+            showMessage({{ _('Error deleting client: %(error)s')|tojson }}.replace('%(error)s', () => data.error || {{ _('Unknown error')|tojson }}));
         }
     } catch (error) {
-        showMessage('Error deleting client: ' + error.message);
+        showMessage({{ _('Error deleting client: %(error)s')|tojson }}.replace('%(error)s', () => error.message));
     }
 }
 

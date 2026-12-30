@@ -18,9 +18,10 @@ from datetime import datetime
 import sqlcipher3 as sqlite3
 from flask import render_template, request
 
+from core.i18n import get_language, gettext
 from core.money import format_currency
 from web.blueprints.entries.common import entries_bp, get_db
-from web.utils import AttachmentError, generate_content_diff, save_uploaded_files
+from web.utils import AttachmentError, choice_name, generate_content_diff, save_uploaded_files
 
 
 # ---------------------------------------------------------------------------
@@ -28,100 +29,105 @@ from web.utils import AttachmentError, generate_content_diff, save_uploaded_file
 # A column that is saved but missing here still gets a line (see describe).
 # ---------------------------------------------------------------------------
 
-_DESCRIPTION = ('description', 'Description', 'text')
-_CONTENT = ('content', 'Content', 'text')
+def _(text):
+    """Marks a text for tools/translations.py. It is translated when it is used."""
+    return text
+
+
+_DESCRIPTION = ('description', _('Description'), 'text')
+_CONTENT = ('content', _('Content'), 'text')
 
 FIELDS = {
     'session': [
-        ('session_date', 'Date', 'date'),
-        ('session_time', 'Time', 'plain'),
-        ('modality', 'Modality', 'plain'),
-        ('format', 'Format', 'plain'),
-        ('service', 'Service', 'plain', 'Not Set'),
-        ('duration', 'Duration', 'minutes'),
-        ('base_fee', 'Base Fee', 'money'),
-        ('tax_rate', 'Tax Rate', 'percent'),
-        ('fee', 'Total Fee', 'money'),
-        ('is_consultation', 'Consultation', 'switch'),
-        ('is_pro_bono', 'Pro Bono', 'switch'),
-        ('mood', 'Mood', 'plain', 'Not Assessed'),
-        ('affect', 'Affect', 'plain', 'Not Assessed'),
-        ('risk_assessment', 'Risk', 'plain', 'Not Assessed'),
-        ('content', 'Notes', 'text'),
+        ('session_date', _('Date'), 'date'),
+        ('session_time', _('Time'), 'plain'),
+        ('modality', _('Modality'), 'choice'),
+        ('format', _('Format'), 'choice'),
+        ('service', _('Service'), 'plain', _('Not Set')),
+        ('duration', _('Duration'), 'minutes'),
+        ('base_fee', _('Base Fee'), 'money'),
+        ('tax_rate', _('Tax Rate'), 'percent'),
+        ('fee', _('Total Fee'), 'money'),
+        ('is_consultation', _('Consultation'), 'switch'),
+        ('is_pro_bono', _('Pro Bono'), 'switch'),
+        ('mood', _('Mood'), 'choice', _('Not Assessed')),
+        ('affect', _('Affect'), 'choice', _('Not Assessed')),
+        ('risk_assessment', _('Risk'), 'choice', _('Not Assessed')),
+        ('content', _('Notes'), 'text'),
     ],
     'absence': [
         _DESCRIPTION,
-        ('absence_date', 'Date', 'date'),
-        ('absence_time', 'Time', 'plain'),
-        ('format', 'Format', 'plain'),
-        ('base_fee', 'Base Price', 'money'),
-        ('tax_rate', 'Tax Rate', 'percent'),
-        ('fee', 'Total Fee', 'money'),
+        ('absence_date', _('Date'), 'date'),
+        ('absence_time', _('Time'), 'plain'),
+        ('format', _('Format'), 'choice'),
+        ('base_fee', _('Base Price'), 'money'),
+        ('tax_rate', _('Tax Rate'), 'percent'),
+        ('fee', _('Total Fee'), 'money'),
         _CONTENT,
     ],
     'item': [
         _DESCRIPTION,
-        ('item_date', 'Date', 'date'),
-        ('item_time', 'Time', 'plain'),
-        ('base_price', 'Base Price', 'money'),
-        ('tax_rate', 'Tax Rate', 'percent'),
-        ('fee', 'Total Fee', 'money'),
-        ('guardian1_amount', 'Guardian 1 Share', 'share'),
-        ('guardian2_amount', 'Guardian 2 Share', 'share'),
+        ('item_date', _('Date'), 'date'),
+        ('item_time', _('Time'), 'plain'),
+        ('base_price', _('Base Price'), 'money'),
+        ('tax_rate', _('Tax Rate'), 'percent'),
+        ('fee', _('Total Fee'), 'money'),
+        ('guardian1_amount', _('Guardian 1 Share'), 'share'),
+        ('guardian2_amount', _('Guardian 2 Share'), 'share'),
         _CONTENT,
     ],
     'communication': [
         _DESCRIPTION,
-        ('comm_recipient', 'Recipient', 'plain'),
-        ('comm_type', 'Type', 'plain'),
-        ('comm_date', 'Date', 'date'),
-        ('comm_time', 'Time', 'plain'),
+        ('comm_recipient', _('Recipient'), 'choice'),
+        ('comm_type', _('Type'), 'choice'),
+        ('comm_date', _('Date'), 'date'),
+        ('comm_time', _('Time'), 'plain'),
         _CONTENT,
     ],
     'upload': [
         _DESCRIPTION,
-        ('upload_date', 'Date', 'date'),
-        ('upload_time', 'Time', 'plain'),
+        ('upload_date', _('Date'), 'date'),
+        ('upload_time', _('Time'), 'plain'),
         _CONTENT,
     ],
     'profile': [
         # Kept on the client record, logged with the profile
-        ('client_name', 'Client Name', 'plain'),
-        ('file_number', 'Client File Number', 'plain'),
-        ('email', 'Email', 'short'),
-        ('phone', 'Cell Phone', 'short'),
-        ('home_phone', 'Home Phone', 'short'),
-        ('work_phone', 'Work Phone', 'short'),
-        ('emergency_contact_name', 'Emergency Contact', 'short'),
-        ('emergency_contact_phone', 'Emergency Phone', 'short'),
-        ('emergency_contact_relationship', 'Emergency Relationship', 'short'),
-        ('referral_source', 'Referral Source', 'short'),
-        ('meeting_link', 'Meeting Link', 'short'),
-        ('guardian1_name', 'Guardian 1 Name', 'short'),
-        ('guardian1_email', 'Guardian 1 Email', 'short'),
-        ('guardian1_phone', 'Guardian 1 Phone', 'short'),
-        ('guardian2_name', 'Guardian 2 Name', 'short'),
-        ('guardian2_email', 'Guardian 2 Email', 'short'),
-        ('guardian2_phone', 'Guardian 2 Phone', 'short'),
-        ('date_of_birth', 'Date of Birth', 'plain'),
-        ('content', 'Gender', 'plain'),
-        ('text_number', 'Text Number', 'plain'),
-        ('preferred_contact', 'Preferred Contact', 'plain'),
-        ('ok_to_leave_message', 'Leave Message', 'plain'),
-        ('address', 'Address', 'text'),
-        ('additional_info', 'Additional Info', 'text'),
-        ('session_base', 'Session Fee Base', 'share_none'),
-        ('session_tax_rate', 'Session Fee Tax', 'percent_none'),
-        ('session_total', 'Session Fee Total', 'share_none'),
-        ('default_session_duration', 'Default Duration', 'minutes_spaced'),
-        ('guardian1_address', 'Guardian 1 Address', 'text'),
-        ('guardian2_address', 'Guardian 2 Address', 'text'),
-        ('is_minor', 'Minor Status', 'yes'),
-        ('has_guardian2', 'Has Second Guardian', 'yes'),
-        ('guardian1_pays_percent', 'Guardian 1 Pays', 'whole_percent'),
-        ('guardian2_pays_percent', 'Guardian 2 Pays', 'whole_percent'),
-        ('on_waitlist', 'Wait List', 'list'),
-        ('waitlist_note', 'Wait List Note', 'short'),
+        ('client_name', _('Client Name'), 'plain'),
+        ('file_number', _('Client File Number'), 'plain'),
+        ('email', _('Email'), 'short'),
+        ('phone', _('Cell Phone'), 'short'),
+        ('home_phone', _('Home Phone'), 'short'),
+        ('work_phone', _('Work Phone'), 'short'),
+        ('emergency_contact_name', _('Emergency Contact'), 'short'),
+        ('emergency_contact_phone', _('Emergency Phone'), 'short'),
+        ('emergency_contact_relationship', _('Emergency Relationship'), 'short'),
+        ('referral_source', _('Referral Source'), 'short'),
+        ('meeting_link', _('Meeting Link'), 'short'),
+        ('guardian1_name', _('Guardian 1 Name'), 'short'),
+        ('guardian1_email', _('Guardian 1 Email'), 'short'),
+        ('guardian1_phone', _('Guardian 1 Phone'), 'short'),
+        ('guardian2_name', _('Guardian 2 Name'), 'short'),
+        ('guardian2_email', _('Guardian 2 Email'), 'short'),
+        ('guardian2_phone', _('Guardian 2 Phone'), 'short'),
+        ('date_of_birth', _('Date of Birth'), 'plain'),
+        ('content', _('Gender'), 'plain'),
+        ('text_number', _('Text Number'), 'choice'),
+        ('preferred_contact', _('Preferred Contact'), 'choice'),
+        ('ok_to_leave_message', _('Leave Message'), 'choice'),
+        ('address', _('Address'), 'text'),
+        ('additional_info', _('Additional Info'), 'text'),
+        ('session_base', _('Session Fee Base'), 'share_none'),
+        ('session_tax_rate', _('Session Fee Tax'), 'percent_none'),
+        ('session_total', _('Session Fee Total'), 'share_none'),
+        ('default_session_duration', _('Default Duration'), 'minutes_spaced'),
+        ('guardian1_address', _('Guardian 1 Address'), 'text'),
+        ('guardian2_address', _('Guardian 2 Address'), 'text'),
+        ('is_minor', _('Minor Status'), 'yes'),
+        ('has_guardian2', _('Has Second Guardian'), 'yes'),
+        ('guardian1_pays_percent', _('Guardian 1 Pays'), 'whole_percent'),
+        ('guardian2_pays_percent', _('Guardian 2 Pays'), 'whole_percent'),
+        ('on_waitlist', _('Wait List'), 'list'),
+        ('waitlist_note', _('Wait List Note'), 'short'),
     ],
 }
 
@@ -175,22 +181,24 @@ def _shown(value, kind, empty):
         return f"{value}min"
     if kind == 'minutes_spaced':
         return f"{value} min"
+    if kind == 'choice' and get_language() != 'en':     # English records the saved word
+        return choice_name(value)
     return str(value)
 
 
 def _line(label, kind, old, new, empty):
     if kind == 'switch':
-        return f"{label}: {'Enabled' if new else 'Disabled'}"
+        return f"{label}: {gettext('Enabled') if new else gettext('Disabled')}"
     if kind == 'yes':
-        return f"{label}: {'Yes' if new else 'No'}"
+        return f"{label}: {gettext('Yes') if new else gettext('No')}"
     if kind == 'list':
-        return f"{label}: {'Added' if new else 'Removed'}"
+        return f"{label}: {gettext('Added') if new else gettext('Removed')}"
     if kind in ('text', 'short'):
         old, new = (old or '').strip(), (new or '').strip()
         if not new:
-            return f"{label}: Cleared"
+            return f"{label}: {gettext('Cleared')}"
         if not old:
-            return f"{label}: Added"
+            return f"{label}: {gettext('Added')}"
         if kind == 'text':
             return f"{label}: {generate_content_diff(old, new, 500 if len(old) > 150 else 300)}"
     return f"{label}: {_shown(old, kind, empty)} → {_shown(new, kind, empty)}"
@@ -208,8 +216,10 @@ def describe(entry_class, old, new):
         known.add(column)
         if column not in new or _same_as(old.get(column), kind) == _same_as(new[column], kind):
             continue
-        blank = empty[0] if empty else ('By percentage' if kind == 'share' else
-                                        '0%' if kind == 'whole_percent' else 'None')
+        label = gettext(label)
+        blank = gettext(empty[0]) if empty else (
+            gettext('By percentage') if kind == 'share' else
+            '0%' if kind == 'whole_percent' else gettext('None'))
         lines.append(_line(label, kind, old.get(column), new[column], blank))
         previous.append({'field': column, 'label': label, 'value': old.get(column)})
     # The list above is easy to forget when a form gains a field. The change
@@ -286,7 +296,7 @@ def save_entry(db, entry, data, draft=False, files=None, client_id=None):
     added = save_uploaded_files(files, request.form.getlist('file_descriptions[]'),
                                 entry_id, db, client_id)
     if added and locked:
-        db.add_to_edit_history(entry_id, f"Added files: {', '.join(added)}")
+        db.add_to_edit_history(entry_id, gettext('Added files: %(names)s') % {'names': ', '.join(added)})
     return bool(lines or added or not locked)
 
 
@@ -318,20 +328,20 @@ def not_saved(title, message, status, open_current=False):
 @entries_bp.errorhandler(EditConflict)
 def edit_conflict(_error):
     return not_saved(
-        "This was changed somewhere else",
-        "A newer version was saved after you opened this copy, maybe by you in "
-        "another window or on another device. Your changes weren't saved, so the "
-        "newer version is safe.", 409, open_current=True)
+        gettext("This was changed somewhere else"),
+        gettext("A newer version was saved after you opened this copy, maybe by you in "
+                "another window or on another device. Your changes weren't saved, so the "
+                "newer version is safe."), 409, open_current=True)
 
 
 @entries_bp.errorhandler(SaveRefused)
 def save_refused(error):
-    return not_saved("That wasn't saved", str(error), 400, open_current=True)
+    return not_saved(gettext("That wasn't saved"), str(error), 400, open_current=True)
 
 
 @entries_bp.errorhandler(AttachmentError)
 def attachment_failed(error):
-    return not_saved("That wasn't saved", f"{error} Nothing else was changed.", 500,
+    return not_saved(gettext("That wasn't saved"), gettext("%(error)s Nothing else was changed.") % {'error': error}, 500,
                      open_current=True)
 
 
@@ -340,6 +350,6 @@ def database_failed(error):
     if request.method == 'GET':
         raise error
     print(f"[Entries] {request.method} {request.path} failed: {error}")
-    return not_saved("That wasn't saved",
-                     f"The database refused the change ({error}). Nothing was "
-                     f"changed.", 500, open_current=True)
+    return not_saved(gettext("That wasn't saved"),
+                     gettext("The database refused the change (%(error)s). Nothing was "
+                             "changed.") % {'error': error}, 500, open_current=True)
