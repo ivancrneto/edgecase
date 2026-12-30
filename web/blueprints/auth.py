@@ -497,10 +497,10 @@ def migrate_stream():
 
     def generate():
         if not password:
-            yield "data: " + json.dumps({'status': 'error', 'message': 'Your upgrade session expired. Please log in again.'}) + "\n\n"
+            yield "data: " + json.dumps({'status': 'error', 'message': i18n.gettext('Your upgrade session expired. Please log in again.')}) + "\n\n"
             return
         try:
-            yield "data: " + json.dumps({'status': 'working', 'message': 'Creating a safety backup and upgrading your encryption. This one-time step can take a little while for a large practice \u2014 please do not close the app.'}) + "\n\n"
+            yield "data: " + json.dumps({'status': 'working', 'message': i18n.gettext('Creating a safety backup and upgrading your encryption. This one-time step can take a little while for a large practice \u2014 please do not close the app.')}) + "\n\n"
 
             from core import migrate_crypto
             from core.database import Database
@@ -524,7 +524,7 @@ def migrate_stream():
             rk_token = _store_recovery_handoff(result.get('recovery_key'))
             destination = f"{recovery_key_url}?token={rk_token}"
 
-            yield "data: " + json.dumps({'status': 'complete', 'message': 'Encryption upgraded.', 'files': result.get('files_migrated', 0), 'redirect': destination}) + "\n\n"
+            yield "data: " + json.dumps({'status': 'complete', 'message': i18n.gettext('Encryption upgraded.'), 'files': result.get('files_migrated', 0), 'redirect': destination}) + "\n\n"
         except Exception as e:
             # Do NOT assume the data is untouched. Everything after the commit
             # point — opening the new DB, wiring blueprints, building the
@@ -538,14 +538,16 @@ def migrate_stream():
                 committed = False
 
             if committed:
-                message = ('Your encryption was upgraded, but EdgeCase could not '
-                           'finish opening it: ' + str(e) + '. Your records are '
-                           'safe and your password is unchanged \u2014 please log in '
-                           'again. You will be prompted to set up a recovery key.')
+                message = i18n.gettext(
+                    'Your encryption was upgraded, but EdgeCase could not '
+                    'finish opening it: %(error)s. Your records are '
+                    'safe and your password is unchanged \u2014 please log in '
+                    'again. You will be prompted to set up a recovery key.') % {'error': e}
             else:
-                message = ('The upgrade did not complete: ' + str(e) + '. Your data '
-                           'is unchanged and still on the previous encryption \u2014 '
-                           'please try logging in again.')
+                message = i18n.gettext(
+                    'The upgrade did not complete: %(error)s. Your data '
+                    'is unchanged and still on the previous encryption \u2014 '
+                    'please try logging in again.') % {'error': e}
             yield "data: " + json.dumps({'status': 'error', 'message': message}) + "\n\n"
 
     return Response(generate(), mimetype='text/event-stream')
@@ -770,7 +772,7 @@ def recovery_key():
         if not request.form.get('confirm_saved'):
             return render_template(
                 'recovery_key.html', recovery_key=key, token=token,
-                error="Please confirm you've saved your recovery key.")
+                error=i18n.gettext("Please confirm you've saved your recovery key."))
 
         migrate_crypto.clear_recovery_key_pending()
         _drop_recovery_handoff(token)

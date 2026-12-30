@@ -69,8 +69,17 @@ msgstr "agosto"
 msgid "Automatic Backup Failed"
 msgstr "O backup automático falhou"
 
+msgid "Back to login"
+msgstr "Voltar para a entrada"
+
 msgid "Backup"
 msgstr "Backup"
+
+msgid "Begin setup"
+msgstr "Começar configuração"
+
+msgid "Begin upgrade"
+msgstr "Começar atualização"
 
 msgid "Can't open it?"
 msgstr "Não consegue abrir?"
@@ -96,6 +105,15 @@ msgstr "Confirmar exclusão permanente"
 msgid "Contact"
 msgstr "Contato"
 
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Copied"
+msgstr "Copiado"
+
+msgid "Copy to clipboard"
+msgstr "Copiar"
+
 msgid "Create Database"
 msgstr "Criar banco de dados"
 
@@ -110,6 +128,19 @@ msgstr "Cadastro"
 
 msgid "Created / Last Session"
 msgstr "Cadastro / Última sessão"
+
+#, python-format
+msgid "Created: %(date)s"
+msgstr "Criada em: %(date)s"
+
+msgid ""
+"Creating a safety backup and upgrading your encryption. This one-time "
+"step can take a little while for a large practice — please do not close "
+"the app."
+msgstr ""
+"Criando um backup de segurança e atualizando a criptografia. Esta etapa "
+"acontece uma única vez e pode demorar um pouco se o consultório tiver "
+"muitos dados. Por favor, não feche o aplicativo."
 
 #, python-format
 msgid "Database error: %(error)s"
@@ -143,6 +174,35 @@ msgstr "Fechar"
 msgid "Do not leave message"
 msgstr "Não deixar recado"
 
+msgid "Download as text file"
+msgstr "Baixar como arquivo de texto"
+
+msgid "Downloaded"
+msgstr "Baixado"
+
+msgid "EdgeCase Equalizer recovery key"
+msgstr "Chave de recuperação do EdgeCase Equalizer"
+
+msgid "EdgeCase Equalizer recovery key — store securely."
+msgstr "Chave de recuperação do EdgeCase Equalizer: guarde em local seguro."
+
+msgid ""
+"EdgeCase is adding a <strong>recovery key</strong> — a printed code that "
+"can open your records if you ever forget your master password."
+msgstr ""
+"O EdgeCase está criando uma <strong>chave de recuperação</strong>: um "
+"código impresso que abre seus registros se você esquecer sua senha "
+"mestra."
+
+msgid ""
+"EdgeCase is encrypting your new practice file and creating a "
+"<strong>recovery key</strong> — a printed code that can open your records"
+" if you ever forget your master password."
+msgstr ""
+"O EdgeCase vai criptografar o arquivo do seu novo consultório e criar uma"
+" <strong>chave de recuperação</strong>: um código impresso que abre seus "
+"registros se você esquecer sua senha mestra."
+
 msgid "EdgeCase will try again the next time it starts."
 msgstr "O EdgeCase tentará de novo na próxima vez que for iniciado."
 
@@ -151,6 +211,15 @@ msgstr "Editar vínculos"
 
 msgid "Edit Types"
 msgstr "Editar tipos"
+
+msgid "Encryption upgrade"
+msgstr "Atualização da criptografia"
+
+msgid "Encryption upgraded"
+msgstr "Criptografia atualizada"
+
+msgid "Encryption upgraded."
+msgstr "Criptografia atualizada."
 
 msgid "Enter your master password to continue"
 msgstr "Digite sua senha mestra para continuar"
@@ -192,10 +261,38 @@ msgstr "Esqueceu sua senha? Use sua chave de recuperação"
 msgid "Hide password"
 msgstr "Ocultar senha"
 
+msgid "I have saved my recovery key somewhere safe"
+msgstr "Guardei minha chave de recuperação em um lugar seguro"
+
+msgid ""
+"If it is ever lost or exposed, issue a new one from Settings,\n"
+"which immediately retires this one."
+msgstr ""
+"Se ela for perdida ou exposta, gere uma nova em Configurações.\n"
+"Isso invalida esta imediatamente."
+
+msgid ""
+"If you ever forget your master password, this key is the only way back "
+"into your records. It is not stored anywhere — if you lose both this and "
+"your password, no one can recover them."
+msgstr ""
+"Se você esquecer sua senha mestra, esta chave é a única forma de voltar a"
+" acessar seus registros. Ela não fica armazenada em lugar nenhum: se você"
+" perder a chave e a senha, ninguém poderá recuperá-los."
+
 msgid "If you forget your master password, your records cannot be recovered."
 msgstr ""
 "Se você esquecer sua senha mestra, não será possível recuperar seus "
 "registros."
+
+msgid ""
+"If you leave without saving it, you'll need to issue a new one from "
+"Settings (requires your master password). Store it somewhere physical, "
+"private, and separate from your password."
+msgstr ""
+"Se você sair sem guardá-la, precisará gerar uma nova em Configurações "
+"(exige sua senha mestra). Guarde-a em um lugar físico, privado e separado"
+" da sua senha."
 
 msgid "Inactive"
 msgstr "Inativo"
@@ -218,6 +315,17 @@ msgstr "julho"
 
 msgid "June"
 msgstr "junho"
+
+msgid ""
+"Keep it somewhere private and separate from your password —\n"
+"the way you would keep a spare key to your office. A downloaded\n"
+"copy sitting in Downloads is not that place; move it somewhere\n"
+"secure, or print it, and delete the download."
+msgstr ""
+"Guarde-a em um lugar privado e separado da sua senha,\n"
+"como você guardaria uma cópia da chave do seu consultório.\n"
+"A pasta Downloads não é esse lugar: mova o arquivo para um\n"
+"local seguro, ou imprima-o, e apague o arquivo baixado."
 
 msgid "Last Name"
 msgstr "Sobrenome"
@@ -282,11 +390,23 @@ msgstr "Nenhum cliente selecionado"
 msgid "No recovery key recorded."
 msgstr "Nenhuma chave de recuperação registrada."
 
+msgid "Nothing is lost"
+msgstr "Nada foi perdido"
+
 msgid "November"
 msgstr "novembro"
 
 msgid "October"
 msgstr "outubro"
+
+msgid "One-time security upgrade"
+msgstr "Atualização de segurança, feita uma única vez"
+
+msgid "One-time setup"
+msgstr "Configuração feita uma única vez"
+
+msgid "Opening your recovery key…"
+msgstr "Abrindo sua chave de recuperação…"
 
 msgid "Or cancel the restore"
 msgstr "Ou cancele a restauração"
@@ -316,6 +436,9 @@ msgstr "Pagamento pendente"
 msgid "Pending Invoices"
 msgstr "Cobranças pendentes"
 
+msgid "Please confirm you've saved your recovery key."
+msgstr "Confirme que você salvou sua chave de recuperação."
+
 msgid "Please log in again to continue."
 msgstr "Entre novamente para continuar."
 
@@ -327,6 +450,18 @@ msgstr "Gestão de consultório para terapeutas independentes"
 
 msgid "Preferred contact"
 msgstr "Contato preferido"
+
+msgid "Preparing…"
+msgstr "Preparando…"
+
+msgid "Press Cmd+C"
+msgstr "Pressione Cmd+C"
+
+msgid "Print"
+msgstr "Imprimir"
+
+msgid "Recovery Key"
+msgstr "Chave de recuperação"
 
 msgid "Refresh Page"
 msgstr "Recarregar página"
@@ -345,6 +480,9 @@ msgstr "Revisar depois"
 
 msgid "Search clients..."
 msgstr "Buscar clientes..."
+
+msgid "Securing your practice"
+msgstr "Protegendo seu consultório"
 
 msgid "September"
 msgstr "setembro"
@@ -370,8 +508,14 @@ msgstr "Criar uma chave"
 msgid "Settings"
 msgstr "Configurações"
 
+msgid "Setup not completed"
+msgstr "Configuração não concluída"
+
 msgid "Show password"
 msgstr "Mostrar senha"
+
+msgid "Shown once, not stored."
+msgstr "Mostrada uma única vez, nunca armazenada."
 
 #, python-format
 msgid "Sort: %(name)s"
@@ -386,6 +530,9 @@ msgstr "Situação/Tipo"
 msgid "Stay Logged In"
 msgstr "Continuar conectado"
 
+msgid "That recovery key is no longer on screen"
+msgstr "Essa chave de recuperação não está mais disponível"
+
 msgid "The EdgeCase server has stopped. Please restart it to continue."
 msgstr "O servidor do EdgeCase parou. Inicie-o novamente para continuar."
 
@@ -397,6 +544,13 @@ msgstr ""
 " de backup."
 
 msgid ""
+"The connection was interrupted. Your data is unchanged — please go back "
+"and log in again."
+msgstr ""
+"A conexão foi interrompida. Seus dados não foram alterados. Volte e entre"
+" novamente."
+
+msgid ""
 "The following client files have exceeded their retention period and are "
 "due for deletion. Select the files you wish to permanently delete. An "
 "archive record will be kept for audit purposes."
@@ -405,11 +559,27 @@ msgstr ""
 "para exclusão. Selecione os que você deseja excluir permanentemente. Um "
 "registro resumido da exclusão será mantido para fins de auditoria."
 
+msgid ""
+"The key issued during your upgrade is no longer available to display — it"
+" was never stored anywhere, by design."
+msgstr ""
+"A chave gerada durante a atualização não pode mais ser exibida. Por "
+"segurança, ela nunca foi armazenada."
+
 msgid "The restore didn't finish, and nothing was changed."
 msgstr "A restauração não foi concluída, e nada foi alterado."
 
 msgid "The server has stopped. Refresh the page to reconnect."
 msgstr "O servidor parou. Recarregue a página para reconectar."
+
+#, python-format
+msgid ""
+"The upgrade did not complete: %(error)s. Your data is unchanged and still"
+" on the previous encryption — please try logging in again."
+msgstr ""
+"A atualização não foi concluída: %(error)s. Seus dados não foram "
+"alterados e continuam com a criptografia anterior. Tente entrar "
+"novamente."
 
 msgid ""
 "This action cannot be undone. All entries, attachments, and client data "
@@ -418,10 +588,44 @@ msgstr ""
 "Esta ação não pode ser desfeita. Todos os registros, anexos e dados do "
 "cliente serão excluídos permanentemente."
 
+msgid "This is the only time it will be shown"
+msgstr "Ela não será mostrada de novo"
+
+msgid ""
+"This key opens your practice file WITHOUT the master password.\n"
+"Anyone who has it has full access to your client records."
+msgstr ""
+"Esta chave abre o arquivo do seu consultório SEM a senha mestra.\n"
+"Quem tiver esta chave terá acesso total aos registros dos seus clientes."
+
+msgid ""
+"This only takes a moment. <strong>Have somewhere secure to write before "
+"you start</strong> — the key is shown once and is never stored."
+msgstr ""
+"Leva só um instante. <strong>Antes de começar, tenha um lugar seguro para"
+" anotar</strong>: a chave é mostrada uma única vez e nunca é armazenada."
+
 msgid "This password encrypts everything — choose a strong one you'll remember"
 msgstr ""
 "Esta senha criptografa tudo. Escolha uma senha forte de que você vá se "
 "lembrar"
+
+msgid ""
+"This re-encrypts your practice file and may take a few minutes. "
+"<strong>Have somewhere secure to write before you start</strong> — the "
+"key is shown once and is never stored."
+msgstr ""
+"O arquivo do seu consultório será criptografado novamente, o que pode "
+"levar alguns minutos. <strong>Antes de começar, tenha um lugar seguro "
+"para anotar</strong>: a chave é mostrada uma única vez e nunca é "
+"armazenada."
+
+msgid ""
+"This recovery key has already been confirmed. You can issue a fresh one "
+"at any time from <strong>Settings › Security</strong>."
+msgstr ""
+"Esta chave de recuperação já foi confirmada. Você pode gerar uma nova "
+"quando quiser em <strong>Configurações › Segurança</strong>."
 
 msgid "To stop it,"
 msgstr "Para interromper,"
@@ -447,6 +651,15 @@ msgstr "Desbloquear"
 msgid "Unlock Database"
 msgstr "Desbloquear banco de dados"
 
+msgid "Upgrade not completed"
+msgstr "Atualização não concluída"
+
+msgid "Upgrading"
+msgstr "Atualizando"
+
+msgid "Upgrading encryption"
+msgstr "Atualizando a criptografia"
+
 #, python-format
 msgid "Use at least %(n)s characters."
 msgstr "Use pelo menos %(n)s caracteres."
@@ -460,8 +673,34 @@ msgstr "Atenção:"
 msgid "What went wrong:"
 msgstr "O que deu errado:"
 
+msgid "Write down your recovery key"
+msgstr "Anote sua chave de recuperação"
+
+msgid ""
+"You can issue a fresh one at any time from <strong>Settings › "
+"Security</strong>. Doing so retires the old key and gives you a new one "
+"to write down. Your password is unaffected."
+msgstr ""
+"Você pode gerar uma nova quando quiser em <strong>Configurações › "
+"Segurança</strong>. Isso invalida a chave antiga e mostra uma nova para "
+"você anotar. Sua senha não muda."
+
 msgid "Your data is encrypted with AES-256"
 msgstr "Seus dados são criptografados com AES-256"
+
+#, python-format
+msgid ""
+"Your encryption was upgraded, but EdgeCase could not finish opening it: "
+"%(error)s. Your records are safe and your password is unchanged — please "
+"log in again. You will be prompted to set up a recovery key."
+msgstr ""
+"A criptografia foi atualizada, mas o EdgeCase não conseguiu concluir a "
+"abertura: %(error)s. Seus registros estão seguros e sua senha não mudou. "
+"Entre novamente. Você receberá um aviso para criar uma chave de "
+"recuperação."
+
+msgid "Your practice is secure"
+msgstr "Seu consultório está protegido"
 
 msgid "Your practice was restored from a backup"
 msgstr "Seu consultório foi restaurado de um backup"
@@ -472,6 +711,9 @@ msgstr "Seu acesso expirou por inatividade. Entre novamente."
 #, python-format
 msgid "Your session will expire in %(seconds)s seconds."
 msgstr "Seu acesso vai expirar em %(seconds)s segundos."
+
+msgid "Your upgrade session expired. Please log in again."
+msgstr "O tempo para concluir esta etapa expirou. Entre novamente."
 
 msgid "choose a different backup"
 msgstr "escolha outro backup"

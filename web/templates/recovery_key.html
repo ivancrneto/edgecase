@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recovery Key - EdgeCase Equalizer</title>
+    <title>{{ _('Recovery Key') }} - EdgeCase Equalizer</title>
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicons/favicon.ico', v=static_v) }}">
     <style>
         @font-face { font-family: 'Lexend'; src: url("{{ url_for('static', filename='fonts/Lexend-Regular.ttf', v=static_v) }}") format('truetype'); font-weight: 400; }
@@ -66,44 +66,36 @@
 <body>
 <div class="card">
 {% if expired %}
-    <h2>That recovery key is no longer on screen</h2>
-    <p class="subtitle">Nothing is lost</p>
+    <h2>{{ _('That recovery key is no longer on screen') }}</h2>
+    <p class="subtitle">{{ _('Nothing is lost') }}</p>
     {% if pending %}
-    <p>The key issued during your upgrade is no longer available to display —
-       it was never stored anywhere, by design.</p>
-    <p>You can issue a fresh one at any time from
-       <strong>Settings &rsaquo; Security</strong>. Doing so retires the old key
-       and gives you a new one to write down. Your password is unaffected.</p>
+    <p>{{ _('The key issued during your upgrade is no longer available to display — it was never stored anywhere, by design.') }}</p>
+    <p>{{ _('You can issue a fresh one at any time from <strong>Settings › Security</strong>. Doing so retires the old key and gives you a new one to write down. Your password is unaffected.')|safe }}</p>
     {% else %}
-    <p>This recovery key has already been confirmed. You can issue a fresh one
-       at any time from <strong>Settings &rsaquo; Security</strong>.</p>
+    <p>{{ _('This recovery key has already been confirmed. You can issue a fresh one at any time from <strong>Settings › Security</strong>.')|safe }}</p>
     {% endif %}
     <div class="actions">
-        <a class="btn" href="{{ url_for('clients.index') }}">Continue</a>
+        <a class="btn" href="{{ url_for('clients.index') }}">{{ _('Continue') }}</a>
     </div>
 {% else %}
-    <h2>Write down your recovery key</h2>
-    <p class="subtitle">This is the only time it will be shown</p>
+    <h2>{{ _('Write down your recovery key') }}</h2>
+    <p class="subtitle">{{ _('This is the only time it will be shown') }}</p>
 
-    <p>If you ever forget your master password, this key is the only way back
-       into your records. It is not stored anywhere — if you lose both this
-       and your password, no one can recover them.</p>
+    <p>{{ _('If you ever forget your master password, this key is the only way back into your records. It is not stored anywhere — if you lose both this and your password, no one can recover them.') }}</p>
 
     <div class="keybox" id="recovery-key-value">{{ recovery_key }}</div>
 
     <div class="keyactions">
-        <button type="button" class="btn btn-secondary btn-sm" id="copy-recovery-key">Copy to clipboard</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="download-recovery-key">Download as text file</button>
-        <button type="button" class="btn btn-secondary btn-sm" id="print-recovery-key">Print</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="copy-recovery-key">{{ _('Copy to clipboard') }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="download-recovery-key">{{ _('Download as text file') }}</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="print-recovery-key">{{ _('Print') }}</button>
     </div>
 
     <div class="warn">
-        <p style="margin-bottom:0;"><strong>Shown once, not stored.</strong>
-        If you leave without saving it, you'll need to issue a new one from
-        Settings (requires your master password). Store it somewhere physical,
-        private, and separate from your password.</p>
+        <p style="margin-bottom:0;"><strong>{{ _('Shown once, not stored.') }}</strong>
+        {{ _("If you leave without saving it, you'll need to issue a new one from Settings (requires your master password). Store it somewhere physical, private, and separate from your password.") }}</p>
     </div>
-    <p class="print-only">EdgeCase Equalizer recovery key — store securely.</p>
+    <p class="print-only">{{ _('EdgeCase Equalizer recovery key — store securely.') }}</p>
 
     {% if error %}<div class="error">{{ error }}</div>{% endif %}
 
@@ -112,10 +104,10 @@
         <input type="hidden" name="token" value="{{ token }}">
         <label class="checkline">
             <input type="checkbox" id="confirm-saved" name="confirm_saved" required>
-            <span>I have saved my recovery key somewhere safe</span>
+            <span>{{ _('I have saved my recovery key somewhere safe') }}</span>
         </label>
         <div class="actions">
-            <button type="submit" id="continue-button" disabled>Continue</button>
+            <button type="submit" id="continue-button" disabled>{{ _('Continue') }}</button>
         </div>
     </form>
 {% endif %}
@@ -160,12 +152,12 @@
             // rather than leaving the button silently dead if it is ever not.
             if (navigator.clipboard && window.isSecureContext) {
                 navigator.clipboard.writeText(recoveryKey).then(
-                    function () { flash(copyButton, 'Copied'); },
-                    function () { selectKeyText(); flash(copyButton, 'Press Cmd+C'); }
+                    function () { flash(copyButton, {{ _('Copied')|tojson }}); },
+                    function () { selectKeyText(); flash(copyButton, {{ _('Press Cmd+C')|tojson }}); }
                 );
             } else {
                 selectKeyText();
-                flash(copyButton, 'Press Cmd+C');
+                flash(copyButton, {{ _('Press Cmd+C')|tojson }});
             }
         });
     }
@@ -180,21 +172,16 @@
         downloadButton.addEventListener('click', function () {
             var stamp = new Date().toISOString().slice(0, 10);
             var body = [
-                'EdgeCase Equalizer recovery key',
-                'Created: ' + stamp,
+                {{ _('EdgeCase Equalizer recovery key')|tojson }},
+                {{ _('Created: %(date)s')|tojson }}.replace('%(date)s', stamp),
                 '',
                 recoveryKey,
                 '',
-                'This key opens your practice file WITHOUT the master password.',
-                'Anyone who has it has full access to your client records.',
+                {{ _('This key opens your practice file WITHOUT the master password.\nAnyone who has it has full access to your client records.')|tojson }},
                 '',
-                'Keep it somewhere private and separate from your password —',
-                'the way you would keep a spare key to your office. A downloaded',
-                'copy sitting in Downloads is not that place; move it somewhere',
-                'secure, or print it, and delete the download.',
+                {{ _('Keep it somewhere private and separate from your password —\nthe way you would keep a spare key to your office. A downloaded\ncopy sitting in Downloads is not that place; move it somewhere\nsecure, or print it, and delete the download.')|tojson }},
                 '',
-                'If it is ever lost or exposed, issue a new one from Settings,',
-                'which immediately retires this one.',
+                {{ _('If it is ever lost or exposed, issue a new one from Settings,\nwhich immediately retires this one.')|tojson }},
                 ''
             ].join('\n');
 
@@ -207,7 +194,7 @@
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
-            flash(downloadButton, 'Downloaded');
+            flash(downloadButton, {{ _('Downloaded')|tojson }});
         });
     }
 

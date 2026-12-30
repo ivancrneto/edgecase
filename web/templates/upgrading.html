@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Upgrading - EdgeCase Equalizer</title>
+    <title>{{ _('Upgrading') }} - EdgeCase Equalizer</title>
     <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicons/favicon.ico', v=static_v) }}">
     <style>
         @font-face { font-family: 'Lexend'; src: url("{{ url_for('static', filename='fonts/Lexend-Regular.ttf', v=static_v) }}") format('truetype'); font-weight: 400; }
@@ -50,31 +50,23 @@
     <div class="card" id="card">
         <div class="ring"><div class="spinner" id="spinner"></div></div>
         {% if first_run %}
-        <h2 id="title">Securing your practice</h2>
-        <p class="subtitle">One-time setup</p>
+        <h2 id="title">{{ _('Securing your practice') }}</h2>
+        <p class="subtitle">{{ _('One-time setup') }}</p>
         <div id="intro">
-            <p id="message">EdgeCase is encrypting your new practice file and
-            creating a <strong>recovery key</strong> — a printed code that can
-            open your records if you ever forget your master password.</p>
-            <p class="note">This only takes a moment. <strong>Have somewhere
-            secure to write before you start</strong> — the key is shown once
-            and is never stored.</p>
-            <div class="begin"><button id="beginBtn" type="button" class="btn">Begin setup</button></div>
+            <p id="message">{{ _('EdgeCase is encrypting your new practice file and creating a <strong>recovery key</strong> — a printed code that can open your records if you ever forget your master password.')|safe }}</p>
+            <p class="note">{{ _('This only takes a moment. <strong>Have somewhere secure to write before you start</strong> — the key is shown once and is never stored.')|safe }}</p>
+            <div class="begin"><button id="beginBtn" type="button" class="btn">{{ _('Begin setup') }}</button></div>
         </div>
         {% else %}
-        <h2 id="title">Encryption upgrade</h2>
-        <p class="subtitle">One-time security upgrade</p>
+        <h2 id="title">{{ _('Encryption upgrade') }}</h2>
+        <p class="subtitle">{{ _('One-time security upgrade') }}</p>
         <div id="intro">
-            <p id="message">EdgeCase is adding a <strong>recovery key</strong> — a
-            printed code that can open your records if you ever forget your master
-            password.</p>
-            <p class="note">This re-encrypts your practice file and may take a
-            few minutes. <strong>Have somewhere secure to write before you
-            start</strong> — the key is shown once and is never stored.</p>
-            <div class="begin"><button id="beginBtn" type="button" class="btn">Begin upgrade</button></div>
+            <p id="message">{{ _('EdgeCase is adding a <strong>recovery key</strong> — a printed code that can open your records if you ever forget your master password.')|safe }}</p>
+            <p class="note">{{ _('This re-encrypts your practice file and may take a few minutes. <strong>Have somewhere secure to write before you start</strong> — the key is shown once and is never stored.')|safe }}</p>
+            <div class="begin"><button id="beginBtn" type="button" class="btn">{{ _('Begin upgrade') }}</button></div>
         </div>
         {% endif %}
-        <div class="actions" id="actions"><a class="btn btn-secondary" href="{{ url_for('auth.login') }}">Back to login</a></div>
+        <div class="actions" id="actions"><a class="btn btn-secondary" href="{{ url_for('auth.login') }}">{{ _('Back to login') }}</a></div>
     </div>
 
     <script>
@@ -96,7 +88,7 @@
             function fail(text) {
                 card.classList.add('error');
                 card.classList.remove('waiting');
-                title.textContent = FIRST_RUN ? 'Setup not completed' : 'Upgrade not completed';
+                title.textContent = FIRST_RUN ? {{ _('Setup not completed')|tojson }} : {{ _('Upgrade not completed')|tojson }};
                 messageEl.textContent = text;
                 actions.classList.add('shown');
             }
@@ -104,8 +96,8 @@
             function begin() {
                 beginBtn.style.display = 'none';
                 card.classList.remove('waiting');
-                title.textContent = FIRST_RUN ? 'Securing your practice' : 'Upgrading encryption';
-                messageEl.textContent = 'Preparing\u2026';
+                title.textContent = FIRST_RUN ? {{ _('Securing your practice')|tojson }} : {{ _('Upgrading encryption')|tojson }};
+                messageEl.textContent = {{ _('Preparing…')|tojson }};
                 Array.prototype.forEach.call(
                     intro.querySelectorAll('.note'),
                     function (n) { n.style.display = 'none'; });
@@ -118,8 +110,8 @@
                         messageEl.textContent = data.message;
                     } else if (data.status === 'complete') {
                         es.close();
-                        title.textContent = FIRST_RUN ? 'Your practice is secure' : 'Encryption upgraded';
-                        messageEl.textContent = 'Opening your recovery key\u2026';
+                        title.textContent = FIRST_RUN ? {{ _('Your practice is secure')|tojson }} : {{ _('Encryption upgraded')|tojson }};
+                        messageEl.textContent = {{ _('Opening your recovery key…')|tojson }};
                         setTimeout(function () { window.location.href = data.redirect; }, 900);
                     } else if (data.status === 'error') {
                         es.close();
@@ -129,7 +121,7 @@
 
                 es.onerror = function () {
                     es.close();
-                    fail('The connection was interrupted. Your data is unchanged \u2014 please go back and log in again.');
+                    fail({{ _('The connection was interrupted. Your data is unchanged — please go back and log in again.')|tojson }});
                 };
             }
 
