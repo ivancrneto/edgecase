@@ -108,17 +108,6 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// Update class filter button text as checkboxes change
-document.querySelectorAll('#filter-form input[type="checkbox"]').forEach(checkbox => {
-    checkbox.addEventListener('change', function() {
-        const checkedCount = document.querySelectorAll('#filter-form input[type="checkbox"]:checked').length;
-        const filterButton = document.getElementById('class-filter-button');
-        if (filterButton) {
-            filterButton.textContent = `Filter: ${checkedCount} type${checkedCount !== 1 ? 's' : ''} ▾`;
-        }
-    });
-});
-
 // ===== ENTRY SEARCH FUNCTIONALITY =====
 
 const entrySearchInput = document.getElementById('entry-search');
@@ -281,7 +270,8 @@ function updateFilterButtonText() {
     const checkedCount = document.querySelectorAll('#filter-form input[type="checkbox"]:checked').length;
     const filterButton = document.getElementById('class-filter-button');
     if (filterButton) {
-        filterButton.textContent = `Filter: ${checkedCount} type${checkedCount !== 1 ? 's' : ''} ▾`;
+        filterButton.textContent =
+            tn('Filter: %(n)s type', 'Filter: %(n)s types', checkedCount, {n: checkedCount}) + ' ▾';
     }
 }
 
@@ -339,29 +329,10 @@ function applyEntryFilter() {
     expandAllSections(true);
     
     entryRows.forEach(row => {
-        // Get the entry class from the row
-        // Look for the class badge text
-        const classBadge = row.querySelector('.session-badge');
-        if (!classBadge) {
-            row.style.display = 'none';
-            return;
-        }
-        
-        const badgeText = classBadge.textContent.trim().toLowerCase();
-        
-        // Check if this class is selected
-        let matches = false;
-        if (selectedClasses.includes('session') && (badgeText === 'session' || badgeText === 'consultation')) {
-            matches = true;
-        } else if (selectedClasses.includes('consultation') && badgeText === 'consultation') {
-            matches = true;
-        } else if (selectedClasses.includes('communication') && badgeText === 'communication') {
-            matches = true;
-        } else if (selectedClasses.includes('absence') && badgeText === 'absence') {
-            matches = true;
-        } else if (selectedClasses.includes('item') && badgeText === 'item') {
-            matches = true;
-        }
+        // Choosing sessions shows consultations too
+        const entryClass = row.dataset.class;
+        const matches = selectedClasses.includes(entryClass)
+            || (entryClass === 'consultation' && selectedClasses.includes('session'));
         
         // If search is also active, combine both filters
         if (entrySearchInput && entrySearchInput.value.trim()) {

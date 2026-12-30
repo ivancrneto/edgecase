@@ -357,7 +357,7 @@ def add_client():
                                  file_number_preview='',
                                  file_number_readonly=(format_type != 'manual'),
                                  file_number_format=format_type,
-                                 error=f"Error creating client: {str(e)}",
+                                 error=gettext("Error creating client: %(error)s") % {'error': e},
                                  form_data=request.form)
         
         # Redirect to client file to create profile entry
@@ -384,7 +384,7 @@ def client_file(client_id):
     """Client file view - entry timeline grouped by year/month."""
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     # Get client type
     client['type'] = db.get_client_type(client['type_id'])
@@ -444,7 +444,6 @@ def client_file(client_id):
             linked_groups.append({
                 'id': group_id,
                 'format': format_type,
-                'format_display': format_type.capitalize() if format_type else 'Unknown',
                 'members': members
             })
     

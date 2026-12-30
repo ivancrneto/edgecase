@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Client File - EdgeCase Equalizer{% endblock %}
+{% block title %}{{ _('Client File') }} - EdgeCase Equalizer{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/client_file.css', v=static_v) }}">
@@ -21,7 +21,7 @@
                     <span class="type-badge" 
                           style="background-color: {{ client.type.color }}"
                           onclick="event.stopPropagation(); toggleDropdown('type-dropdown')">
-                        {{ client.type.name }}
+                        {{ client.type.name|client_type_name }}
                     </span>
                     <!-- Type change dropdown -->
                     <div id="type-dropdown" class="dropdown-menu-positioned min-width-200" style="display: none;">
@@ -36,7 +36,7 @@
                                        {% if type.id == client.type_id %}checked{% endif %}
                                        onchange="this.form.submit()"
                                        >
-                                <span>{{ type.name }}</span>
+                                <span>{{ type.name|client_type_name }}</span>
                             </label>
                             {% endif %}
                             {% endfor %}
@@ -44,27 +44,27 @@
                     </div>
                 </div>
                 <br>
-                <span class="file-number">File #{{ client.file_number }}</span>
+                <span class="file-number">{{ _('File #') }}{{ client.file_number }}</span>
                 <div class="client-balance-summary">
                     <span class="balance-item{% if unbilled_is_zero %} balance-zero{% endif %}">
-                        <span class="balance-label">Unbilled</span>
+                        <span class="balance-label">{{ _('Unbilled') }}</span>
                         <span class="balance-value">{{ unbilled_display }}</span>
                     </span>
                     <span class="balance-item{% if outstanding_is_zero %} balance-zero{% endif %}">
-                        <span class="balance-label">Outstanding</span>
+                        <span class="balance-label">{{ _('Outstanding') }}</span>
                         <span class="balance-value">{{ outstanding_display }}</span>
                     </span>
                     {% if has_credit %}
                     <span class="balance-item balance-credit">
-                        <span class="balance-label">Credit</span>
+                        <span class="balance-label">{{ _('Credit') }}</span>
                         <span class="balance-value">{{ credit_display }}</span>
                     </span>
                     {% endif %}
                     {% if has_guardians and not unbilled_is_zero %}
-                    <span class="balance-note">unbilled splits across guardians on statement</span>
+                    <span class="balance-note">{{ _('unbilled splits across guardians on statement') }}</span>
                     {% endif %}
                     {% if has_credit %}
-                    <span class="balance-note">credit applies to the next statement</span>
+                    <span class="balance-note">{{ _('credit applies to the next statement') }}</span>
                     {% endif %}
                 </div>
             </div>
@@ -73,14 +73,14 @@
             {% if airlock_enabled %}
             {% set al_state, al_id = airlock_in_progress(client.id) %}
             {% if al_state == 'review' %}
-            <a href="{{ url_for('airlock.review', invitation_id=al_id) }}" class="btn btn-secondary"><i data-lucide="inbox" class="icon-sm"></i> Review intake forms</a>
+            <a href="{{ url_for('airlock.review', invitation_id=al_id) }}" class="btn btn-secondary"><i data-lucide="inbox" class="icon-sm"></i> {{ _('Review intake forms') }}</a>
             {% elif al_state == 'waiting' %}
-            <a href="{{ url_for('airlock.invitations') }}" class="btn btn-secondary"><i data-lucide="clock" class="icon-sm"></i> Waiting for client</a>
+            <a href="{{ url_for('airlock.invitations') }}" class="btn btn-secondary"><i data-lucide="clock" class="icon-sm"></i> {{ _('Waiting for client') }}</a>
             {% else %}
-            <a href="{{ url_for('airlock.invite', client_id=client.id) }}" class="btn btn-secondary"><i data-lucide="send" class="icon-sm"></i> Send intake forms</a>
+            <a href="{{ url_for('airlock.invite', client_id=client.id) }}" class="btn btn-secondary"><i data-lucide="send" class="icon-sm"></i> {{ _('Send intake forms') }}</a>
             {% endif %}
             {% endif %}
-            <a href="{{ url_for('clients.index') }}" class="btn"><i data-lucide="arrow-left" class="icon-sm"></i> Back</a>
+            <a href="{{ url_for('clients.index') }}" class="btn"><i data-lucide="arrow-left" class="icon-sm"></i> {{ _('Back') }}</a>
         </div>
     </div>
     
@@ -88,12 +88,12 @@
     {% if profile_entry %}
     <div class="profile-entry" style="background-color: {{ client.type.bubble_color or '#CFE7DA' }};" onclick="window.location.href='{{ url_for('entries.edit_profile', client_id=client.id) }}'">
         <div class="profile-header">
-            <strong class="profile-title">Profile</strong>
+            <strong class="profile-title">{{ _('Profile') }}</strong>
             
             {# Minor Badge #}
             {% if profile_entry.is_minor %}
             <span class="minor-badge">
-                <i data-lucide="baby" class="icon-xs icon-inline"></i> Minor
+                <i data-lucide="baby" class="icon-xs icon-inline"></i> {{ _('Minor') }}
             </span>
             {% endif %}
         </div>
@@ -154,25 +154,25 @@
         </p>
         {% endif %}
         
-        <small class="text-muted">Created: {{ profile_entry.created_at|timestamp_to_date }}</small>
+        <small class="text-muted">{{ _('Created') }}: {{ profile_entry.created_at|timestamp_to_date }}</small>
     </div>
     {% else %}
     {# No profile - make it clickable to create one #}
     <div class="profile-entry profile-entry-empty" onclick="window.location.href='{{ url_for('entries.edit_profile', client_id=client.id) }}'">
-        <strong class="profile-title">+ Create Profile</strong>
-        <p class="text-muted profile-empty-text">Add contact information</p>
+        <strong class="profile-title">+ {{ _('Create Profile') }}</strong>
+        <p class="text-muted profile-empty-text">{{ _('Add contact information') }}</p>
     </div>
     {% endif %}
 
 {# Linked Clients Section - NEW #}
     {% if linked_groups %}
     <div class="linked-section">
-        <h4>Linked Clients</h4>
+        <h4>{{ _('Linked Clients') }}</h4>
         
         {% for group in linked_groups %}
         <div class="linked-group-card">
             <div class="linked-group-title">
-                {{ group.format_display }} Link
+                {{ _('%(format)s Link')|format(format=group.format|choice_name) }}
             </div>
             
             <div class="linked-members">
@@ -182,7 +182,7 @@
                    onclick="event.stopPropagation();">
                     <span class="type-badge type-badge-small" 
                           style="background-color: {{ member.type.color }};">
-                        {{ member.type.name }}
+                        {{ member.type.name|client_type_name }}
                     </span>
                     <div class="linked-member-content">
                         <div class="linked-member-name">
@@ -203,9 +203,9 @@
     {% endif %}
     {# End Linked Clients Section #}
     
-    <h3 class="section-heading section-heading-spaced">Session History 
+    <h3 class="section-heading section-heading-spaced">{{ _('Session History') }} 
         {% if session_count > 0 or consultation_count > 0 or absence_count > 0 %}
-            ({{ session_count }} Session{{ 's' if session_count != 1 else '' }}{% if consultation_count > 0 %}, {{ consultation_count }} Consultation{{ 's' if consultation_count != 1 else '' }}{% endif %}{% if absence_count > 0 %}, {{ absence_count }} Absence{{ 's' if absence_count != 1 else '' }} this year{% endif %})
+            ({{ ngettext('%(n)s Session', '%(n)s Sessions', session_count)|format(n=session_count) }}{% if consultation_count > 0 %}, {{ ngettext('%(n)s Consultation', '%(n)s Consultations', consultation_count)|format(n=consultation_count) }}{% endif %}{% if absence_count > 0 %}, {{ ngettext('%(n)s Absence this year', '%(n)s Absences this year', absence_count)|format(n=absence_count) }}{% endif %})
         {% endif %}
     </h3>
     
@@ -213,39 +213,39 @@
     <div class="controls-bar">
         <div class="dropdown-wrapper">
             <button class="dropdown-btn" id="class-filter-button" onclick="toggleDropdown('filter-dropdown')">
-                Filter: {{ class_filter|length }} type{{ 's' if class_filter|length != 1 else '' }} ▾
+                {{ ngettext('Filter: %(n)s type', 'Filter: %(n)s types', class_filter|length)|format(n=class_filter|length) }} ▾
             </button>
             <div id="filter-dropdown" class="dropdown-menu-positioned min-width-220" style="display: none;">
                 <div id="filter-form">
                     <label class="dropdown-label">
                         <input type="checkbox" name="class" value="session" 
                             {% if 'session' in class_filter %}checked{% endif %}>
-                        <span>Session</span>
+                        <span>{{ _('Session') }}</span>
                     </label>
                     <label class="dropdown-label">
                         <input type="checkbox" name="class" value="communication" 
                             {% if 'communication' in class_filter %}checked{% endif %}>
-                        <span>Communication</span>
+                        <span>{{ _('Communication') }}</span>
                     </label>
                     <label class="dropdown-label">
                         <input type="checkbox" name="class" value="absence" 
                             {% if 'absence' in class_filter %}checked{% endif %}>
-                        <span>Absence</span>
+                        <span>{{ _('Absence') }}</span>
                     </label>
                     <label class="dropdown-label">
                         <input type="checkbox" name="class" value="item" 
                             {% if 'item' in class_filter %}checked{% endif %}>
-                        <span>Item</span>
+                        <span>{{ _('Item') }}</span>
                     </label>
                     <label class="dropdown-label">
                         <input type="checkbox" name="class" value="upload" 
                             {% if 'upload' in class_filter %}checked{% endif %}>
-                        <span>Upload</span>
+                        <span>{{ _('Upload') }}</span>
                     </label>
                     <label class="dropdown-label">
                         <input type="checkbox" name="class" value="consultation" 
                             {% if 'consultation' in class_filter %}checked{% endif %}>
-                        <span>Consultation</span>
+                        <span>{{ _('Consultation') }}</span>
                     </label>
                 </div>
             </div>
@@ -256,7 +256,7 @@
             <span class="search-icon"><i data-lucide="search"></i></span>
             <input type="text" 
                 id="entry-search" 
-                placeholder="Search entries..."
+                placeholder="{{ _('Search entries...') }}"
                 autocomplete="off">
             <button type="button" 
                     id="clear-entry-search" 
@@ -268,33 +268,33 @@
             <!-- Add Entry Dropdown -->
             <div class="dropdown-wrapper">
                 <button class="dropdown-btn" onclick="toggleDropdown('add-entry-dropdown')">
-                    <i data-lucide="plus" class="icon-sm icon-inline"></i> New ▾
+                    <i data-lucide="plus" class="icon-sm icon-inline"></i> {{ _('New') }} ▾
                 </button>
                 <div id="add-entry-dropdown" class="dropdown-menu dropdown-menu-right" style="display: none;">
                     <a href="{{ url_for('entries.create_session', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="clipboard" class="icon-sm icon-inline"></i> Session
+                        <i data-lucide="clipboard" class="icon-sm icon-inline"></i> {{ _('Session') }}
                     </a>
                     <a href="{{ url_for('entries.create_communication', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="message-circle" class="icon-sm icon-inline"></i> Communication
+                        <i data-lucide="message-circle" class="icon-sm icon-inline"></i> {{ _('Communication') }}
                     </a>
                     <a href="{{ url_for('entries.create_absence', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="x-circle" class="icon-sm icon-inline"></i> Absence
+                        <i data-lucide="x-circle" class="icon-sm icon-inline"></i> {{ _('Absence') }}
                     </a>
                     <a href="{{ url_for('entries.create_item', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="package" class="icon-sm icon-inline"></i> Item
+                        <i data-lucide="package" class="icon-sm icon-inline"></i> {{ _('Item') }}
                     </a>
                     <a href="{{ url_for('entries.create_upload', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="paperclip" class="icon-sm icon-inline"></i> Upload
+                        <i data-lucide="paperclip" class="icon-sm icon-inline"></i> {{ _('Upload') }}
                     </a>
                     <div class="dropdown-separator"></div>
                     <a href="{{ url_for('scheduler.schedule_for_client', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="calendar-plus" class="icon-sm icon-inline"></i> Appointment
+                        <i data-lucide="calendar-plus" class="icon-sm icon-inline"></i> {{ _('Appointment') }}
                     </a>
                     <a href="{{ url_for('clients.session_report', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="file-bar-chart" class="icon-sm icon-inline"></i> Report
+                        <i data-lucide="file-bar-chart" class="icon-sm icon-inline"></i> {{ _('Report') }}
                     </a>
                     <a href="{{ url_for('clients.export_client', client_id=client.id) }}" class="dropdown-item">
-                        <i data-lucide="file-text" class="icon-sm icon-inline"></i> Export
+                        <i data-lucide="file-text" class="icon-sm icon-inline"></i> {{ _('Export') }}
                     </a>
                 </div>
             </div>
@@ -311,7 +311,7 @@
                     <span id="year-{{ year_group.year }}-icon">{{ '▼' if year_group.is_current else '▶' }}</span>
                     {{ year_group.year }}
                 </span>
-                <span class="entry-count">{{ year_group.total }} Entr{{ 'y' if year_group.total == 1 else 'ies' }}</span>
+                <span class="entry-count">{{ ngettext('%(n)s Entry', '%(n)s Entries', year_group.total)|format(n=year_group.total) }}</span>
             </div>
             
             {# Year Content (collapsible) #}
@@ -325,9 +325,9 @@
                          onclick="toggleMonth('month-{{ year_group.year }}-{{ month_group.month_num }}')">
                         <span class="month-header-text">
                             <span id="month-{{ year_group.year }}-{{ month_group.month_num }}-icon">{{ '▼' if month_group.is_current else '▶' }}</span>
-                            {{ month_group.month_name }}
+                            {{ _(month_group.month_name)|capitalize }}
                         </span>
-                        <span class="entry-count">{{ month_group.entries|length }} Entr{{ 'y' if month_group.entries|length == 1 else 'ies' }}</span>
+                        <span class="entry-count">{{ ngettext('%(n)s Entry', '%(n)s Entries', month_group.entries|length)|format(n=month_group.entries|length) }}</span>
                     </div>
                     
                     {# Month Content - Table #}
@@ -337,19 +337,21 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Class</th>
-                                    <th>Description</th>
-                                    <th>Time</th>
-                                    <th>Details</th>
-                                    <th>Info</th>
+                                    <th>{{ _('Date') }}</th>
+                                    <th>{{ _('Class') }}</th>
+                                    <th>{{ _('Description') }}</th>
+                                    <th>{{ _('Time') }}</th>
+                                    <th>{{ _('Details') }}</th>
+                                    <th>{{ _('Info') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 {% for entry in month_group.entries %}
+                                {% set description = _('[REDACTED]') if entry.is_redacted else entry.description %}
                                 <tr {% if entry.is_redacted %}class="redacted-entry"{% endif %}
                                     onclick="{% if entry.is_redacted %}window.location.href='{{ url_for('entries.view_redacted_entry', client_id=client.id, entry_id=entry.id) }}'{% elif entry.class == 'session' %}window.location.href='{{ url_for('entries.edit_session', client_id=client.id, entry_id=entry.id) }}'{% elif entry.class == 'communication' %}window.location.href='{{ url_for('entries.edit_communication', client_id=client.id, entry_id=entry.id) }}'{% elif entry.class == 'absence' %}window.location.href='{{ url_for('entries.edit_absence', client_id=client.id, entry_id=entry.id) }}'{% elif entry.class == 'item' %}window.location.href='{{ url_for('entries.edit_item', client_id=client.id, entry_id=entry.id) }}'{% elif entry.class == 'upload' %}window.location.href='{{ url_for('entries.edit_upload', client_id=client.id, entry_id=entry.id) }}'{% endif %}"
-                                    data-description="{{ entry.description|e }}" 
+                                    data-description="{{ description|e }}" 
+                                    data-class="{{ 'consultation' if entry.class == 'session' and entry.is_consultation else entry.class }}"
                                     data-content="{{ entry.content|e if entry.content else '' }}">
                                     <td>
                                         {% if entry.class == 'session' %}
@@ -368,36 +370,36 @@
                                         {% if entry.class == 'session' %}
                                             <span class="session-badge {% if not entry.locked %}draft{% elif entry.is_consultation %}consultation{% else %}session{% endif %}">
                                                 {% if not entry.locked %}
-                                                    Draft
+                                                    {{ _('Draft') }}
                                                 {% elif entry.is_consultation %}
-                                                    Consultation
+                                                    {{ _('Consultation') }}
                                                 {% else %}
-                                                    Session
+                                                    {{ _('Session') }}
                                                 {% endif %}
                                             </span>
                                         {% elif entry.class == 'communication' %}
                                             <span class="session-badge session-badge-communication">
-                                                Communication
+                                                {{ _('Communication') }}
                                             </span>
                                         {% elif entry.class == 'absence' %}
                                             <span class="session-badge session-badge-absence">
-                                                Absence
+                                                {{ _('Absence') }}
                                             </span>
                                         {% elif entry.class == 'item' %}
                                             <span class="session-badge session-badge-item">
-                                                Item
+                                                {{ _('Item') }}
                                             </span>
                                         {% elif entry.class == 'upload' %}
                                             <span class="session-badge session-badge-upload">
-                                                Upload
+                                                {{ _('Upload') }}
                                             </span>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        {% if entry.description|length > 50 %}
-                                            {{ entry.description[:50] }}...
+                                        {% if description|length > 50 %}
+                                            {{ description[:50] }}...
                                         {% else %}
-                                            {{ entry.description }}
+                                            {{ description }}
                                         {% endif %}
                                     </td>
                                     <td class="text-muted">
@@ -419,17 +421,17 @@
                                         {% elif entry.class == 'session' %}
                                             {{ entry.duration or '-' }} min
                                         {% elif entry.class == 'communication' %}
-                                            {{ entry.comm_recipient|replace('_', ' ')|title if entry.comm_recipient else '-' }}
+                                            {{ entry.comm_recipient|choice_name if entry.comm_recipient else '-' }}
                                         {% elif entry.class == 'absence' %}
-                                            {{ entry.format|capitalize if entry.format else '-' }}
+                                            {{ entry.format|choice_name if entry.format else '-' }}
                                         {% elif entry.class == 'item' %}
                                             {% if entry.base_price and entry.tax_rate %}
-                                                {{ currency_symbol }}{{ "%.2f"|format(entry.base_price) }} + {{ "%.1f"|format(entry.tax_rate) }}% tax
+                                                {{ currency_symbol }}{{ "%.2f"|format(entry.base_price) }} {{ _('+ %(rate)s tax')|format(rate='%.1f%%'|format(entry.tax_rate)) }}
                                             {% else %}
                                                 -
                                             {% endif %}
                                         {% elif entry.class == 'upload' %}
-                                            {{ entry.attachment_count }} file{{ 's' if entry.attachment_count != 1 else '' }}
+                                            {{ ngettext('%(n)s file', '%(n)s files', entry.attachment_count)|format(n=entry.attachment_count) }}
                                         {% else %}
                                             -
                                         {% endif %}
@@ -440,7 +442,7 @@
                                         {% elif entry.class == 'session' and entry.fee %}
                                             {{ currency_symbol }}{{ "%.2f"|format(entry.fee) }}
                                         {% elif entry.class == 'communication' and entry.comm_type %}
-                                            {{ entry.comm_type|capitalize }}
+                                            {{ entry.comm_type|choice_name }}
                                         {% elif entry.class == 'absence' %}
                                             {{ currency_symbol }}{{ "%.2f"|format(entry.fee) if entry.fee else '0.00' }}
                                         {% elif entry.class == 'item' %}
@@ -464,7 +466,7 @@
     </div>
     {% else %}
     <div class="empty-state">
-        <p class="text-muted empty-entries-text">No Entries yet.</p>
+        <p class="text-muted empty-entries-text">{{ _('No Entries yet.') }}</p>
     </div>
     {% endif %}
 </div>

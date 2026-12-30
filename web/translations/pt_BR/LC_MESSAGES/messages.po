@@ -11,14 +11,55 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
 #, python-format
+msgid "%(format)s Link"
+msgstr "Vínculo: %(format)s"
+
+#, python-format
 msgid "%(month)s %(day)s, %(year)s"
 msgstr "%(day)s de %(month)s de %(year)s"
+
+#, python-format
+msgid "%(n)s Absence this year"
+msgid_plural "%(n)s Absences this year"
+msgstr[0] "%(n)s falta neste ano"
+msgstr[1] "%(n)s faltas neste ano"
+
+#, python-format
+msgid "%(n)s Consultation"
+msgid_plural "%(n)s Consultations"
+msgstr[0] "%(n)s consulta inicial"
+msgstr[1] "%(n)s consultas iniciais"
+
+#, python-format
+msgid "%(n)s Entry"
+msgid_plural "%(n)s Entries"
+msgstr[0] "%(n)s registro"
+msgstr[1] "%(n)s registros"
+
+#, python-format
+msgid "%(n)s Session"
+msgid_plural "%(n)s Sessions"
+msgstr[0] "%(n)s sessão"
+msgstr[1] "%(n)s sessões"
+
+#, python-format
+msgid "%(n)s file"
+msgid_plural "%(n)s files"
+msgstr[0] "%(n)s arquivo"
+msgstr[1] "%(n)s arquivos"
 
 #, python-format
 msgid "%(n)s more character needed."
 msgid_plural "%(n)s more characters needed."
 msgstr[0] "Falta %(n)s caractere."
 msgstr[1] "Faltam %(n)s caracteres."
+
+#, python-format
+msgid "+ %(rate)s tax"
+msgstr "+ %(rate)s de imposto"
+
+msgid "A file number is required."
+msgstr "Informe o número do prontuário."
 
 msgid "A restore is waiting, so changes can't be saved."
 msgstr "Há uma restauração pendente, por isso não é possível salvar alterações."
@@ -31,6 +72,9 @@ msgstr ""
 "EdgeCase e abra de novo para concluir a restauração, ou cancele-a na "
 "página Backups."
 
+msgid "Absence"
+msgstr "Falta"
+
 msgid "Active"
 msgstr "Ativo"
 
@@ -40,8 +84,17 @@ msgstr "Clientes ativos"
 msgid "Add Client"
 msgstr "Adicionar cliente"
 
+msgid "Add New Client"
+msgstr "Adicionar novo cliente"
+
+msgid "Add contact information"
+msgstr "Adicione as informações de contato"
+
 msgid "Add your first client."
 msgstr "Adicione seu primeiro cliente."
+
+msgid "Administrative"
+msgstr "Administrativo"
 
 msgid "Already had a practice on this computer?"
 msgstr "Já tinha um consultório neste computador?"
@@ -51,6 +104,9 @@ msgstr "Ocorreu um erro ao excluir os clientes."
 
 msgid "Any unsaved work may be lost."
 msgstr "O que não foi salvo pode ser perdido."
+
+msgid "Appointment"
+msgstr "Agendamento"
 
 msgid "April"
 msgstr "abril"
@@ -66,8 +122,17 @@ msgstr ""
 msgid "August"
 msgstr "agosto"
 
+msgid "Auto-generated based on settings (Date + Initials)"
+msgstr "Gerado automaticamente conforme as configurações (data + iniciais)"
+
+msgid "Auto-generated based on settings (Prefix + Counter)"
+msgstr "Gerado automaticamente conforme as configurações (prefixo + contador)"
+
 msgid "Automatic Backup Failed"
 msgstr "O backup automático falhou"
+
+msgid "Back"
+msgstr "Voltar"
 
 msgid "Back to login"
 msgstr "Voltar para a entrada"
@@ -87,11 +152,26 @@ msgstr "Não consegue abrir?"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Class"
+msgstr "Tipo"
+
+msgid "Client File"
+msgstr "Prontuário do cliente"
+
+msgid "Client Type"
+msgstr "Tipo de cliente"
+
+msgid "Client not found"
+msgstr "Cliente não encontrado"
+
 msgid "Clients"
 msgstr "Clientes"
 
 msgid "Close EdgeCase and reopen it to finish."
 msgstr "Feche o EdgeCase e abra de novo para concluir."
+
+msgid "Communication"
+msgstr "Comunicação"
 
 msgid "Compact"
 msgstr "Compacto"
@@ -101,6 +181,9 @@ msgstr "Confirmar senha"
 
 msgid "Confirm Permanent Deletion"
 msgstr "Confirmar exclusão permanente"
+
+msgid "Consultation"
+msgstr "Consulta inicial"
 
 msgid "Contact"
 msgstr "Contato"
@@ -114,6 +197,12 @@ msgstr "Copiado"
 msgid "Copy to clipboard"
 msgstr "Copiar"
 
+msgid "Couples"
+msgstr "Casal"
+
+msgid "Create Client"
+msgstr "Criar cliente"
+
 msgid "Create Database"
 msgstr "Criar banco de dados"
 
@@ -122,6 +211,12 @@ msgstr "Criar senha mestra"
 
 msgid "Create Password"
 msgstr "Criar senha"
+
+msgid "Create Profile"
+msgstr "Criar perfil"
+
+msgid "Create a new client record"
+msgstr "Crie um novo cadastro de cliente"
 
 msgid "Created"
 msgstr "Cadastro"
@@ -142,12 +237,18 @@ msgstr ""
 "acontece uma única vez e pode demorar um pouco se o consultório tiver "
 "muitos dados. Por favor, não feche o aplicativo."
 
+msgid "Credit"
+msgstr "Crédito"
+
 #, python-format
 msgid "Database error: %(error)s"
 msgstr "Erro no banco de dados: %(error)s"
 
 msgid "Database error: Invalid master password."
 msgstr "Senha incorreta"
+
+msgid "Date"
+msgstr "Data"
 
 msgid "December"
 msgstr "dezembro"
@@ -165,8 +266,14 @@ msgstr "Excluídos"
 msgid "Deleting..."
 msgstr "Excluindo..."
 
+msgid "Description"
+msgstr "Descrição"
+
 msgid "Detailed"
 msgstr "Detalhado"
+
+msgid "Details"
+msgstr "Detalhes"
 
 msgid "Dismiss"
 msgstr "Fechar"
@@ -179,6 +286,9 @@ msgstr "Baixar como arquivo de texto"
 
 msgid "Downloaded"
 msgstr "Baixado"
+
+msgid "Draft"
+msgstr "Rascunho"
 
 msgid "EdgeCase Equalizer recovery key"
 msgstr "Chave de recuperação do EdgeCase Equalizer"
@@ -212,6 +322,9 @@ msgstr "Editar vínculos"
 msgid "Edit Types"
 msgstr "Editar tipos"
 
+msgid "Email"
+msgstr "E-mail"
+
 msgid "Encryption upgrade"
 msgstr "Atualização da criptografia"
 
@@ -221,8 +334,15 @@ msgstr "Criptografia atualizada"
 msgid "Encryption upgraded."
 msgstr "Criptografia atualizada."
 
+msgid "Enter manually (change format in Settings)"
+msgstr "Digite manualmente (mude o formato em Configurações)"
+
 msgid "Enter your master password to continue"
 msgstr "Digite sua senha mestra para continuar"
+
+#, python-format
+msgid "Error creating client: %(error)s"
+msgstr "Erro ao criar o cliente: %(error)s"
 
 msgid "Error:"
 msgstr "Erro:"
@@ -230,6 +350,12 @@ msgstr "Erro:"
 #, python-format
 msgid "Error: %(error)s"
 msgstr "Erro: %(error)s"
+
+msgid "Export"
+msgstr "Exportar"
+
+msgid "Family"
+msgstr "Família"
 
 msgid "February"
 msgstr "fevereiro"
@@ -244,6 +370,10 @@ msgid "File Retention Review Required"
 msgstr "Revisar prontuários com prazo de guarda vencido"
 
 #, python-format
+msgid "File number '%(number)s' already exists. Please choose a different one."
+msgstr "O número de prontuário %(number)s já existe. Escolha outro."
+
+#, python-format
 msgid "Filter: %(n)s type"
 msgid_plural "Filter: %(n)s types"
 msgstr[0] "Filtro: %(n)s tipo"
@@ -252,11 +382,30 @@ msgstr[1] "Filtro: %(n)s tipos"
 msgid "First Name"
 msgstr "Nome"
 
+msgid "First and last name are required to generate the file number."
+msgstr "Informe o nome e o sobrenome para gerar o número do prontuário."
+
 msgid "First contact:"
 msgstr "Primeiro contato:"
 
+msgid ""
+"For migrated clients, enter their most recent session count (e.g. 15 → "
+"next session is #16)."
+msgstr ""
+"Para clientes que já atendia, informe quantas sessões já fizeram (ex.: 15"
+" → a próxima sessão será a nº 16)."
+
+msgid "For new clients, leave at 0."
+msgstr "Para novos clientes, deixe em 0."
+
 msgid "Forgotten your password? Use your recovery key"
 msgstr "Esqueceu sua senha? Use sua chave de recuperação"
+
+msgid "From Client"
+msgstr "Do cliente"
+
+msgid "Group"
+msgstr "Grupo"
 
 msgid "Hide password"
 msgstr "Ocultar senha"
@@ -300,12 +449,24 @@ msgstr "Inativo"
 msgid "Incorrect password"
 msgstr "Senha incorreta"
 
+msgid "Individual"
+msgstr "Individual"
+
+msgid "Info"
+msgstr "Info"
+
+msgid "Internal Note"
+msgstr "Nota interna"
+
 msgid ""
 "It opens with the master password that was in use when the backup was "
 "made — not necessarily your current one."
 msgstr ""
 "Ele abre com a senha mestra em uso quando o backup foi feito, que pode "
 "não ser a sua senha atual."
+
+msgid "Item"
+msgstr "Item"
 
 msgid "January"
 msgstr "janeiro"
@@ -338,6 +499,9 @@ msgstr "Último contato:"
 
 msgid "Ledger"
 msgstr "Livro-caixa"
+
+msgid "Linked Clients"
+msgstr "Clientes vinculados"
 
 msgid "Linked to other clients"
 msgstr "Vinculado a outros clientes"
@@ -372,6 +536,9 @@ msgstr "Senha mestra"
 msgid "May"
 msgstr "maio"
 
+msgid "Middle Name (Optional)"
+msgstr "Nome do meio (opcional)"
+
 msgid "Minor"
 msgstr "Menor de idade"
 
@@ -381,8 +548,14 @@ msgstr "Nome"
 msgid "Never"
 msgstr "Nunca"
 
+msgid "New"
+msgstr "Novo"
+
 msgid "No Clients Yet"
 msgstr "Nenhum cliente ainda"
+
+msgid "No Entries yet."
+msgstr "Nenhum registro ainda."
 
 msgid "No clients selected"
 msgstr "Nenhum cliente selecionado"
@@ -411,6 +584,9 @@ msgstr "Abrindo sua chave de recuperação…"
 msgid "Or cancel the restore"
 msgstr "Ou cancele a restauração"
 
+msgid "Outstanding"
+msgstr "Em aberto"
+
 msgid "Overdue (30+ days)"
 msgstr "Em atraso (30+ dias)"
 
@@ -436,6 +612,9 @@ msgstr "Pagamento pendente"
 msgid "Pending Invoices"
 msgstr "Cobranças pendentes"
 
+msgid "Phone"
+msgstr "Telefone"
+
 msgid "Please confirm you've saved your recovery key."
 msgstr "Confirme que você salvou sua chave de recuperação."
 
@@ -460,11 +639,17 @@ msgstr "Pressione Cmd+C"
 msgid "Print"
 msgstr "Imprimir"
 
+msgid "Profile"
+msgstr "Perfil"
+
 msgid "Recovery Key"
 msgstr "Chave de recuperação"
 
 msgid "Refresh Page"
 msgstr "Recarregar página"
+
+msgid "Report"
+msgstr "Relatório"
 
 msgid "Restore a different backup."
 msgstr "Restaurar outro backup."
@@ -478,11 +663,20 @@ msgstr "Guardar até:"
 msgid "Review Later"
 msgstr "Revisar depois"
 
+msgid "Review intake forms"
+msgstr "Revisar formulários de admissão"
+
 msgid "Search clients..."
 msgstr "Buscar clientes..."
 
+msgid "Search entries..."
+msgstr "Buscar registros..."
+
 msgid "Securing your practice"
 msgstr "Protegendo seu consultório"
+
+msgid "Send intake forms"
+msgstr "Enviar formulários de admissão"
 
 msgid "September"
 msgstr "setembro"
@@ -490,11 +684,17 @@ msgstr "setembro"
 msgid "Server Disconnected"
 msgstr "Servidor desconectado"
 
+msgid "Session"
+msgstr "Sessão"
+
 msgid "Session Expired"
 msgstr "Acesso expirado"
 
 msgid "Session Expiring Soon"
 msgstr "Seu acesso vai expirar em breve"
+
+msgid "Session History"
+msgstr "Histórico de sessões"
 
 msgid "Session Timed Out"
 msgstr "Acesso encerrado por inatividade"
@@ -521,6 +721,9 @@ msgstr "Mostrada uma única vez, nunca armazenada."
 msgid "Sort: %(name)s"
 msgstr "Ordenar: %(name)s"
 
+msgid "Starting Session Number"
+msgstr "Número inicial de sessões"
+
 msgid "Statements"
 msgstr "Extratos"
 
@@ -529,6 +732,9 @@ msgstr "Situação/Tipo"
 
 msgid "Stay Logged In"
 msgstr "Continuar conectado"
+
+msgid "Text"
+msgstr "Mensagem"
 
 msgid "That recovery key is no longer on screen"
 msgstr "Essa chave de recuperação não está mais disponível"
@@ -627,8 +833,19 @@ msgstr ""
 "Esta chave de recuperação já foi confirmada. Você pode gerar uma nova "
 "quando quiser em <strong>Configurações › Segurança</strong>."
 
+msgid "Time"
+msgstr "Horário"
+
+msgid "To Client"
+msgstr "Para o cliente"
+
 msgid "To stop it,"
 msgstr "Para interromper,"
+
+msgid ""
+"Too many clients with similar initials today. Please use manual file "
+"number."
+msgstr "Há muitos clientes com iniciais parecidas hoje. Use a numeração manual."
 
 msgid "Too many failed attempts."
 msgstr "Muitas tentativas incorretas."
@@ -641,6 +858,9 @@ msgstr "A faturar"
 
 msgid "Underlined"
 msgstr "Sublinhado"
+
+msgid "Unknown"
+msgstr "Desconhecido"
 
 msgid "Unknown error"
 msgstr "Erro desconhecido"
@@ -660,12 +880,18 @@ msgstr "Atualizando"
 msgid "Upgrading encryption"
 msgstr "Atualizando a criptografia"
 
+msgid "Upload"
+msgstr "Arquivo"
+
 #, python-format
 msgid "Use at least %(n)s characters."
 msgstr "Use pelo menos %(n)s caracteres."
 
 msgid "Wait List"
 msgstr "Lista de espera"
+
+msgid "Waiting for client"
+msgstr "Aguardando o cliente"
 
 msgid "Warning:"
 msgstr "Atenção:"
@@ -715,8 +941,20 @@ msgstr "Seu acesso vai expirar em %(seconds)s segundos."
 msgid "Your upgrade session expired. Please log in again."
 msgstr "O tempo para concluir esta etapa expirou. Entre novamente."
 
+msgid "[REDACTED]"
+msgstr "[SUPRIMIDO]"
+
 msgid "choose a different backup"
 msgstr "escolha outro backup"
 
+msgid "credit applies to the next statement"
+msgstr "o crédito será usado no próximo extrato"
+
+msgid "e.g., 20251108-RLS"
+msgstr "ex.: 20251108-RLS"
+
 msgid "log in and cancel it on the Backups page."
 msgstr "entre e cancele na página Backups."
+
+msgid "unbilled splits across guardians on statement"
+msgstr "o valor a faturar será dividido entre os responsáveis no extrato"

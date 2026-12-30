@@ -12,6 +12,8 @@ Formats (setting `file_number_format`):
 """
 from datetime import datetime
 
+from core.i18n import gettext
+
 
 class FileNumberError(ValueError):
     """Carries the message the Add Client form shows."""
@@ -33,7 +35,7 @@ def generate_file_number(db, first_name, middle_name, last_name, manual=None,
         last_name = (last_name or '').strip()
         if not first_name or not last_name:
             raise FileNumberError(
-                "First and last name are required to generate the file number.")
+                gettext("First and last name are required to generate the file number."))
         middle = (middle_name or '').strip()
         initials = (first_name[0].upper() + (middle[0].upper() if middle else '')
                     + last_name[0].upper())
@@ -45,8 +47,8 @@ def generate_file_number(db, first_name, middle_name, last_name, manual=None,
             suffix += 1
             if suffix > 100:
                 raise FileNumberError(
-                    "Too many clients with similar initials today. "
-                    "Please use manual file number.")
+                    gettext("Too many clients with similar initials today. "
+                            "Please use manual file number."))
         return file_number
 
     if format_type == 'prefix-counter':
@@ -61,11 +63,11 @@ def generate_file_number(db, first_name, middle_name, last_name, manual=None,
     # manual (and any unknown format, as before)
     file_number = (manual or '').strip()
     if not file_number:
-        raise FileNumberError("A file number is required.")
+        raise FileNumberError(gettext("A file number is required."))
     if db.file_number_exists(file_number):
         raise FileNumberError(
-            f"File number '{file_number}' already exists. "
-            "Please choose a different one.")
+            gettext("File number '%(number)s' already exists. "
+                    "Please choose a different one.") % {'number': file_number})
     return file_number
 
 
