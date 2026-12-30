@@ -476,7 +476,7 @@ msgid "Create a new client record"
 msgstr "Crie um novo cadastro de cliente"
 
 msgid "Created"
-msgstr "Cadastro"
+msgstr "Criado em"
 
 msgid "Created / Last Session"
 msgstr "Cadastro / Última sessão"

@@ -79,6 +79,34 @@ def test_no_english_is_left(client, app_db, cid, add, kind):
         assert in_both(client, page) <= NAMES | {'Sessão 1'}
 
 
+@pytest.mark.parametrize('kind', FORMS)
+def test_what_the_form_sends_is_the_same_in_both_languages(client, cid, add, kind):
+    """A translated option value would be saved in place of the English code."""
+    entry_id = add(kind)
+    for url in (f'/client/{cid}/{kind}', f'/client/{cid}/{kind}/{entry_id}'):
+        sent = []
+        for language in ('en', 'pt_BR'):
+            i18n.set_language(language)
+            page = re.sub(r'<script.*?</script>', '', client.get(url).get_data(as_text=True), flags=re.S)
+            sent.append([re.findall(r'\b(name|value)="([^"]*)"', tag)
+                         for tag in re.findall(r'<(?:input|option|select|textarea|button)\b[^>]*>', page)])
+        assert any(sent[0]) and sent[0] == sent[1], url
+
+
+def test_a_hostile_name_is_escaped_on_every_page(client, app_db, cid, add):
+    entry_id = add('communication')
+    app_db.update_client(cid, {'first_name': '<img src=x>%(name)s', 'file_number': '<b>1'})
+    client.post(f'/client/{cid}/redact/{entry_id}', data={'reason': 'motivo longo'})
+    i18n.set_language('pt_BR')
+    # Inactive, so that the profile has its dialog to delete the client
+    inactive = next(t['id'] for t in app_db.get_all_client_types() if t['name'] == 'Inactive')
+    app_db.update_client(cid, {'type_id': inactive, 'retention_days': 30})
+    assert 'delete-confirm-modal' in client.get(f'/client/{cid}/profile').get_data(as_text=True)
+    for page in ('', '/profile', f'/redacted/{entry_id}', *(f'/{kind}' for kind in FORMS)):
+        text = client.get(f'/client/{cid}{page}').get_data(as_text=True)
+        assert '&lt;img src=x&gt;' in text and '<img src=x>' not in text and '<b>1' not in text, page
+
+
 def test_the_file_number_stands_apart_from_its_label(client, cid):
     i18n.set_language('pt_BR')
     for page in ('', *(f'/{kind}' for kind in FORMS)):
@@ -135,6 +163,28 @@ def test_a_session_becomes_a_consultation_and_back_in_its_own_language(client, a
     assert descriptions(app_db, cid) == ['Consultation']
     client.post(url, data=FORMS['session'])
     assert descriptions(app_db, cid) == ['Session 1']
+
+
+def test_a_billed_session_keeps_its_name(client, app_db, cid, add):
+    session = add('session')
+    app_db.connect().execute('UPDATE entries SET statement_id = 1 WHERE id = ?', (session,))
+    app_db.connect().commit()
+    i18n.set_language('pt_BR')
+    client.post(f'/client/{cid}/session/{session}', data={**FORMS['session'], 'content': 'Outro.'})
+    assert app_db.get_entry(session)['content'] == 'Outro.'
+    assert descriptions(app_db, cid) == ['Session 1']
+
+
+def test_leaving_the_wait_list_is_recorded_in_portuguese(client, app_db, cid, add):
+    profile = app_db.get_profile_entry(cid)['id']
+    app_db.connect().execute('UPDATE entries SET locked = 1 WHERE id = ?', (profile,))
+    app_db.connect().execute("UPDATE clients SET waitlisted_at = 1, waitlist_note = 'tarde' WHERE id = ?", (cid,))
+    app_db.connect().commit()
+    i18n.set_language('pt_BR')
+    client.post(f'/wait-list/{cid}/remove')
+    record = app_db.get_edit_history(profile)[-1]
+    assert record['description'] == 'Lista de espera: Removido'
+    assert record['previous'][0]['label'] == i18n.gettext('Wait List Note', 'pt_BR') != 'Wait List Note'
 
 
 def test_history_and_attachments(client, app_db, cid, add):
@@ -206,10 +256,19 @@ def test_session_script(language, name, session, source):
 @pytest.mark.parametrize('saved', ['Consultation', 'Consulta inicial'])
 def test_unticking_a_saved_consultation_clears_its_name_in_either_language(saved):
     i18n.set_language('pt_BR')
-    assert run(SESSION + """
+    assert run("get('is_consultation').checked = true;" + SESSION + """
         const box = get('is_consultation');
         box.checked = false; box.dispatchEvent(new Event('change'));
         console.log(JSON.stringify(get('service').value));""", saved) == ''
+
+
+@needs_node
+def test_a_service_named_like_the_consultation_survives_ticking_the_box():
+    i18n.set_language('pt_BR')
+    assert run(SESSION + """
+        const box = get('is_consultation');
+        for (const on of [true, false]) { box.checked = on; box.dispatchEvent(new Event('change')); }
+        console.log(JSON.stringify(get('service').value));""", 'Consulta inicial') == 'Consulta inicial'
 
 
 @needs_node
@@ -228,6 +287,22 @@ def test_date_picker(language, date, month, days, placeholder):
         picker.selectedDate = null; picker.updateDisplay(); shown.push(picker.displayValue.textContent);
         console.log(JSON.stringify(shown));""")
     assert shown == [date, month, days, 12, placeholder]
+
+
+@needs_node
+def test_item_messages():
+    i18n.set_language('pt_BR')
+    shown = run("""
+        get('item-data').dataset = {hasTwoGuardians: 'true', guardian1Percent: '50', isEdit: 'true'};
+        const form = get('guardian1_amount').form = new El();
+        const getTimeFormatSetting = () => '12h', initDatePicker = () => null;
+        const initTimePicker = () => ({formatTime: () => ''});
+        eval(load('item') + ';globalThis.shown = []; showValidationModal = m => globalThis.shown.push(m)');
+        document.dispatchEvent(new Event('DOMContentLoaded'));
+        get('guardian1_amount').value = '1'; get('guardian2_amount').value = '2'; get('fee').value = '10';
+        form.dispatchEvent(new Event('submit', {cancelable: true}));
+        console.log(JSON.stringify(globalThis.shown));""")
+    assert shown == ['As partes dos responsáveis somam 3.00, mas o item custa 10.00. Informe a divisão de novo.']
 
 
 @needs_node

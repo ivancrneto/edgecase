@@ -145,10 +145,10 @@ const originalTaxRate = taxRateInput.value;
 const originalTotalFee = totalFeeInput.value;
 const originalDuration = durationInput.value;
 // Service as rendered (the last real session's service on a new entry).
-// Never restore the consultation name itself -- e.g. when editing a consultation.
+// Never restore the consultation name when a consultation was opened.
 const originalServiceRaw = (document.getElementById('service') || {}).value || '';
 const isConsultationName = (name) => name === 'Consultation' || name === t('Consultation');
-const originalService = isConsultationName(originalServiceRaw) ? '' : originalServiceRaw;
+const originalService = consultationCheckbox.checked && isConsultationName(originalServiceRaw) ? '' : originalServiceRaw;
 
 // Fetch consultation settings from database
 let consultationBase = '0.00';
