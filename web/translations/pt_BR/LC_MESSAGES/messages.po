@@ -16,14 +16,23 @@ msgid_plural "%(n)s more characters needed."
 msgstr[0] "Falta %(n)s caractere."
 msgstr[1] "Faltam %(n)s caracteres."
 
+msgid "A restore is waiting, so changes can't be saved."
+msgstr "Há uma restauração pendente, por isso não é possível salvar alterações."
+
 msgid "Already had a practice on this computer?"
 msgstr "Já tinha um consultório neste computador?"
+
+msgid "Any unsaved work may be lost."
+msgstr "O que não foi salvo pode ser perdido."
 
 msgid "Can't open it?"
 msgstr "Não consegue abrir?"
 
 msgid "Cancel"
 msgstr "Cancelar"
+
+msgid "Close EdgeCase and reopen it to finish."
+msgstr "Feche o EdgeCase e abra de novo para concluir."
 
 msgid "Confirm Password"
 msgstr "Confirmar senha"
@@ -56,6 +65,11 @@ msgstr "Esqueceu sua senha? Use sua chave de recuperação"
 msgid "Hide password"
 msgstr "Ocultar senha"
 
+msgid "If you forget your master password, your records cannot be recovered."
+msgstr ""
+"Se você esquecer sua senha mestra, não será possível recuperar seus "
+"registros."
+
 msgid "Incorrect password"
 msgstr "Senha incorreta"
 
@@ -66,6 +80,12 @@ msgstr ""
 "Ele abre com a senha mestra em uso quando o backup foi feito, que pode "
 "não ser a sua senha atual."
 
+msgid "Log In"
+msgstr "Entrar"
+
+msgid "Log Out"
+msgstr "Sair"
+
 msgid "Login"
 msgstr "Entrar"
 
@@ -74,6 +94,12 @@ msgstr "Tamanho suficiente."
 
 msgid "Master Password"
 msgstr "Senha mestra"
+
+msgid "No recovery key recorded."
+msgstr "Nenhuma chave de recuperação registrada."
+
+msgid "Or cancel the restore"
+msgstr "Ou cancele a restauração"
 
 msgid "Password"
 msgstr "Senha"
@@ -88,11 +114,17 @@ msgstr "As senhas ainda não coincidem."
 msgid "Passwords don't match"
 msgstr "As senhas não coincidem"
 
+msgid "Please log in again to continue."
+msgstr "Entre novamente para continuar."
+
 msgid "Please wait..."
 msgstr "Aguarde..."
 
 msgid "Practice Management for Independent Therapists"
 msgstr "Gestão de consultório para terapeutas independentes"
+
+msgid "Refresh Page"
+msgstr "Recarregar página"
 
 msgid "Restore a different backup."
 msgstr "Restaurar outro backup."
@@ -100,11 +132,35 @@ msgstr "Restaurar outro backup."
 msgid "Restore from a backup"
 msgstr "Restaurar de um backup"
 
+msgid "Server Disconnected"
+msgstr "Servidor desconectado"
+
+msgid "Session Expired"
+msgstr "Acesso expirado"
+
+msgid "Session Expiring Soon"
+msgstr "Seu acesso vai expirar em breve"
+
+msgid "Session Timed Out"
+msgstr "Acesso encerrado por inatividade"
+
+msgid "Set one up"
+msgstr "Criar uma chave"
+
 msgid "Show password"
 msgstr "Mostrar senha"
 
+msgid "Stay Logged In"
+msgstr "Continuar conectado"
+
+msgid "The EdgeCase server has stopped. Please restart it to continue."
+msgstr "O servidor do EdgeCase parou. Inicie-o novamente para continuar."
+
 msgid "The restore didn't finish, and nothing was changed."
 msgstr "A restauração não foi concluída, e nada foi alterado."
+
+msgid "The server has stopped. Refresh the page to reconnect."
+msgstr "O servidor parou. Recarregue a página para reconectar."
 
 msgid "This password encrypts everything — choose a strong one you'll remember"
 msgstr ""
@@ -138,6 +194,13 @@ msgstr "Seus dados são criptografados com AES-256"
 
 msgid "Your practice was restored from a backup"
 msgstr "Seu consultório foi restaurado de um backup"
+
+msgid "Your session has expired due to inactivity. Please log in again."
+msgstr "Seu acesso expirou por inatividade. Entre novamente."
+
+#, python-format
+msgid "Your session will expire in %(seconds)s seconds."
+msgstr "Seu acesso vai expirar em %(seconds)s segundos."
 
 msgid "choose a different backup"
 msgstr "escolha outro backup"
