@@ -97,6 +97,65 @@ def test_older_unbilled_entries_show_the_date_as_the_language_does(client, app_d
     assert client.get(url).get_json()['earlier_unbilled'] == {'count': 1, 'earliest': '10/06/2026'}
 
 
+def billing(client, app_db, cid, add, language):  # noqa: F811
+    """Everything a round of billing saves, for a client with two guardians."""
+    i18n.set_language(language)
+    saved = []
+    rows = app_db.connect().execute
+    for reason in ('uncollectible', 'waived', 'billing_error', 'other'):
+        app_db.lock_entry(add('session', fee='100', base_fee='100', description='x'))
+        assert client.post('/statements/generate', json={'client_ids': [cid], **RANGE}).get_json()['count'] == 1
+        first, second = [row[0] for row in rows('SELECT id FROM statement_portions ORDER BY id DESC LIMIT 2')][::-1]
+        saved.append(client.get(f'/statements/email-preview/{first}').get_json())
+        client.post(f'/statements/mark-sent/{first}?skip_email=1', json={})
+        client.post(f'/statements/mark-sent/{second}', json={})
+        paid = client.post('/statements/record-payment', json={'portion_id': first, 'payment_amount': 10, 'payment_date': '2026-06-20'})
+        assert paid.get_json()['success']
+        assert client.post('/statements/write-off', json={'portion_id': first, 'reason': reason, 'note': 'n'}).get_json()['success']
+    saved += [tuple(row) for row in rows("""SELECT class, description, content, comm_recipient, comm_type, source, total_amount
+                                            FROM entries WHERE class NOT IN ('session', 'profile') ORDER BY id""")]
+    saved += [tuple(row) for row in rows('SELECT guardian_number, amount_due, amount_paid, status, write_off_reason FROM statement_portions ORDER BY id')]
+    return saved
+
+
+@pytest.fixture
+def both_languages(client, app_db, cid, add):  # noqa: F811
+    result = {}
+    for language in ('en', 'pt_BR'):
+        result[language] = billing(client, app_db, cid, add, language)
+        connection = app_db.connect()
+        for table in ('payment_allocations', 'statement_portions', 'attachments'):
+            connection.execute(f'DELETE FROM {table}')
+        connection.execute("DELETE FROM entries WHERE class != 'profile'")
+        connection.commit()
+    return result
+
+
+def test_billing_saves_the_same_in_both_languages(both_languages):
+    text = str(both_languages['en'])
+    for words in ('Statement June 2026', 'Client Payment (Guardian 1)', 'Statement Written Off - Billing Error', 'Statement Sent'):
+        assert words in text, words
+    assert both_languages['pt_BR'] == both_languages['en']
+
+
+def test_the_filters_and_reasons_keep_their_values(client):
+    i18n.set_language('pt_BR')
+    page = client.get('/statements/').get_data(as_text=True)
+    calls = re.findall(r"""data-value="(\w+)" onclick='setFilter\((".*?"), (".*?")\); return false;'""", page)
+    assert [(value, json.loads(sent), json.loads(label)) for value, sent, label in calls] == [
+        ('all', 'all', 'Todos'), ('ready', 'ready', 'Prontos'), ('sent', 'sent', 'Enviados'), ('partial', 'partial', 'Parciais')]
+    reasons = re.search(r'<select id="writeoff-reason".*?</select>', page, re.S)[0]
+    assert re.findall(r'value="(\w*)"', reasons) == ['', 'uncollectible', 'waived', 'billing_error', 'other']
+
+
+def test_the_payer_is_named_in_portuguese(client, app_db, cid, add):  # noqa: F811
+    app_db.lock_entry(add('session', fee='100', base_fee='100'))
+    client.post('/statements/generate', json={'client_ids': [cid], **RANGE})
+    portion_id = app_db.connect().execute('SELECT id FROM statement_portions WHERE guardian_number=1').fetchone()[0]
+    i18n.set_language('pt_BR')
+    assert client.get(f'/statements/payment-proposal?portion_id={portion_id}').get_json()['payer_label'] == 'Responsável 1'
+
+
 def test_mail_permission_message():
     from web.blueprints.statements.delivery import describe_applescript_failure
     i18n.set_language('pt_BR')
@@ -167,9 +226,9 @@ def test_generating():
     assert script('pt_BR', GENERATE) == [
         'Selecione pelo menos um cliente', '1 extrato gerado', '2 extratos gerados (3 partes)',
         '1 extrato gerado (2 partes). Nenhum extrato para Bia (-R$\u00a040,00): os créditos são maiores que as cobranças neste '
-        'período. Esses registros continuam a faturar e vão aparecer no próximo extrato que os incluir.',
+        'período. Esses registros continuam pendentes de cobrança e vão aparecer no próximo extrato que os incluir.',
         '1 extrato gerado (2 partes). Nenhum extrato para Bia (-R$\u00a040,00): os créditos são maiores que as cobranças neste '
-        'período. Esses registros continuam a faturar e vão aparecer no próximo extrato que os incluir.', 'Erro: E']
+        'período. Esses registros continuam pendentes de cobrança e vão aparecer no próximo extrato que os incluir.', 'Erro: E']
 
 
 @needs_node
@@ -186,6 +245,12 @@ def test_paying():
     assert shown[10].startswith('<strong>O valor recebido é R$ 20,00, mas só R$ 10,00 foram aplicados a extratos.</strong>')
     assert '<em>Valor recebido</em>' in shown[10] and 'Confirmar' in shown[10]
     assert shown[11:] == ['Pagamento registrado. R$ 10,00 ficam como crédito na conta do cliente.', 'Pronto']
+
+
+@needs_node
+def test_a_statement_name_is_shown_as_text():
+    assert '&lt;b>' in script('pt_BR', """renderAllocationRows({portions: [{description: '<b>', date: 'd', amount_owing: 1, proposed: 1, portion_id: 1}]});
+        console.log(JSON.stringify(get('allocation-rows').innerHTML));""")
 
 
 @needs_node
