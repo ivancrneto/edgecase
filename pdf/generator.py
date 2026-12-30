@@ -12,6 +12,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import inch
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, Image, HRFlowable
 from reportlab.lib.enums import TA_LEFT, TA_RIGHT, TA_CENTER
 from core.encryption import decrypt_file_to_bytes
@@ -45,11 +46,23 @@ def esc(value):
     return with_fonts(str(value), _xml_escape)
 
 
-def cell(value, style):
-    """Text for a table cell. A plain string is drawn in the table's own font,
-    so one with letters that font lacks goes in as a Paragraph."""
+def cell(value, style, width):
+    """Text for a table cell in a column ``width`` wide. A plain string is drawn
+    on one line in the table's own font, so one that is too long, or has letters
+    that font lacks, goes in as a Paragraph."""
     text = '' if value is None else str(value)
-    return Paragraph(esc(text), style) if needs_font(text) else text
+    room = width - 12       # a table's own padding, 6 on each side
+    if needs_font(text) or any(stringWidth(line, style.fontName, style.fontSize) > room
+                               for line in text.split('\n')):
+        return Paragraph(esc(text), style)
+    return text
+
+
+def taller_than_a_page(rows):
+    """Whether a table must be allowed to break inside a row. Only then: a break
+    inside an ordinary row leaves its date and amount on the page before its name."""
+    return any(isinstance(part, Paragraph) and part.wrap(2*inch, 0)[1] > 8*inch
+               for row in rows for part in row)
 
 
 def entry_payment_labels(entries, paid_total):
@@ -528,7 +541,7 @@ class StatementPDFGenerator:
                 total_tax += item['tax']
                 data.append([
                     item['date'],
-                    cell(item['service'], self.styles['Normal']),
+                    cell(item['service'], self.styles['Normal'], 2.4*inch),
                     item['duration'],
                     self._format_currency(item['base'], currency_code),
                     self._format_currency(item['tax'], currency_code) if item['tax'] != 0 else '—'
@@ -542,7 +555,8 @@ class StatementPDFGenerator:
             data.append(['', '', '', gettext('TOTAL', self.language), self._format_currency(grand_total, currency_code)])
             
             # Column widths: Date(1.0) + Service(2.4) + Duration(1.0) + Amount(1.3) + Tax(1.3) = 7.0
-            table = Table(data, colWidths=[1.0*inch, 2.4*inch, 1.0*inch, 1.3*inch, 1.3*inch])
+            table = Table(data, colWidths=[1.0*inch, 2.4*inch, 1.0*inch, 1.3*inch, 1.3*inch],
+                          splitInRow=taller_than_a_page(data))
             
             num_summary_rows = 3
             total = grand_total
@@ -556,7 +570,7 @@ class StatementPDFGenerator:
                 total += item['fee']
                 data.append([
                     item['date'],
-                    cell(item['service'], self.styles['Normal']),
+                    cell(item['service'], self.styles['Normal'], 2.8*inch),
                     item['duration'],
                     self._format_currency(item['fee'], currency_code)
                 ])
@@ -564,7 +578,8 @@ class StatementPDFGenerator:
             data.append(['', '', gettext('TOTAL', self.language), self._format_currency(total, currency_code)])
             
             # Column widths: Date(1.2) + Service(2.8) + Duration(1.5) + Fee(1.5) = 7.0
-            table = Table(data, colWidths=[1.2*inch, 2.8*inch, 1.5*inch, 1.5*inch])
+            table = Table(data, colWidths=[1.2*inch, 2.8*inch, 1.5*inch, 1.5*inch],
+                          splitInRow=taller_than_a_page(data))
             
             num_summary_rows = 1
         
@@ -1165,7 +1180,7 @@ def generate_client_report_pdf(db, client_id, start_date=None, end_date=None,
         else:
             continue
         
-        description = cell(description, generator.styles['Normal'])
+        description = cell(description, generator.styles['Normal'], col_widths[1])
         date_str = datetime.fromtimestamp(entry_date).strftime('%Y-%m-%d') if entry_date else ''
         duration_str = f"{duration} mins." if duration else ''
 
@@ -1218,7 +1233,7 @@ def generate_client_report_pdf(db, client_id, start_date=None, end_date=None,
             table_data.append(['', '', 'TOTAL', generator._format_currency(total_fees, currency)] + status_pad)
     
     # Create table
-    table = Table(table_data, colWidths=col_widths)
+    table = Table(table_data, colWidths=col_widths, splitInRow=taller_than_a_page(table_data))
     
     # Base table style
     table_style = [
