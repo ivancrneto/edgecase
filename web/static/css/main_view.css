@@ -669,3 +669,9 @@ body.tutti-frutti .nav-btn.peach:hover {
 @keyframes spin {
     to { transform: rotate(360deg); }
 }
+
+/* On a phone, long button labels go on their own line instead of being cut off. */
+#retention-modal .flex-between-gap,
+#delete-confirm-modal .flex-between-gap {
+    flex-wrap: wrap;
+}

@@ -100,7 +100,7 @@ def inject_static_version():
 
 @app.context_processor
 def inject_html_lang():
-    return {'html_lang': i18n.html_lang()}
+    return {'html_lang': i18n.html_lang(), 'script_catalog': i18n.script_catalog}
 
 
 @app.context_processor
@@ -420,6 +420,11 @@ def timestamp_to_date(timestamp):
         return '-'
     return datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d')
 
+@app.template_filter('client_type_name')
+def client_type_name(name):
+    """The two default client types in the app's language; any other name as typed."""
+    return {'Active': i18n.gettext('Active'), 'Inactive': i18n.gettext('Inactive')}.get(name, name)
+
 @app.template_filter('earlier_text')
 def earlier_text_filter(edit):
     from core.db.edit_history import earlier_text
@@ -603,7 +608,9 @@ def refuse_changes_during_restore():
         return
     if request.path.startswith('/api/') or request.is_json or (
             request.headers.get('X-Requested-With') == 'XMLHttpRequest'):
-        return jsonify({'success': False, 'error': restore_gate.MESSAGE}), 409
+        return jsonify({'success': False, 'error': i18n.gettext(
+            'A restore is waiting, so this was not saved. Close EdgeCase and '
+            'reopen it to finish the restore, or cancel it on the Backups page.')}), 409
     # Pages are never cached (add_security_headers), so Back would open an
     # empty form. Anything long enough to miss is handed back here.
     typed = [value for name, value in request.form.items()

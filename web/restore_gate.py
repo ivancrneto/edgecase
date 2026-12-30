@@ -13,9 +13,6 @@ from contextlib import contextmanager
 
 from utils import backup
 
-MESSAGE = ("A restore is waiting, so this was not saved. Close EdgeCase and "
-           "reopen it to finish the restore, or cancel it on the Backups page.")
-
 _state = threading.Condition()
 _changes_running = 0
 _preparing = False

@@ -8,6 +8,34 @@
  */
 
 // ============================================================
+// TRANSLATION
+//
+// The English text is the key; English is also the answer when there is no
+// translation. base.html sets window.TRANSLATIONS, null in English. The result
+// is plain text: use escapeHtml() before putting it in innerHTML.
+// Call these outside backtick strings, where tools/translations.py can't see them.
+// ============================================================
+
+function _fillText(text, values) {
+    if (!values) return text;   // so a plain "%" is left alone
+    return text.replace(/%(?:\((\w+)\)s|%)/g, (match, name) => name ? values[name] : '%');
+}
+
+/** t('Hello %(name)s', {name: 'Ana'}) */
+function t(text, values) {
+    const found = window.TRANSLATIONS && window.TRANSLATIONS[text];
+    return _fillText(found || text, values);
+}
+
+/** tn('%(n)s file', '%(n)s files', count, {n: count}) */
+function tn(singular, plural, n, values) {
+    const found = window.TRANSLATIONS && window.TRANSLATIONS[singular];
+    // Portuguese counts 0 as singular; a language with another rule needs its own here.
+    const text = Array.isArray(found) ? found[n > 1 ? 1 : 0] : (n === 1 ? singular : plural);
+    return _fillText(text, values);
+}
+
+// ============================================================
 // HTML ESCAPING
 // ============================================================
 
@@ -237,7 +265,7 @@ function showMessage(message, title) {
 function confirmDialog(message, options) {
     options = options || {};
     return _appDialog(String(message), options.title || '', [
-        { label: options.cancelLabel || 'Cancel', value: false },
+        { label: options.cancelLabel || t('Cancel'), value: false },
         { label: options.confirmLabel || 'OK', value: true, primary: true },
     ]);
 }

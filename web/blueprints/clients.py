@@ -12,6 +12,7 @@ import sqlcipher3 as sqlite3
 from decimal import Decimal
 
 from core.database import Database
+from core.i18n import gettext
 from core.money import format_currency, to_cents
 from core.file_numbers import FileNumberError, generate_file_number, preview_file_number
 
@@ -187,7 +188,8 @@ def index():
     unbilled_total = db.get_unbilled_total_all()
                     
     # Get current date and time
-    current_date = now.strftime('%B %d, %Y')
+    current_date = gettext('%(month)s %(day)s, %(year)s') % {
+        'month': gettext(now.strftime('%B')), 'day': now.day, 'year': now.year}
     time_format = db.get_setting('time_format', '12h')
     if time_format == '24h':
         current_time = now.strftime('%H:%M')
@@ -700,7 +702,7 @@ def retention_delete():
     client_ids = data.get('client_ids', [])
     
     if not client_ids:
-        return jsonify({'success': False, 'error': 'No clients selected'}), 400
+        return jsonify({'success': False, 'error': gettext('No clients selected')}), 400
     
     # Verify all clients are actually due for deletion (security check)
     clients_due = db.get_clients_due_for_deletion()

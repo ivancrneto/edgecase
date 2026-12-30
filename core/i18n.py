@@ -69,6 +69,21 @@ def ngettext(singular: str, plural: str, n: int, language: str | None = None) ->
     return _catalog(language or get_language()).ngettext(singular, plural, n)
 
 
+def script_catalog() -> dict | None:
+    """The active translations for t() and tn() in shared_utils.js; None in English.
+    A plural is listed under its singular, as [singular, plural]."""
+    code = get_language()
+    if code == 'en':
+        return None
+    texts = {}
+    for key, text in getattr(_catalog(code), '_catalog', {}).items():    # none without the .mo file
+        if isinstance(key, tuple):
+            texts.setdefault(key[0], [None, None])[key[1]] = text
+        elif key:       # '' is the catalog's header
+            texts[key] = text
+    return texts
+
+
 def html_lang() -> str:
     """The language as the HTML lang attribute writes it."""
     return get_language().replace('_', '-')

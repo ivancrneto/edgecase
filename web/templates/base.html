@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ html_lang }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -131,14 +131,14 @@
 <body>
     {% if recovery_key_pending %}
     <div style="background:#FFF8E6;border-bottom:1px solid #E4CE93;padding:0.65rem 1rem;font-size:0.875rem;color:#6B5320;display:flex;align-items:center;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
-        <span><strong>No recovery key recorded.</strong> If you forget your master password, your records cannot be recovered.</span>
-        <a href="{{ url_for('auth.regenerate_recovery_key') }}" style="color:#115D4F;font-weight:500;white-space:nowrap;">Set one up</a>
+        <span><strong>{{ _('No recovery key recorded.') }}</strong> {{ _('If you forget your master password, your records cannot be recovered.') }}</span>
+        <a href="{{ url_for('auth.regenerate_recovery_key') }}" style="color:#115D4F;font-weight:500;white-space:nowrap;">{{ _('Set one up') }}</a>
     </div>
     {% endif %}
     {% if restore_pending %}
     <div style="background:#FFF8E6;border-bottom:1px solid #E4CE93;padding:0.65rem 1rem;font-size:0.875rem;color:#6B5320;display:flex;align-items:center;justify-content:center;gap:0.75rem;flex-wrap:wrap;">
-        <span><strong>A restore is waiting, so changes can't be saved.</strong> Close EdgeCase and reopen it to finish.</span>
-        <a href="{{ url_for('backups.backups_page') }}" style="color:#115D4F;font-weight:500;white-space:nowrap;">Or cancel the restore</a>
+        <span><strong>{{ _("A restore is waiting, so changes can't be saved.") }}</strong> {{ _('Close EdgeCase and reopen it to finish.') }}</span>
+        <a href="{{ url_for('backups.backups_page') }}" style="color:#115D4F;font-weight:500;white-space:nowrap;">{{ _('Or cancel the restore') }}</a>
     </div>
     {% endif %}
     <main>
@@ -148,10 +148,10 @@
     <!-- Server disconnect overlay -->
     <div id="disconnect-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 10000; align-items: center; justify-content: center;">
         <div style="background: white; padding: 2rem; border-radius: 1rem; max-width: 350px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
-            <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700;">Server Disconnected</h2>
-            <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.9375rem;">The server has stopped. Refresh the page to reconnect.</p>
+            <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700;">{{ _('Server Disconnected') }}</h2>
+            <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.9375rem;">{{ _('The server has stopped. Refresh the page to reconnect.') }}</p>
             <button onclick="location.reload()" class="btn" style="width: 100%;">
-                Refresh Page
+                {{ _('Refresh Page') }}
             </button>
         </div>
     </div>
@@ -167,15 +167,15 @@
     <!-- Session timeout warning overlay -->
     <div id="timeout-warning-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 9999; align-items: center; justify-content: center;">
         <div style="background: white; padding: 2rem; border-radius: 1rem; max-width: 400px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
-            <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700;">Session Expiring Soon</h2>
-            <p style="color: #6B7280; margin-bottom: 0.5rem; font-size: 0.9375rem;">Your session will expire in <strong id="timeout-countdown">--</strong> seconds.</p>
-            <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.875rem;">Any unsaved work may be lost.</p>
+            <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700;">{{ _('Session Expiring Soon') }}</h2>
+            <p style="color: #6B7280; margin-bottom: 0.5rem; font-size: 0.9375rem;">{{ _('Your session will expire in %(seconds)s seconds.')|safe|format(seconds='<strong id="timeout-countdown">--</strong>'|safe) }}</p>
+            <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.875rem;">{{ _('Any unsaved work may be lost.') }}</p>
             <div style="display: flex; gap: 0.75rem;">
                 <button onclick="stayLoggedIn()" class="btn" style="flex: 1;">
-                    Stay Logged In
+                    {{ _('Stay Logged In') }}
                 </button>
                 <button onclick="logOutNow()" class="btn btn-secondary" style="flex: 1;">
-                    Log Out
+                    {{ _('Log Out') }}
                 </button>
             </div>
         </div>
@@ -295,6 +295,7 @@
 <!-- Shared utilities (escapeHtml, autoResizeTextarea, calculateThreeWayFee, color palette)
          Must load before page-specific scripts -->
     <script>window.CURRENCY_SYMBOL = {{ currency_symbol|tojson }};</script>
+    <script>window.TRANSLATIONS = {{ script_catalog()|tojson }};</script>
     <script src="{{ url_for('static', filename='js/shared_utils.js', v=static_v) }}"></script>
 
     <!-- Choices.js for styled dropdowns -->
@@ -518,10 +519,10 @@
             const container = document.createElement('div');
             container.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 1rem; box-shadow: 0 4px 20px rgba(0,0,0,0.15); text-align: center; max-width: 350px;';
             container.innerHTML = `
-                <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700; font-family: 'Lexend', sans-serif;">Session Timed Out</h2>
-                <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.9375rem; font-family: 'Lexend', sans-serif;">Your session has expired due to inactivity. Please log in again.</p>
+                <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700; font-family: 'Lexend', sans-serif;">${escapeHtml({{ _('Session Timed Out')|tojson }})}</h2>
+                <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.9375rem; font-family: 'Lexend', sans-serif;">${escapeHtml({{ _('Your session has expired due to inactivity. Please log in again.')|tojson }})}</p>
                 <button onclick="window.location.href='/login'" style="padding: 0.75rem 1.5rem; background: #BFDCDC; color: #115D4F; border: none; border-radius: 0.75rem; font-size: 0.9375rem; font-weight: 600; cursor: pointer; width: 100%; font-family: 'Lexend', sans-serif;">
-                    Log In
+                    ${escapeHtml({{ _('Log In')|tojson }})}
                 </button>
             `;
             document.body.appendChild(container);
@@ -532,10 +533,10 @@
     <!-- Session expired overlay -->
     <div id="session-expired-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 10001; align-items: center; justify-content: center;">
         <div style="background: white; padding: 2rem; border-radius: 1rem; max-width: 350px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.15);">
-            <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700;">Session Expired</h2>
-            <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.9375rem;">Please log in again to continue.</p>
+            <h2 style="color: #1F2937; margin-bottom: 0.75rem; font-size: 1.375rem; font-weight: 700;">{{ _('Session Expired') }}</h2>
+            <p style="color: #6B7280; margin-bottom: 1.5rem; font-size: 0.9375rem;">{{ _('Please log in again to continue.') }}</p>
             <button onclick="window.location.href='/login'" class="btn" style="width: 100%;">
-                Log In
+                {{ _('Log In') }}
             </button>
         </div>
     </div>
@@ -586,7 +587,7 @@
                         if (btn.disabled) return;
                         btn.dataset.originalText = btn.textContent;
                         btn.disabled = true;
-                        btn.textContent = 'Please wait...';
+                        btn.textContent = {{ _('Please wait...')|tojson }};
                     });
                 }, 0);
             });
@@ -714,8 +715,8 @@
     <div id="server-disconnected-overlay" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 99999; justify-content: center; align-items: center;">
         <div style="background: white; padding: 2rem; border-radius: 1rem; text-align: center; max-width: 400px; box-shadow: 0 4px 20px rgba(0,0,0,0.3);">
             <div style="font-size: 2rem; margin-bottom: 1rem;">⚠️</div>
-            <h2 style="margin: 0 0 0.5rem 0; color: #1a202c;">Server Disconnected</h2>
-            <p style="margin: 0; color: #4a5568;">The EdgeCase server has stopped. Please restart it to continue.</p>
+            <h2 style="margin: 0 0 0.5rem 0; color: #1a202c;">{{ _('Server Disconnected') }}</h2>
+            <p style="margin: 0; color: #4a5568;">{{ _('The EdgeCase server has stopped. Please restart it to continue.') }}</p>
         </div>
     </div>
     
