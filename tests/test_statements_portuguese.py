@@ -38,7 +38,7 @@ def test_the_page_in_portuguese(client, app_db, portion):
         empty_and_full.append(set(shown_texts(client.get('/statements/').get_data(as_text=True))))
     text = visible(client.get('/statements/').get_data(as_text=True))
     for portuguese in ('Extratos em aberto', 'Gerar novos extratos', 'Buscar a faturar', 'pronto', 'enviado', 'parcial',
-                       'Registrar pagamento', 'Baixar extrato', 'Incobrável', 'Revise o e-mail antes de enviar'):
+                       'Registrar pagamento', 'Dar baixa no extrato', 'Incobrável', 'Revise o e-mail antes de enviar'):
         assert portuguese in text, portuguese
     same = {words for words in empty_and_full[0] & empty_and_full[1] if re.search('[A-Za-z]{2}', words)}
     assert same <= {'Ana Silva', 'P-1', 'OK', 'EdgeCase Equalizer', 'Backup', 'Status'}
@@ -77,7 +77,7 @@ def test_refusals(client, app_db, cid, portion):  # noqa: F811
         assert answer.status_code >= 400 and answer.get_json()['error'].startswith(message), (url, answer.get_json())
     client.post('/statements/write-off', json={'portion_id': portion['sent'], 'reason': 'waived'})
     again = client.post('/statements/write-off', json={'portion_id': portion['sent'], 'reason': 'waived'})
-    assert again.get_json()['error'] == 'Este extrato já foi baixado.'
+    assert again.get_json()['error'] == 'Já foi dada baixa neste extrato.'
 
 
 def test_what_is_saved_stays_in_english_until_the_pdfs_are_translated(client, app_db, cid, portion):  # noqa: F811
@@ -259,4 +259,4 @@ def test_writing_off():
         'Escolha um motivo', 'Nada será lançado no livro-caixa. O valor não pago nunca foi contado como receita.',
         'Os registros podem ser corrigidos e cobrados de novo. O que já foi pago volta para o crédito do cliente.',
         'A dívida será encerrada. Nada será lançado no livro-caixa.', 'Informe uma explicação. Nada será lançado no livro-caixa.',
-        'Informe uma explicação', 'Extrato baixado']
+        'Informe uma explicação', 'Baixa registrada']

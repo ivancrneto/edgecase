@@ -1,6 +1,6 @@
 # Portuguese (Brazil). The user is "você".
 # client = cliente; session = sessão; statement = extrato;
-# ledger = livro-caixa; write off = baixar
+# ledger = livro-caixa; write off = dar baixa
 msgid ""
 msgstr ""
 "Project-Id-Version: EdgeCase Equalizer\n"
@@ -904,7 +904,7 @@ msgid "Error searching for unbilled sessions"
 msgstr "Erro ao buscar sessões a faturar"
 
 msgid "Error writing off statement"
-msgstr "Erro ao baixar o extrato"
+msgstr "Erro ao dar baixa no extrato"
 
 msgid "Error:"
 msgstr "Erro:"
@@ -1986,7 +1986,7 @@ msgid "Statement portion not found"
 msgstr "Extrato não encontrado"
 
 msgid "Statement written off"
-msgstr "Extrato baixado"
+msgstr "Baixa registrada"
 
 msgid "Statements"
 msgstr "Extratos"
@@ -2259,7 +2259,7 @@ msgid "This statement has already been settled."
 msgstr "Este extrato já foi quitado."
 
 msgid "This statement has already been written off."
-msgstr "Este extrato já foi baixado."
+msgstr "Já foi dada baixa neste extrato."
 
 msgid "This text is recorded in the client file as the Communication entry."
 msgstr "Este texto fica registrado como mensagem na ficha do cliente."
@@ -2434,10 +2434,10 @@ msgid "Work Phone"
 msgstr "Telefone do trabalho"
 
 msgid "Write Off"
-msgstr "Baixar"
+msgstr "Dar baixa"
 
 msgid "Write Off Statement"
-msgstr "Baixar extrato"
+msgstr "Dar baixa no extrato"
 
 msgid "Write down your recovery key"
 msgstr "Anote sua chave de recuperação"
