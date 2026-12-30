@@ -5,13 +5,14 @@ Extracted from the entries.py split (Step B-I).
 from datetime import datetime
 
 from flask import render_template, request, redirect, url_for
+from core.i18n import gettext
 from core.billing import item_shares_problem
 from web.utils import get_today_date_parts
 from web.blueprints.entries.common import entries_bp, get_db, safe_float, safe_money
 from web.blueprints.entries.saving import SaveRefused, create_entry, revision, save_entry
 
 
-def _day(text, what):
+def _day(text, problem):
     """Midnight on a YYYY-MM-DD date, or None if it was left blank."""
     if not text:
         return None
@@ -19,7 +20,7 @@ def _day(text, what):
         return int(datetime.strptime(text, '%Y-%m-%d').timestamp())
     except ValueError:
         # A malformed date is a mistake in the form, not a 500 (CODE_REVIEW L12)
-        raise SaveRefused(f"Invalid date: please enter the {what} date as YYYY-MM-DD.")
+        raise SaveRefused(problem)
 
 
 def _item_from_form(form, old=None):
@@ -34,7 +35,8 @@ def _item_from_form(form, old=None):
             'item_date', 'base_price', 'tax_rate', 'fee',
             'guardian1_amount', 'guardian2_amount')}}
     data.update({
-        'item_date': _day(form.get('item_date'), 'item'),
+        'item_date': _day(form.get('item_date'), gettext(
+            "Invalid date: please enter the item date as YYYY-MM-DD.")),
         'base_price': safe_money(form.get('base_price'), 0),
         'tax_rate': safe_float(form.get('tax_rate'), 0),
         'fee': safe_money(form.get('fee'), 0),
@@ -59,7 +61,7 @@ def create_item(client_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     profile = db.get_profile_entry(client_id)
@@ -87,7 +89,7 @@ def edit_item(client_id, entry_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client_type = db.get_client_type(client['type_id'])
     profile = db.get_profile_entry(client_id)
@@ -95,7 +97,7 @@ def edit_item(client_id, entry_id):
     
     # Verify entry belongs to this client (CODE_REVIEW M6)
     if not item or item['class'] != 'item' or item['client_id'] != client_id:
-        return "Item not found", 404
+        return gettext("Item not found"), 404
     
     # Redirect to redacted view if this entry has been redacted
     if item.get('is_redacted'):

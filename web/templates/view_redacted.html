@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Redacted Entry - EdgeCase Equalizer{% endblock %}
+{% block title %}{{ _('Redacted Entry') }} - EdgeCase Equalizer{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/redact.css', v=static_v) }}">
@@ -11,41 +11,41 @@
 <div class="card card-narrow">
     <div class="entry-header">
         <div>
-            <h2><i data-lucide="shield-off" class="page-icon"></i>Redacted Entry</h2>
+            <h2><i data-lucide="shield-off" class="page-icon"></i>{{ _('Redacted Entry') }}</h2>
             <div class="text-muted">
                 <div class="client-info-line">
                     <span class="type-badge" style="background-color: {{ client.type.color }}">
-                        {{ client.type.name }}
+                        {{ client.type.name|client_type_name }}
                     </span>
                 </div>
                 <div class="client-info-line">
                     {{ client.first_name }} {% if client.middle_name %}{{ client.middle_name }}{% endif %} {{ client.last_name }}
                 </div>
                 <div>
-                    File #{{ client.file_number }}
+                    {{ _('File #%(number)s')|format(number=client.file_number) }}
                 </div>
             </div>
         </div>
         <a href="{{ url_for('clients.client_file', client_id=client.id) }}" class="btn">
-            <i data-lucide="arrow-left" class="icon-sm"></i> Back
+            <i data-lucide="arrow-left" class="icon-sm"></i> {{ _('Back') }}
         </a>
     </div>
     
     <div class="redacted-notice">
-        This entry has been redacted
+        {{ _('This entry has been redacted') }}
     </div>
     
     <div class="redacted-metadata">
-        <h4>Entry Metadata</h4>
+        <h4>{{ _('Entry Metadata') }}</h4>
         
         <div class="metadata-grid">
             <div class="metadata-item">
-                <span class="metadata-label">Entry Type</span>
-                <span class="metadata-value">{{ entry.class|capitalize }}</span>
+                <span class="metadata-label">{{ _('Entry Type') }}</span>
+                <span class="metadata-value">{{ {'session': _('Session'), 'communication': _('Communication'), 'absence': _('Absence'), 'item': _('Item')}[entry.class] }}</span>
             </div>
             
             <div class="metadata-item">
-                <span class="metadata-label">Entry Date</span>
+                <span class="metadata-label">{{ _('Entry Date') }}</span>
                 <span class="metadata-value">
                     {% if entry.class == 'session' %}
                         {{ entry.session_date|timestamp_to_date }}
@@ -54,27 +54,27 @@
                     {% elif entry.class == 'absence' %}
                         {{ entry.absence_date|timestamp_to_date }}
                     {% elif entry.class == 'item' %}
-                        {{ entry.item_date|timestamp_to_date if entry.item_date else 'Not set' }}
+                        {{ entry.item_date|timestamp_to_date if entry.item_date else _('Not set') }}
                     {% endif %}
                 </span>
             </div>
             
             <div class="metadata-item">
-                <span class="metadata-label">Created</span>
+                <span class="metadata-label">{{ _('Created') }}</span>
                 <span class="metadata-value">{{ entry.created_at|timestamp_to_date }}</span>
             </div>
         </div>
         
-        <h4>Redaction Details</h4>
+        <h4>{{ _('Redaction Details') }}</h4>
         
         <div class="metadata-grid">
             <div class="metadata-item">
-                <span class="metadata-label">Redacted On</span>
+                <span class="metadata-label">{{ _('Redacted On') }}</span>
                 <span class="metadata-value">{{ entry.redacted_at|timestamp_to_date }}</span>
             </div>
             
             <div class="metadata-item full-width">
-                <span class="metadata-label">Reason</span>
+                <span class="metadata-label">{{ _('Reason') }}</span>
                 <span class="metadata-value">{{ entry.redaction_reason }}</span>
             </div>
         </div>

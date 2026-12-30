@@ -61,7 +61,7 @@ function updateFeesForFormat(format) {
     
     if (format === 'individual') {
         fees = feeSources.profileFees;
-        source = 'Profile';
+        source = t('Profile');
         
         // Also set duration from profile
         if (feeSources.profileFees.duration) {
@@ -72,7 +72,7 @@ function updateFeesForFormat(format) {
         // Couples/Family/Group: Check Link Group
         if (feeSources.linkGroups && feeSources.linkGroups[format]) {
             fees = feeSources.linkGroups[format];
-            source = `Link Group (${format.charAt(0).toUpperCase() + format.slice(1)})`;
+            source = t('Link Group (%(format)s)', {format: t(format.charAt(0).toUpperCase() + format.slice(1))});
             
             // Also set duration from link group
             if (feeSources.linkGroups[format].duration) {
@@ -80,8 +80,9 @@ function updateFeesForFormat(format) {
             }
         } else {
             // No link group found - show modal
-            const formatName = format.charAt(0).toUpperCase() + format.slice(1);
-            const message = `This client is not in a ${formatName} link group. To bill ${format} sessions, you need to create a link group with the "${formatName}" format first.`;
+            const formatName = t(format.charAt(0).toUpperCase() + format.slice(1));
+            const message = t('This client is not in a %(name)s link group. To bill %(format)s sessions, you need to create a link group with the "%(name)s" format first.',
+                {name: formatName, format: formatName.toLowerCase()});
             
             document.getElementById('missing-link-message').textContent = message;
             document.getElementById('missing-link-modal').style.display = 'flex';
@@ -98,7 +99,7 @@ function updateFeesForFormat(format) {
         baseFeeInput.value = parseFloat(fees.base || 0).toFixed(2);
         taxRateInput.value = parseFloat(fees.tax || 0).toFixed(2);
         totalFeeInput.value = parseFloat(fees.total || 0).toFixed(2);
-        feeSourceSpan.textContent = `Source: ${source}`;
+        feeSourceSpan.textContent = t('Source: %(source)s', {source});
     }
 }
 
@@ -144,9 +145,10 @@ const originalTaxRate = taxRateInput.value;
 const originalTotalFee = totalFeeInput.value;
 const originalDuration = durationInput.value;
 // Service as rendered (the last real session's service on a new entry).
-// Never restore "Consultation" itself -- e.g. when editing a consultation.
+// Never restore the consultation name itself -- e.g. when editing a consultation.
 const originalServiceRaw = (document.getElementById('service') || {}).value || '';
-const originalService = originalServiceRaw === 'Consultation' ? '' : originalServiceRaw;
+const isConsultationName = (name) => name === 'Consultation' || name === t('Consultation');
+const originalService = isConsultationName(originalServiceRaw) ? '' : originalServiceRaw;
 
 // Fetch consultation settings from database
 let consultationBase = '0.00';
@@ -198,11 +200,11 @@ consultationCheckbox.addEventListener('change', function() {
         
         // Auto-populate service field with "Consultation"
         if (serviceInput) {
-            serviceInput.value = 'Consultation';
+            serviceInput.value = t('Consultation');
         }
         
         if (!isEdit) {
-            sessionNumberDisplay.textContent = 'Consultation';
+            sessionNumberDisplay.textContent = t('Consultation');
         }
     } else {
         // Regular session: check if format is selected
@@ -222,12 +224,12 @@ consultationCheckbox.addEventListener('change', function() {
         
         // Only reset the service field if it still says "Consultation";
         // put back the prefill from the last real session (or blank)
-        if (serviceInput && serviceInput.value === 'Consultation') {
+        if (serviceInput && isConsultationName(serviceInput.value)) {
             serviceInput.value = originalService;
         }
         
         if (!isEdit) {
-            sessionNumberDisplay.textContent = 'Session ' + nextSessionNumber;
+            sessionNumberDisplay.textContent = t('Session %(number)s', {number: nextSessionNumber});
         }
     }
 });
@@ -413,13 +415,15 @@ function showAiScribeValidationMessage() {
     let modal = document.getElementById('ai-scribe-validation-modal');
     if (!modal) {
         // Create the modal
+        const title = t('Fill in Session Details First');
+        const message = t('Please fill in the required session details (date, time, modality, format, duration) before using AI Scribe.');
         modal = document.createElement('div');
         modal.id = 'ai-scribe-validation-modal';
         modal.className = 'modal-overlay';
         modal.innerHTML = `
             <div class="modal-content">
-                <h3>Fill in Session Details First</h3>
-                <p>Please fill in the required session details (date, time, modality, format, duration) before using AI Scribe.</p>
+                <h3>${title}</h3>
+                <p>${message}</p>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-primary" onclick="document.getElementById('ai-scribe-validation-modal').style.display='none'">OK</button>
                 </div>
@@ -480,10 +484,11 @@ function showFormValidationModal(fieldLabels) {
     if (!modal) {
         modal = document.createElement('div');
         modal.id = 'form-validation-modal';
+        const title = t('Missing Required Information');
         modal.className = 'modal-overlay';
         modal.innerHTML = `
             <div class="modal-content">
-                <h3>Missing Required Information</h3>
+                <h3>${title}</h3>
                 <p id="form-validation-fields"></p>
                 <div class="modal-actions">
                     <button type="button" class="btn"
@@ -493,7 +498,7 @@ function showFormValidationModal(fieldLabels) {
         document.body.appendChild(modal);
     }
     document.getElementById('form-validation-fields').textContent =
-        'Please complete: ' + fieldLabels.join(', ') + '.';
+        t('Please complete: %(fields)s.', {fields: fieldLabels.join(', ')});
     modal.classList.add('visible');
 }
 
@@ -503,7 +508,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     const labelFor = (el) => {
         const lab = el.id && document.querySelector(`label[for="${el.id}"]`);
-        return (lab && lab.textContent.trim()) || el.name || el.id || 'A required field';
+        return (lab && lab.textContent.trim()) || el.name || el.id || t('A required field');
     };
 
     form.querySelectorAll('button[type="submit"]').forEach((btn) => {
@@ -573,7 +578,7 @@ document.addEventListener('DOMContentLoaded', function() {
         // assignment still replaces the text node, and during the blur
         // caused by pressing Save that makes WebKit drop the click
         // (see form-guard.js).
-        const label = dirty ? 'Save Changes' : 'No Changes';
+        const label = dirty ? t('Save Changes') : t('No Changes');
         if (saveBtn.textContent !== label) saveBtn.textContent = label;
     };
 

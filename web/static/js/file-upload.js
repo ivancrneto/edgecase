@@ -44,19 +44,21 @@ function handleFileSelected(inputElement) {
 function addNewFileRow() {
     const container = document.getElementById('file-inputs');
     
+    const choose = t('Choose file'), description = t('Description (optional)');
+    const brief = t('Brief description'), remove = t('Remove');
     const newRow = document.createElement('div');
     newRow.className = 'file-input-row';
     newRow.innerHTML = `
         <div class="file-row-grid">
             <div class="file-col">
-                <label>Choose file</label>
+                <label>${choose}</label>
                 <input type="file" name="files[]" class="file-input" onchange="handleFileSelected(this)">
             </div>
             <div class="file-col">
-                <label>Description (optional)</label>
-                <input type="text" name="file_descriptions[]" placeholder="Brief description">
+                <label>${description}</label>
+                <input type="text" name="file_descriptions[]" placeholder="${brief}">
             </div>
-            <button type="button" class="btn-small btn-danger remove-file-btn" onclick="removeFileRow(this)">Remove</button>
+            <button type="button" class="btn-small btn-danger remove-file-btn" onclick="removeFileRow(this)">${remove}</button>
         </div>
     `;
     
@@ -140,13 +142,13 @@ function confirmDelete() {
         if (response.ok) {
             window.location.reload();
         } else {
-            showMessage('Error deleting attachment');
+            showMessage(t('Error deleting attachment'));
             closeDeleteModal();
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        showMessage('Error deleting attachment');
+        showMessage(t('Error deleting attachment'));
         closeDeleteModal();
     });
 }

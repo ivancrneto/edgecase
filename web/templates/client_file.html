@@ -44,7 +44,7 @@
                     </div>
                 </div>
                 <br>
-                <span class="file-number">{{ _('File #') }}{{ client.file_number }}</span>
+                <span class="file-number">{{ _('File #%(number)s')|format(number=client.file_number) }}</span>
                 <div class="client-balance-summary">
                     <span class="balance-item{% if unbilled_is_zero %} balance-zero{% endif %}">
                         <span class="balance-label">{{ _('Unbilled') }}</span>

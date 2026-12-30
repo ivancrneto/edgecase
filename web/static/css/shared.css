@@ -1907,6 +1907,8 @@ tbody tr:hover {
 
 .entry-form-actions {
     display: flex;
+    flex-wrap: wrap;    /* longer labels on a phone */
+    gap: 0.5rem;
     justify-content: space-between;
     align-items: center;
     margin-top: 2rem;
