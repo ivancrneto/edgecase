@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Clients - EdgeCase Equalizer{% endblock %}
+{% block title %}{{ _('Clients') }} - EdgeCase Equalizer{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/main_view.css', v=static_v) }}">
@@ -17,19 +17,19 @@
 <div class="stats-container" id="stats-container">
     <div class="stat-card blue" draggable="true" data-card-id="active-clients">
         <div class="stat-number">{{ active_count }}</div>
-        <div class="stat-label">Active Clients</div>
+        <div class="stat-label">{{ _('Active Clients') }}</div>
     </div>
     <div class="stat-card purple" draggable="true" data-card-id="sessions-month">
         <div class="stat-number">{{ sessions_this_month }}</div>
-        <div class="stat-label">Sessions This Month</div>
+        <div class="stat-label">{{ _('Sessions This Month') }}</div>
     </div>
     <div class="stat-card coral" draggable="true" data-card-id="pending-invoices">
         <div class="stat-number">{{ pending_invoices }}</div>
-        <div class="stat-label">Pending Invoices</div>
+        <div class="stat-label">{{ _('Pending Invoices') }}</div>
     </div>
     <div class="stat-card mint" draggable="true" data-card-id="billable-month">
         <div class="stat-number">{{ currency|currency_symbol }}{{ "%.2f"|format(unbilled_total|default(0)) }}</div>
-        <div class="stat-label">Unbilled</div>
+        <div class="stat-label">{{ _('Unbilled') }}</div>
     </div>
     <div class="stat-card peach" draggable="true" data-card-id="current-time">
         <div class="stat-number" id="current-time">{{ current_time }}</div>
@@ -38,16 +38,16 @@
     <div class="stat-card lavender nav-card" draggable="true" data-card-id="navigation">
     <div class="grid-2-col">
         <a href="{{ url_for('settings.settings_page') }}" class="nav-btn peach">
-            <i data-lucide="sliders-horizontal" class="icon-sm icon-inline"></i>Settings
+            <i data-lucide="sliders-horizontal" class="icon-sm icon-inline"></i>{{ _('Settings') }}
         </a>
         <a href="{{ url_for('backups.backups_page') }}" class="nav-btn sage">
-            <i data-lucide="hard-drive-download" class="icon-sm icon-inline"></i>Backup
+            <i data-lucide="hard-drive-download" class="icon-sm icon-inline"></i>{{ _('Backup') }}
         </a>
         <a href="{{ url_for('ledger.ledger') }}" class="nav-btn teal">
-            <i data-lucide="wallet" class="icon-sm icon-inline"></i>Ledger
+            <i data-lucide="wallet" class="icon-sm icon-inline"></i>{{ _('Ledger') }}
         </a>
         <a href="{{ url_for('statements.outstanding_statements') }}" class="nav-btn purple">
-            <i data-lucide="file-text" class="icon-sm icon-inline"></i>Statements
+            <i data-lucide="file-text" class="icon-sm icon-inline"></i>{{ _('Statements') }}
         </a>
     </div>
 </div>
@@ -60,7 +60,7 @@
         <!-- Filter Dropdown -->
         <div class="dropdown-wrapper">
             <button class="dropdown-btn" id="filter-button">
-                Filter: {{ type_filter|length }} type{{ 's' if type_filter|length != 1 else '' }} ▾
+                {{ ngettext('Filter: %(n)s type', 'Filter: %(n)s types', type_filter|length)|format(n=type_filter|length) }} ▾
             </button>
             <div id="filter-dropdown" class="dropdown-menu-positioned min-width-200" style="display: none;">
                 <div id="filter-form">
@@ -72,7 +72,7 @@
                     <label class="dropdown-label">
                         <input type="checkbox" name="type" value="{{ client_type.id }}" 
                                {% if client_type.id|string in type_filter %}checked{% endif %}>
-                        <span>{{ client_type.name }}</span>
+                        <span>{{ client_type.name|client_type_name }}</span>
                     </label>
                     {% endfor %}
                 </div>
@@ -81,29 +81,31 @@
         
         <!-- Sort Dropdown -->
         <div class="dropdown-wrapper">
+            {% set sort_names = {'last_name': _('Last Name'), 'first_name': _('First Name'), 'file_number': _('File Number'),
+                                 'last_session': _('Last Session'), 'created': _('Created')} %}
             <button class="dropdown-btn" onclick="toggleDropdown('sort-dropdown')">
-                Sort: {{ sort_by|replace('_', ' ')|title }} ▾
+                {{ _('Sort: %(name)s')|format(name=sort_names.get(sort_by, sort_by|replace('_', ' ')|title)) }} ▾
             </button>
             <div id="sort-dropdown" class="dropdown-menu-positioned min-width-200" style="display: none;">
                 <a href="?sort=last_name&order={{ 'desc' if sort_by == 'last_name' and sort_order == 'asc' else 'asc' }}{% for t in type_filter %}&type={{ t }}{% endfor %}&search={{ search }}&view={{ view_mode }}" 
                    class="dropdown-item dropdown-item-sm">
-                    Last Name {{ '↓' if sort_by == 'last_name' and sort_order == 'desc' else '↑' if sort_by == 'last_name' else '' }}
+                    {{ _('Last Name') }} {{ '↓' if sort_by == 'last_name' and sort_order == 'desc' else '↑' if sort_by == 'last_name' else '' }}
                 </a>
                 <a href="?sort=first_name&order={{ 'desc' if sort_by == 'first_name' and sort_order == 'asc' else 'asc' }}{% for t in type_filter %}&type={{ t }}{% endfor %}&search={{ search }}&view={{ view_mode }}" 
                    class="dropdown-item dropdown-item-sm">
-                    First Name {{ '↓' if sort_by == 'first_name' and sort_order == 'desc' else '↑' if sort_by == 'first_name' else '' }}
+                    {{ _('First Name') }} {{ '↓' if sort_by == 'first_name' and sort_order == 'desc' else '↑' if sort_by == 'first_name' else '' }}
                 </a>
                 <a href="?sort=file_number&order={{ 'desc' if sort_by == 'file_number' and sort_order == 'asc' else 'asc' }}{% for t in type_filter %}&type={{ t }}{% endfor %}&search={{ search }}&view={{ view_mode }}" 
                    class="dropdown-item dropdown-item-sm">
-                    File Number {{ '↓' if sort_by == 'file_number' and sort_order == 'desc' else '↑' if sort_by == 'file_number' else '' }}
+                    {{ _('File Number') }} {{ '↓' if sort_by == 'file_number' and sort_order == 'desc' else '↑' if sort_by == 'file_number' else '' }}
                 </a>
                 <a href="?sort=last_session&order={{ 'desc' if sort_by == 'last_session' and sort_order == 'asc' else 'asc' }}{% for t in type_filter %}&type={{ t }}{% endfor %}&search={{ search }}&view={{ view_mode }}" 
                    class="dropdown-item dropdown-item-sm">
-                    Last Session {{ '↓' if sort_by == 'last_session' and sort_order == 'desc' else '↑' if sort_by == 'last_session' else '' }}
+                    {{ _('Last Session') }} {{ '↓' if sort_by == 'last_session' and sort_order == 'desc' else '↑' if sort_by == 'last_session' else '' }}
                 </a>
                 <a href="?sort=created&order={{ 'desc' if sort_by == 'created' and sort_order == 'asc' else 'asc' }}{% for t in type_filter %}&type={{ t }}{% endfor %}&search={{ search }}&view={{ view_mode }}" 
                    class="dropdown-item dropdown-item-sm">
-                    Created {{ '↓' if sort_by == 'created' and sort_order == 'desc' else '↑' if sort_by == 'created' else '' }}
+                    {{ _('Created') }} {{ '↓' if sort_by == 'created' and sort_order == 'desc' else '↑' if sort_by == 'created' else '' }}
                 </a>
             </div>
         </div>
@@ -115,17 +117,17 @@
             <input type="hidden" name="order" value="{{ sort_order }}">
             <input type="hidden" name="view" value="{{ view_mode }}">
             <span class="search-icon"><i data-lucide="search"></i></span>
-            <input type="text" name="search" placeholder="Search clients..." value="{{ search }}">
+            <input type="text" name="search" placeholder="{{ _('Search clients...') }}" value="{{ search }}">
             <button type="button" class="clear-search" style="display: none;"><i data-lucide="x"></i></button>
         </form>
         
         <!-- View Toggle (JS-powered, no reload) -->
         <div class="view-toggle">
             <button type="button" class="view-toggle-btn" id="view-detailed-btn" onclick="setViewMode('detailed')">
-                Detailed
+                {{ _('Detailed') }}
             </button>
             <button type="button" class="view-toggle-btn" id="view-compact-btn" onclick="setViewMode('compact')">
-                Compact
+                {{ _('Compact') }}
             </button>
         </div>
     </div>
@@ -135,11 +137,11 @@
         <!-- Manage Dropdown -->
         <div class="dropdown-wrapper">
             <button class="dropdown-btn" onclick="toggleDropdown('manage-dropdown')">
-                <i data-lucide="settings"></i> Manage ▾
+                <i data-lucide="settings"></i> {{ _('Manage') }} ▾
             </button>
             <div id="manage-dropdown" class="dropdown-menu-positioned align-right padding-sm min-width-160" style="display: none;">
                 <a href="{{ url_for('clients.add_client') }}" class="dropdown-item">
-                    <i data-lucide="plus" class="icon-sm icon-inline"></i>Add Client
+                    <i data-lucide="plus" class="icon-sm icon-inline"></i>{{ _('Add Client') }}
                 </a>
                 {% if airlock_enabled %}
                 <a href="{{ url_for('airlock.invitations') }}" class="dropdown-item">
@@ -147,25 +149,25 @@
                 </a>
                 {% endif %}
                 <a href="{{ url_for('types.manage_types') }}" class="dropdown-item">
-                    <i data-lucide="tag" class="icon-sm icon-inline"></i>Edit Types
+                    <i data-lucide="tag" class="icon-sm icon-inline"></i>{{ _('Edit Types') }}
                 </a>
                 <a href="{{ url_for('links.manage_links') }}" class="dropdown-item">
-                    <i data-lucide="link" class="icon-sm icon-inline"></i>Edit Links
+                    <i data-lucide="link" class="icon-sm icon-inline"></i>{{ _('Edit Links') }}
                 </a>
 
                 <div class="dropdown-separator"></div>
 
                 <a href="{{ url_for('clients.wait_list') }}" class="dropdown-item">
-                    <i data-lucide="hourglass" class="icon-sm icon-inline"></i>Wait List
+                    <i data-lucide="hourglass" class="icon-sm icon-inline"></i>{{ _('Wait List') }}
                 </a>
                 <a href="{{ url_for('clients.deleted_clients') }}" class="dropdown-item">
-                    <i data-lucide="archive" class="icon-sm icon-inline"></i>Deleted
+                    <i data-lucide="archive" class="icon-sm icon-inline"></i>{{ _('Deleted') }}
                 </a>
 
                 <div class="dropdown-separator"></div>
                 
                 <a href="#" onclick="showLogoutModal(); return false;" class="dropdown-item dropdown-item-danger">
-                    <i data-lucide="log-out" class="icon-sm icon-inline"></i>Logout
+                    <i data-lucide="log-out" class="icon-sm icon-inline"></i>{{ _('Logout') }}
                 </a>
             </div>
         </div>
@@ -177,23 +179,23 @@
     <div class="legend-section">
         <div class="legend-item">
             <div class="legend-dot paid"></div>
-            <span>Paid / Up to date</span>
+            <span>{{ _('Paid / Up to date') }}</span>
         </div>
         <div class="legend-item">
             <div class="legend-dot pending"></div>
-            <span>Payment pending</span>
+            <span>{{ _('Payment pending') }}</span>
         </div>
         <div class="legend-item">
             <div class="legend-dot overdue"></div>
-            <span>Overdue (30+ days)</span>
+            <span>{{ _('Overdue (30+ days)') }}</span>
         </div>
     </div>
     <div class="legend-section">
         <div class="legend-item">
-            <span><u>Underlined</u> = Preferred contact</span>
+            <span><u>{{ _('Underlined') }}</u> = {{ _('Preferred contact') }}</span>
         </div>
         <div class="legend-item">
-            <i data-lucide="alert-triangle" class="icon-warning"></i> <span>= Do not leave message</span>
+            <i data-lucide="alert-triangle" class="icon-warning"></i> <span>= {{ _('Do not leave message') }}</span>
         </div>
     </div>
 </div>
@@ -202,12 +204,12 @@
 {% if clients %}
     <!-- Column Headers (visibility controlled by JS view mode) -->
     <div class="column-headers" id="column-headers">
-        <div class="col-status">Status/Type</div>
+        <div class="col-status">{{ _('Status/Type') }}</div>
         <div class="col-type"></div>
-        <div class="col-file">File #</div>
-        <div class="col-name">Name</div>
-        <div class="col-contact">Contact</div>
-        <div class="col-dates">Created / Last Session</div>
+        <div class="col-file">{{ _('File #') }}</div>
+        <div class="col-name">{{ _('Name') }}</div>
+        <div class="col-contact">{{ _('Contact') }}</div>
+        <div class="col-dates">{{ _('Created / Last Session') }}</div>
     </div>
     
     <div class="clients-container" id="clients-container">
@@ -221,11 +223,11 @@
             <div class="detailed-content">
                 <div class="payment-dot {{ client.payment_status }}"></div>
                 <span class="type-badge" style="background-color: {{ client.type.color }}">
-                    {{ client.type.name }}
+                    {{ client.type.name|client_type_name }}
                 </span>
                 <span class="file-number">{{ client.file_number }}</span>
                 <div class="name-group">
-                    {% if client.is_linked %}<span class="link-icon" title="Linked to other clients"><i data-lucide="link" class="icon-sm"></i></span>{% endif %}
+                    {% if client.is_linked %}<span class="link-icon" title="{{ _('Linked to other clients') }}"><i data-lucide="link" class="icon-sm"></i></span>{% endif %}
                     <span class="client-name">{{ client.last_name }}, {{ client.first_name }}{% if client.middle_name %} {{ client.middle_name }}{% endif %}</span>
                 </div>
                 <div class="contact-info">
@@ -246,7 +248,7 @@
                 <div class="dates">
                     <span class="text-secondary-sm">{{ client.created_at|timestamp_to_date }}</span>
                     <span class="text-divider">/</span>
-                    <span class="text-secondary-sm">{{ client.last_session|timestamp_to_date if client.last_session else 'Never' }}</span>
+                    <span class="text-secondary-sm">{{ client.last_session|timestamp_to_date if client.last_session else _('Never') }}</span>
                 </div>
             </div>
             
@@ -255,11 +257,11 @@
                 <div class="card-header">
                     <div class="payment-dot {{ client.payment_status }}"></div>
                     <span class="type-badge" style="background-color: {{ client.type.color }}">
-                        {{ client.type.name }}
+                        {{ client.type.name|client_type_name }}
                     </span>
                     <span class="text-secondary-sm">{{ client.file_number }}</span>
                 </div>
-                <div class="client-name">{% if client.is_linked %}<span class="link-icon" title="Linked to other clients"><i data-lucide="link" class="icon-sm"></i></span>{% endif %}{{ client.last_name }}, {{ client.first_name }}{% if client.middle_name %} {{ client.middle_name }}{% endif %}</div>
+                <div class="client-name">{% if client.is_linked %}<span class="link-icon" title="{{ _('Linked to other clients') }}"><i data-lucide="link" class="icon-sm"></i></span>{% endif %}{{ client.last_name }}, {{ client.first_name }}{% if client.middle_name %} {{ client.middle_name }}{% endif %}</div>
                 <div class="contact-row">
                     {% if client.email %}
                     <a href="mailto:{{ client.email }}" class="contact-link {{ 'preferred' if client.preferred_contact == 'email' else '' }}" onclick="event.stopPropagation()">
@@ -276,9 +278,9 @@
                     {% endif %}
                 </div>
                 <div class="dates-row">
-                    <span>Created: {{ client.created_at|timestamp_to_date }}</span>
+                    <span>{{ _('Created') }}: {{ client.created_at|timestamp_to_date }}</span>
                     <span>•</span>
-                    <span>Last Session: {{ client.last_session|timestamp_to_date if client.last_session else 'Never' }}</span>
+                    <span>{{ _('Last Session') }}: {{ client.last_session|timestamp_to_date if client.last_session else _('Never') }}</span>
                 </div>
             </div>
         </div>
@@ -286,10 +288,10 @@
     </div>
 {% else %}
 <div class="empty-state">
-    <h3>No Clients Yet</h3>
-    <p>Add your first client.</p>
+    <h3>{{ _('No Clients Yet') }}</h3>
+    <p>{{ _('Add your first client.') }}</p>
     <p class="empty-state-actions">
-        <a href="{{ url_for('clients.add_client') }}" class="btn">+ Add Client</a>
+        <a href="{{ url_for('clients.add_client') }}" class="btn">+ {{ _('Add Client') }}</a>
     </p>
 </div>
 {% endif %}
@@ -302,19 +304,19 @@
     <div class="modal-content warning-border">
         <h3 class="modal-header-flex">
             <i data-lucide="alert-triangle" class="icon-warning-lg"></i>
-            Automatic Backup Failed
+            {{ _('Automatic Backup Failed') }}
         </h3>
         <p>
-            The automatic backup could not be completed. Please check your backup settings.
+            {{ _('The automatic backup could not be completed. Please check your backup settings.') }}
         </p>
         <p class="warning-box">
-            <strong>Error:</strong> {{ backup_warning }}
+            <strong>{{ _('Error:') }}</strong> {{ backup_warning }}
         </p>
         <div class="modal-actions space-between">
-            <button onclick="document.getElementById('backup-warning-modal').style.display='none'" class="btn btn-secondary">Dismiss</button>
+            <button onclick="document.getElementById('backup-warning-modal').style.display='none'" class="btn btn-secondary">{{ _('Dismiss') }}</button>
             <a href="{{ url_for('settings.settings_page') }}#backups" class="btn btn-primary btn-with-icon">
                 <i data-lucide="settings" class="icon-sm"></i>
-                Settings
+                {{ _('Settings') }}
             </a>
         </div>
     </div>
@@ -336,11 +338,10 @@
     <div class="modal-content max-w-700 warning-border">
         <h3 class="modal-title">
             <i data-lucide="alert-triangle" class="icon-inline-alert"></i>
-            File Retention Review Required
+            {{ _('File Retention Review Required') }}
         </h3>
         <p class="modal-body-text">
-            The following client files have exceeded their retention period and are due for deletion. 
-            Select the files you wish to permanently delete. An archive record will be kept for audit purposes.
+            {{ _('The following client files have exceeded their retention period and are due for deletion. Select the files you wish to permanently delete. An archive record will be kept for audit purposes.') }}
         </p>
         
         <div id="retention-list" class="scrollable-list">
@@ -348,12 +349,12 @@
         </div>
         
         <p class="warning-box mb-lg">
-            <strong>Warning:</strong> This action cannot be undone. All entries, attachments, and client data will be permanently deleted.
+            <strong>{{ _('Warning:') }}</strong> {{ _('This action cannot be undone. All entries, attachments, and client data will be permanently deleted.') }}
         </p>
         
         <div class="flex-between-gap">
-            <button onclick="deleteSelectedClients()" id="delete-selected-btn" class="btn-disabled" disabled>Delete Selected (0)</button>
-            <button onclick="closeRetentionModal()" class="btn">Review Later</button>
+            <button onclick="deleteSelectedClients()" id="delete-selected-btn" class="btn-disabled" disabled>{{ _('Delete Selected (%(n)s)')|format(n=0) }}</button>
+            <button onclick="closeRetentionModal()" class="btn">{{ _('Review Later') }}</button>
         </div>
     </div>
 </div>
@@ -361,13 +362,13 @@
 <!-- Delete Confirmation Modal -->
 <div id="delete-confirm-modal" class="modal-overlay darker">
     <div class="modal-content max-w-450 danger-border">
-        <h3 class="modal-title">Confirm Permanent Deletion</h3>
+        <h3 class="modal-title">{{ _('Confirm Permanent Deletion') }}</h3>
         <p class="modal-body-text mb-lg">
-            Are you sure you want to permanently delete <strong id="delete-count"></strong> client file(s)? This cannot be undone.
+            {{ _('Are you sure you want to permanently delete %(count)s client file(s)? This cannot be undone.')|safe|format(count='<strong id="delete-count"></strong>'|safe) }}
         </p>
         <div class="flex-between-gap">
-            <button onclick="cancelDeletion()" class="btn">Cancel</button>
-            <button onclick="confirmDeletion()" class="btn-danger-solid">Delete Permanently</button>
+            <button onclick="cancelDeletion()" class="btn">{{ _('Cancel') }}</button>
+            <button onclick="confirmDeletion()" class="btn-danger-solid">{{ _('Delete Permanently') }}</button>
         </div>
     </div>
 </div>
@@ -377,7 +378,7 @@
     <div class="modal-content max-w-300">
         <div class="logout-modal-content">
             <div class="logout-spinner"></div>
-            <p>Logging out...</p>
+            <p>{{ _('Logging out...') }}</p>
         </div>
     </div>
 </div>

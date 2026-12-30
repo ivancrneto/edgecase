@@ -420,6 +420,11 @@ def timestamp_to_date(timestamp):
         return '-'
     return datetime.fromtimestamp(timestamp).strftime('%Y-%m-%d')
 
+@app.template_filter('client_type_name')
+def client_type_name(name):
+    """The two default client types in the app's language; any other name as typed."""
+    return {'Active': i18n.gettext('Active'), 'Inactive': i18n.gettext('Inactive')}.get(name, name)
+
 @app.template_filter('earlier_text')
 def earlier_text_filter(edit):
     from core.db.edit_history import earlier_text

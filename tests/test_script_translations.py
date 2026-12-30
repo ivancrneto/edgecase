@@ -58,9 +58,16 @@ def test_scripts_get_the_active_catalog(client):
 
 
 def test_text_in_scripts_is_collected():
+    """Babel misses some calls, such as a t() inside another t()'s values."""
     pytest.importorskip('babel')
     from tools import translations
-    assert 'Cancel' in {m.id for m in translations.extract()}
+    collected = {i for m in translations.extract() for i in (m.id if isinstance(m.id, tuple) else [m.id])}
+    for path in STATIC.glob('*.js'):
+        if path.name.endswith('.min.js'):
+            continue
+        source = re.sub(r'/\*.*?\*/', '', path.read_text(encoding='utf-8'), flags=re.S)
+        for _quote, text in re.findall(r"""\btn?\((['"])(.*?)(?<!\\)\1""", source):
+            assert text in collected, f'{path.name}: put this text in a variable first: {text}'
 
 
 def test_no_script_translates_inside_a_backtick_string():

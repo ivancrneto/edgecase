@@ -11,6 +11,10 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
 #, python-format
+msgid "%(month)s %(day)s, %(year)s"
+msgstr "%(day)s de %(month)s de %(year)s"
+
+#, python-format
 msgid "%(n)s more character needed."
 msgid_plural "%(n)s more characters needed."
 msgstr[0] "Falta %(n)s caractere."
@@ -19,11 +23,46 @@ msgstr[1] "Faltam %(n)s caracteres."
 msgid "A restore is waiting, so changes can't be saved."
 msgstr "Há uma restauração pendente, por isso não é possível salvar alterações."
 
+msgid "Active"
+msgstr "Ativo"
+
+msgid "Active Clients"
+msgstr "Clientes ativos"
+
+msgid "Add Client"
+msgstr "Adicionar cliente"
+
+msgid "Add your first client."
+msgstr "Adicione seu primeiro cliente."
+
 msgid "Already had a practice on this computer?"
 msgstr "Já tinha um consultório neste computador?"
 
+msgid "An error occurred while deleting clients."
+msgstr "Ocorreu um erro ao excluir os clientes."
+
 msgid "Any unsaved work may be lost."
 msgstr "O que não foi salvo pode ser perdido."
+
+msgid "April"
+msgstr "abril"
+
+#, python-format
+msgid ""
+"Are you sure you want to permanently delete %(count)s client file(s)? "
+"This cannot be undone."
+msgstr ""
+"Tem certeza de que deseja excluir permanentemente %(count)s "
+"prontuário(s)? Esta ação não pode ser desfeita."
+
+msgid "August"
+msgstr "agosto"
+
+msgid "Automatic Backup Failed"
+msgstr "O backup automático falhou"
+
+msgid "Backup"
+msgstr "Backup"
 
 msgid "Can't open it?"
 msgstr "Não consegue abrir?"
@@ -31,11 +70,23 @@ msgstr "Não consegue abrir?"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid "Clients"
+msgstr "Clientes"
+
 msgid "Close EdgeCase and reopen it to finish."
 msgstr "Feche o EdgeCase e abra de novo para concluir."
 
+msgid "Compact"
+msgstr "Compacto"
+
 msgid "Confirm Password"
 msgstr "Confirmar senha"
+
+msgid "Confirm Permanent Deletion"
+msgstr "Confirmar exclusão permanente"
+
+msgid "Contact"
+msgstr "Contato"
 
 msgid "Create Database"
 msgstr "Criar banco de dados"
@@ -46,6 +97,12 @@ msgstr "Criar senha mestra"
 msgid "Create Password"
 msgstr "Criar senha"
 
+msgid "Created"
+msgstr "Cadastro"
+
+msgid "Created / Last Session"
+msgstr "Cadastro / Última sessão"
+
 #, python-format
 msgid "Database error: %(error)s"
 msgstr "Erro no banco de dados: %(error)s"
@@ -53,11 +110,73 @@ msgstr "Erro no banco de dados: %(error)s"
 msgid "Database error: Invalid master password."
 msgstr "Senha incorreta"
 
+msgid "December"
+msgstr "dezembro"
+
+msgid "Delete Permanently"
+msgstr "Excluir permanentemente"
+
+#, python-format
+msgid "Delete Selected (%(n)s)"
+msgstr "Excluir selecionados (%(n)s)"
+
+msgid "Deleted"
+msgstr "Excluídos"
+
+msgid "Deleting..."
+msgstr "Excluindo..."
+
+msgid "Detailed"
+msgstr "Detalhado"
+
+msgid "Dismiss"
+msgstr "Fechar"
+
+msgid "Do not leave message"
+msgstr "Não deixar recado"
+
 msgid "EdgeCase will try again the next time it starts."
 msgstr "O EdgeCase tentará de novo na próxima vez que for iniciado."
 
+msgid "Edit Links"
+msgstr "Editar vínculos"
+
+msgid "Edit Types"
+msgstr "Editar tipos"
+
 msgid "Enter your master password to continue"
 msgstr "Digite sua senha mestra para continuar"
+
+msgid "Error:"
+msgstr "Erro:"
+
+#, python-format
+msgid "Error: %(error)s"
+msgstr "Erro: %(error)s"
+
+msgid "February"
+msgstr "fevereiro"
+
+msgid "File #"
+msgstr "Prontuário"
+
+msgid "File Number"
+msgstr "Nº do prontuário"
+
+msgid "File Retention Review Required"
+msgstr "Prontuários com prazo de guarda vencido"
+
+#, python-format
+msgid "Filter: %(n)s type"
+msgid_plural "Filter: %(n)s types"
+msgstr[0] "Filtro: %(n)s tipo"
+msgstr[1] "Filtro: %(n)s tipos"
+
+msgid "First Name"
+msgstr "Nome"
+
+msgid "First contact:"
+msgstr "Primeiro contato:"
 
 msgid "Forgotten your password? Use your recovery key"
 msgstr "Esqueceu sua senha? Use sua chave de recuperação"
@@ -70,6 +189,9 @@ msgstr ""
 "Se você esquecer sua senha mestra, não será possível recuperar seus "
 "registros."
 
+msgid "Inactive"
+msgstr "Inativo"
+
 msgid "Incorrect password"
 msgstr "Senha incorreta"
 
@@ -80,26 +202,92 @@ msgstr ""
 "Ele abre com a senha mestra em uso quando o backup foi feito, que pode "
 "não ser a sua senha atual."
 
+msgid "January"
+msgstr "janeiro"
+
+msgid "July"
+msgstr "julho"
+
+msgid "June"
+msgstr "junho"
+
+msgid "Last Name"
+msgstr "Sobrenome"
+
+msgid "Last Session"
+msgstr "Última sessão"
+
+msgid "Last contact:"
+msgstr "Último contato:"
+
+msgid "Ledger"
+msgstr "Livro-caixa"
+
+msgid "Linked to other clients"
+msgstr "Vinculado a outros clientes"
+
 msgid "Log In"
 msgstr "Entrar"
 
 msgid "Log Out"
 msgstr "Sair"
 
+msgid "Logging out..."
+msgstr "Saindo..."
+
 msgid "Login"
 msgstr "Entrar"
+
+msgid "Logout"
+msgstr "Sair"
 
 msgid "Long enough."
 msgstr "Tamanho suficiente."
 
+msgid "Manage"
+msgstr "Gerenciar"
+
+msgid "March"
+msgstr "março"
+
 msgid "Master Password"
 msgstr "Senha mestra"
+
+msgid "May"
+msgstr "maio"
+
+msgid "Minor"
+msgstr "Menor de idade"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Never"
+msgstr "Nunca"
+
+msgid "No Clients Yet"
+msgstr "Nenhum cliente ainda"
+
+msgid "No clients selected"
+msgstr "Nenhum cliente selecionado"
 
 msgid "No recovery key recorded."
 msgstr "Nenhuma chave de recuperação registrada."
 
+msgid "November"
+msgstr "novembro"
+
+msgid "October"
+msgstr "outubro"
+
 msgid "Or cancel the restore"
 msgstr "Ou cancele a restauração"
+
+msgid "Overdue (30+ days)"
+msgstr "Em atraso (30+ dias)"
+
+msgid "Paid / Up to date"
+msgstr "Pago / Em dia"
 
 msgid "Password"
 msgstr "Senha"
@@ -114,6 +302,12 @@ msgstr "As senhas ainda não coincidem."
 msgid "Passwords don't match"
 msgstr "As senhas não coincidem"
 
+msgid "Payment pending"
+msgstr "Pagamento pendente"
+
+msgid "Pending Invoices"
+msgstr "Cobranças pendentes"
+
 msgid "Please log in again to continue."
 msgstr "Entre novamente para continuar."
 
@@ -123,6 +317,9 @@ msgstr "Aguarde..."
 msgid "Practice Management for Independent Therapists"
 msgstr "Gestão de consultório para terapeutas independentes"
 
+msgid "Preferred contact"
+msgstr "Contato preferido"
+
 msgid "Refresh Page"
 msgstr "Recarregar página"
 
@@ -131,6 +328,18 @@ msgstr "Restaurar outro backup."
 
 msgid "Restore from a backup"
 msgstr "Restaurar de um backup"
+
+msgid "Retain until:"
+msgstr "Guardar até:"
+
+msgid "Review Later"
+msgstr "Revisar depois"
+
+msgid "Search clients..."
+msgstr "Buscar clientes..."
+
+msgid "September"
+msgstr "setembro"
 
 msgid "Server Disconnected"
 msgstr "Servidor desconectado"
@@ -144,11 +353,27 @@ msgstr "Seu acesso vai expirar em breve"
 msgid "Session Timed Out"
 msgstr "Acesso encerrado por inatividade"
 
+msgid "Sessions This Month"
+msgstr "Sessões neste mês"
+
 msgid "Set one up"
 msgstr "Criar uma chave"
 
+msgid "Settings"
+msgstr "Configurações"
+
 msgid "Show password"
 msgstr "Mostrar senha"
+
+#, python-format
+msgid "Sort: %(name)s"
+msgstr "Ordenar: %(name)s"
+
+msgid "Statements"
+msgstr "Extratos"
+
+msgid "Status/Type"
+msgstr "Situação/Tipo"
 
 msgid "Stay Logged In"
 msgstr "Continuar conectado"
@@ -156,11 +381,34 @@ msgstr "Continuar conectado"
 msgid "The EdgeCase server has stopped. Please restart it to continue."
 msgstr "O servidor do EdgeCase parou. Inicie-o novamente para continuar."
 
+msgid ""
+"The automatic backup could not be completed. Please check your backup "
+"settings."
+msgstr ""
+"Não foi possível concluir o backup automático. Verifique as configurações"
+" de backup."
+
+msgid ""
+"The following client files have exceeded their retention period and are "
+"due for deletion. Select the files you wish to permanently delete. An "
+"archive record will be kept for audit purposes."
+msgstr ""
+"Os prontuários abaixo ultrapassaram o prazo de guarda e estão previstos "
+"para exclusão. Selecione os que você deseja excluir permanentemente. Um "
+"registro de arquivo será mantido para fins de auditoria."
+
 msgid "The restore didn't finish, and nothing was changed."
 msgstr "A restauração não foi concluída, e nada foi alterado."
 
 msgid "The server has stopped. Refresh the page to reconnect."
 msgstr "O servidor parou. Recarregue a página para reconectar."
+
+msgid ""
+"This action cannot be undone. All entries, attachments, and client data "
+"will be permanently deleted."
+msgstr ""
+"Esta ação não pode ser desfeita. Todos os registros, anexos e dados do "
+"cliente serão excluídos permanentemente."
 
 msgid "This password encrypts everything — choose a strong one you'll remember"
 msgstr ""
@@ -176,6 +424,15 @@ msgstr "Muitas tentativas incorretas."
 msgid "Try again in"
 msgstr "Tente de novo em"
 
+msgid "Unbilled"
+msgstr "A faturar"
+
+msgid "Underlined"
+msgstr "Sublinhado"
+
+msgid "Unknown error"
+msgstr "Erro desconhecido"
+
 msgid "Unlock"
 msgstr "Desbloquear"
 
@@ -185,6 +442,12 @@ msgstr "Desbloquear banco de dados"
 #, python-format
 msgid "Use at least %(n)s characters."
 msgstr "Use pelo menos %(n)s caracteres."
+
+msgid "Wait List"
+msgstr "Lista de espera"
+
+msgid "Warning:"
+msgstr "Atenção:"
 
 msgid "What went wrong:"
 msgstr "O que deu errado:"

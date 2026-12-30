@@ -154,9 +154,10 @@ function updateClock() {
     }
     
     // Format date: "November 9, 2025"
-    const months = ['January', 'February', 'March', 'April', 'May', 'June',
-                    'July', 'August', 'September', 'October', 'November', 'December'];
-    const dateStr = `${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+    const months = [t('January'), t('February'), t('March'), t('April'), t('May'), t('June'), t('July'),
+                    t('August'), t('September'), t('October'), t('November'), t('December')];
+    const dateStr = t('%(month)s %(day)s, %(year)s',
+                      {month: months[now.getMonth()], day: now.getDate(), year: now.getFullYear()});
     
     // Update DOM
     const timeEl = document.getElementById('current-time');
@@ -384,6 +385,10 @@ function showRetentionModal(clients) {
     const modal = document.getElementById('retention-modal');
     const listContainer = document.getElementById('retention-list');
     
+    const minor = escapeHtml(t('Minor'));
+    const firstContact = escapeHtml(t('First contact:'));
+    const lastContact = escapeHtml(t('Last contact:'));
+    const retainUntil = escapeHtml(t('Retain until:'));
     let html = '';
     clients.forEach(client => {
         html += `
@@ -396,14 +401,14 @@ function showRetentionModal(clients) {
                     <div class="retention-item-header">
                         <span class="retention-item-name">
                             ${escapeHtml(client.full_name)}
-                            ${client.is_minor ? '<span class="minor-badge">Minor</span>' : ''}
+                            ${client.is_minor ? `<span class="minor-badge">${minor}</span>` : ''}
                         </span>
                         <span class="retention-item-file-number">${escapeHtml(client.file_number)}</span>
                     </div>
                     <div class="retention-item-dates">
-                        <span>First contact: ${client.first_contact_display}</span>
-                        <span>Last contact: ${client.last_contact_display}</span>
-                        <span>Retain until: ${client.retain_until_display}</span>
+                        <span>${firstContact} ${client.first_contact_display}</span>
+                        <span>${lastContact} ${client.last_contact_display}</span>
+                        <span>${retainUntil} ${client.retain_until_display}</span>
                     </div>
                 </div>
             </div>
@@ -437,7 +442,7 @@ function updateDeleteButton() {
     btn.disabled = count === 0;
     btn.style.background = count === 0 ? '#9CA3AF' : '#DC2626';
     btn.style.cursor = count === 0 ? 'not-allowed' : 'pointer';
-    btn.textContent = `Delete Selected (${count})`;
+    btn.textContent = t('Delete Selected (%(n)s)', {n: count});
 }
 
 /**
@@ -471,7 +476,7 @@ function confirmDeletion() {
     btn.disabled = true;
     btn.style.background = '#9CA3AF';
     btn.style.cursor = 'not-allowed';
-    btn.textContent = 'Deleting...';
+    btn.textContent = t('Deleting...');
     
     fetch('/api/retention-delete', {
         method: 'POST',
@@ -484,14 +489,15 @@ function confirmDeletion() {
             closeRetentionModal();
             window.location.reload();
         } else {
-            showMessage('Error: ' + (data.error || 'Unknown error'));
+            const error = data.error || t('Unknown error');
+            showMessage(t('Error: %(error)s', {error}));
             btn.disabled = false;
             updateDeleteButton();
         }
     })
     .catch(error => {
         console.error('Error deleting clients:', error);
-        showMessage('An error occurred while deleting clients.');
+        showMessage(t('An error occurred while deleting clients.'));
         btn.disabled = false;
         updateDeleteButton();
     });
