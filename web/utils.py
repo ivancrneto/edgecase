@@ -16,6 +16,7 @@ import uuid
 import sqlcipher3
 from markupsafe import escape
 from core.encryption import encrypt_bytes
+from core.i18n import gettext
 from core.config import DATA_ROOT, ATTACHMENTS_DIR
 
 
@@ -130,6 +131,30 @@ def get_today_date_parts():
         'today_month': today_dt.month,
         'today_day': today_dt.day
     }
+
+
+def choice_name(value):
+    """A choice saved with an entry, a link or a profile (to_client), as a person reads it."""
+    names = {
+        'individual': gettext('Individual'), 'couples': gettext('Couples'),
+        'family': gettext('Family'), 'group': gettext('Group'),
+        'in-person': gettext('In-Person'), 'videoconference': gettext('Videoconference'),
+        'telephone': gettext('Telephone'),
+        'to_client': gettext('To Client'), 'from_client': gettext('From Client'),
+        'internal_note': gettext('Internal Note'), 'email': gettext('Email'),
+        'phone': gettext('Phone'), 'text': gettext('Text'),
+        'administrative': gettext('Administrative'),
+        'normal': gettext('Normal'), 'angry': gettext('Angry'), 'anxious': gettext('Anxious'),
+        'depressed': gettext('Depressed'), 'euphoric': gettext('Euphoric'),
+        'blunted': gettext('Blunted'), 'inappropriate': gettext('Inappropriate'),
+        'intense': gettext('Intense'), 'labile': gettext('Labile'),
+        'ideation': gettext('Ideation only'), 'threat': gettext('Threat'),
+        'attempt': gettext('Attempt'), 'none': gettext('None'),
+        'cell': gettext('Cell'), 'home': gettext('Home Phone'), 'work': gettext('Work Phone'),
+        'call_cell': gettext('Call Cell'), 'call_home': gettext('Call Home'),
+        'call_work': gettext('Call Work'), 'yes': gettext('Yes'), 'no': gettext('No'),
+    }
+    return names.get(value) or (value or gettext('Unknown')).replace('_', ' ').title()
 
 
 def generate_content_diff(old_content, new_content, max_length=500):
@@ -472,7 +497,8 @@ def save_uploaded_files(files, descriptions, entry_id, db, client_id=None):
                 path.write_bytes(encrypt_bytes(data, db.password) if db.password else data)
             except OSError as e:
                 raise AttachmentError(
-                    f"The file '{original_filename}' could not be saved ({e}).") from e
+                    gettext("The file '%(name)s' could not be saved (%(error)s).")
+                    % {'name': original_filename, 'error': e}) from e
 
             db.connect().execute("""
                 INSERT INTO attachments (entry_id, filename, description, filepath, filesize, uploaded_at)

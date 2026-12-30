@@ -27,8 +27,7 @@ function closeValidationModal() {
  */
 function formatPhoneNumber(value) {
     // An extension ("x12", "ext. 12") is kept apart from the number, as
-    // " x12": this runs on every phone field when the Profile opens, and it
-    // used to run a stored extension into the number's own digits.
+    // " x12", so it never runs into the number's own digits.
     const m = value.match(PHONE_EXT);
     const ext = m ? ' x' + m[1].substring(0, 6) : '';
     const main = m ? value.slice(0, m.index) : value;
@@ -48,7 +47,7 @@ function formatPhoneNumber(value) {
 // The longest international number there is (E.164). Same limits as AirLock
 // (core/airlock_import.py PHONE_MIN_DIGITS / PHONE_MAX_DIGITS).
 const PHONE_MAX_DIGITS = 15;
-const PHONE_EXT = /\s*(?:x|ext\.?)\s*(\d*)$/i;
+const PHONE_EXT = /\s*(?:x|ext\.?|ramal)\s*(\d*)$/i;
 
 /**
  * Validate phone number has 10-15 digits, not counting an extension
@@ -61,13 +60,12 @@ function validatePhone(phoneValue) {
     return digitsOnly.length >= 10 && digitsOnly.length <= PHONE_MAX_DIGITS;
 }
 
-// Add event listeners to all phone inputs (including guardian phones)
+// Add event listeners to all phone inputs (including guardian phones).
+// A stored number is shown as saved; only typing groups it.
 document.querySelectorAll('.phone-input').forEach(input => {
-    if (input.value) {
-        input.value = formatPhoneNumber(input.value);
-    }
-    
     input.addEventListener('input', function(e) {
+        // The grouping is North American; elsewhere the number stays as typed
+        if (document.documentElement.lang !== 'en') return;
         const cursorPos = this.selectionStart;
         const oldValue = this.value;
         const oldLength = oldValue.length;
@@ -146,7 +144,7 @@ function updateGuardianFeeDisplay(total) {
         if (total && total > 0) {
             feeDisplay.textContent = window.CURRENCY_SYMBOL + total.toFixed(2);
         } else {
-            feeDisplay.textContent = '(Not set - configure above)';
+            feeDisplay.textContent = t('(Not set - configure above)');
         }
     }
     
@@ -173,12 +171,14 @@ function updateGuardianAmountsDisplay() {
     // G1 gets exact percentage, G2 gets remainder to ensure exact total
     const guardian1Amount = roundCents(sessionFee * guardian1Percent / 100);
     
-    let html = `<strong>Primary Guardian (${guardian1Percent}%):</strong> ${window.CURRENCY_SYMBOL}${guardian1Amount.toFixed(2)}`;
+    const first = t('Primary Guardian (%(percent)s%%):', {percent: guardian1Percent});
+    let html = `<strong>${first}</strong> ${window.CURRENCY_SYMBOL}${guardian1Amount.toFixed(2)}`;
     
     if (hasSecondGuardian) {
         const guardian2Percent = parseInt(document.getElementById('guardian2_amount').value) || 0;
         const guardian2Amount = roundCents(sessionFee - guardian1Amount);
-        html += `<br><strong>Second Guardian (${guardian2Percent}%):</strong> ${window.CURRENCY_SYMBOL}${guardian2Amount.toFixed(2)}`;
+        const second = t('Second Guardian (%(percent)s%%):', {percent: guardian2Percent});
+        html += `<br><strong>${second}</strong> ${window.CURRENCY_SYMBOL}${guardian2Amount.toFixed(2)}`;
     }
     
     amountsDisplay.innerHTML = html;
@@ -375,19 +375,19 @@ document.getElementById('profile-form').addEventListener('submit', function(e) {
     e.stopPropagation();
     
     const phoneInputs = [
-        { element: document.getElementById('phone'), label: 'Cell' },
-        { element: document.getElementById('home_phone'), label: 'Home Phone' },
-        { element: document.getElementById('work_phone'), label: 'Work Phone' },
-        { element: document.getElementById('emergency_contact_phone'), label: 'Emergency Contact Phone' },
-        { element: document.getElementById('guardian1_phone'), label: 'Guardian 1 Phone' },
-        { element: document.getElementById('guardian2_phone'), label: 'Guardian 2 Phone' }
+        { element: document.getElementById('phone'), label: t('Cell') },
+        { element: document.getElementById('home_phone'), label: t('Home Phone') },
+        { element: document.getElementById('work_phone'), label: t('Work Phone') },
+        { element: document.getElementById('emergency_contact_phone'), label: t('Emergency Contact Phone') },
+        { element: document.getElementById('guardian1_phone'), label: t('Guardian 1 Phone') },
+        { element: document.getElementById('guardian2_phone'), label: t('Guardian 2 Phone') }
     ];
     
     let errors = [];
     
     phoneInputs.forEach(input => {
         if (input.element && input.element.value && !validatePhone(input.element.value)) {
-            errors.push('• ' + input.label + ' must be 10-15 digits');
+            errors.push('• ' + t('%(field)s must be 10-15 digits', {field: input.label}));
             input.element.style.borderColor = '#e53e3e';
         } else if (input.element) {
             input.element.style.borderColor = '#e2e8f0';
@@ -399,7 +399,7 @@ document.getElementById('profile-form').addEventListener('submit', function(e) {
     const preferredContact = document.getElementById('preferred_contact');
     
     if (preferredContact.value === 'text' && (!textNumber.value || textNumber.value === 'none')) {
-        errors.push('• Cannot select "Text Message" as preferred contact if Text Number is "None (no texting)"');
+        errors.push('• ' + t('Cannot select "Text Message" as preferred contact if Text Number is "None (no texting)"'));
         preferredContact.style.borderColor = '#e53e3e';
         if (textNumber) textNumber.style.borderColor = '#e53e3e';
     } else {
@@ -409,7 +409,7 @@ document.getElementById('profile-form').addEventListener('submit', function(e) {
     
     // Validate guardian amounts if minor
     if (!validateGuardianAmounts()) {
-        errors.push('• Guardian percentages must equal 100%');
+        errors.push('• ' + t('Guardian percentages must equal 100%'));
     }
     
     if (errors.length > 0) {
@@ -447,7 +447,7 @@ function getDaysInMonth(year, month) {
 function getMonthName(month) {
     const months = ['', 'January', 'February', 'March', 'April', 'May', 'June',
                     'July', 'August', 'September', 'October', 'November', 'December'];
-    return months[month] || '';
+    return months[month] ? t(months[month]) : '';
 }
 
 /**
@@ -469,7 +469,9 @@ function updateDOB() {
             
             // Show validation modal
             const errorsDiv = document.getElementById('validation-errors');
-            errorsDiv.innerHTML = `<p>${getMonthName(month)} ${year} only has ${maxDays} days. Please select a valid day.</p>`;
+            const message = t('%(month)s %(year)s only has %(days)s days. Please select a valid day.',
+                {month: getMonthName(month), year, days: maxDays});
+            errorsDiv.innerHTML = `<p>${message}</p>`;
             document.getElementById('validation-modal').style.display = 'flex';
             return;
         }

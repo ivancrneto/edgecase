@@ -6,6 +6,7 @@ from datetime import datetime
 import time
 
 from flask import render_template, request, redirect, url_for
+from core.i18n import gettext, long_date
 from web.blueprints.entries.common import entries_bp, get_db, safe_float, safe_money, safe_int
 from web.blueprints.entries.saving import SaveRefused, check_revision, describe, revision
 
@@ -45,8 +46,8 @@ def _guardian_shares(form):
         return 100, 0
     if round(first + second, 2) != 100:
         raise SaveRefused(
-            f"The guardians' percentages add up to {first + second:g}%. "
-            f"They must add up to 100%.")
+            gettext("The guardians' percentages add up to %(total)s. They must add up to 100%%.")
+            % {'total': f'{first + second:g}%'})
     return first, second
 
 
@@ -78,12 +79,12 @@ def _save_profile(db, client_id, form):
              'last_name': form.get('last_name')}
     file_number = (form.get('file_number') or '').strip()
     if not file_number:
-        raise SaveRefused("A file number is required.")
+        raise SaveRefused(gettext("A file number is required."))
     if file_number != client['file_number'] and db.file_number_exists(
             file_number, for_client=client_id):
         raise SaveRefused(
-            f"File number '{file_number}' belongs, or once belonged, to another "
-            f"client. Please choose a different one.")
+            gettext("File number '%(number)s' belongs, or once belonged, to another "
+                    "client. Please choose a different one.") % {'number': file_number})
 
     # Wait list. The fields are only rendered for Inactive clients, and
     # waitlist_present marks a form that actually carried them: an unticked
@@ -139,7 +140,7 @@ def edit_profile(client_id):
     db = get_db()
     client = db.get_client(client_id)
     if not client:
-        return "Client not found", 404
+        return gettext("Client not found"), 404
     
     client['type'] = db.get_client_type(client['type_id'])
     
@@ -175,8 +176,8 @@ def edit_profile(client_id):
         
         retention_info = {
             'retention_days': retention_days,
-            'last_contact': datetime.fromtimestamp(last_contact).strftime('%B %d, %Y'),
-            'retain_until': datetime.fromtimestamp(retain_until).strftime('%B %d, %Y'),
+            'last_contact': long_date(datetime.fromtimestamp(last_contact)),
+            'retain_until': long_date(datetime.fromtimestamp(retain_until)),
             'is_due': int(time.time()) >= retain_until
         }
     
@@ -192,5 +193,5 @@ def edit_profile(client_id):
                          current_provider=current_provider,
                          retention_info=retention_info,
                          waitlisted_since=(
-                             datetime.fromtimestamp(client['waitlisted_at']).strftime('%B %d, %Y')
+                             long_date(datetime.fromtimestamp(client['waitlisted_at']))
                              if client.get('waitlisted_at') else None))

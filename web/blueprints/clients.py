@@ -783,7 +783,7 @@ def wait_list_remove(client_id):
             db.set_client_waitlist(client_id, False)
             profile = db.get_profile_entry(client_id)
             if profile and profile.get('locked'):
-                db.add_to_edit_history(profile['id'], "Wait List: Removed", [
+                db.add_to_edit_history(profile['id'], f"{gettext('Wait List')}: {gettext('Removed')}", [
                     {'field': 'waitlist_note', 'label': 'Wait List Note',
                      'value': client.get('waitlist_note')}])
     return redirect(url_for('clients.wait_list'))

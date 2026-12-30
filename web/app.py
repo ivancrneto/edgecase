@@ -425,18 +425,8 @@ def client_type_name(name):
     """The two default client types in the app's language; any other name as typed."""
     return {'Active': i18n.gettext('Active'), 'Inactive': i18n.gettext('Inactive')}.get(name, name)
 
-@app.template_filter('choice_name')
-def choice_name(value):
-    """A choice saved with an entry or a link (to_client, couples), as a person reads it."""
-    names = {
-        'individual': i18n.gettext('Individual'), 'couples': i18n.gettext('Couples'),
-        'family': i18n.gettext('Family'), 'group': i18n.gettext('Group'),
-        'to_client': i18n.gettext('To Client'), 'from_client': i18n.gettext('From Client'),
-        'internal_note': i18n.gettext('Internal Note'), 'email': i18n.gettext('Email'),
-        'phone': i18n.gettext('Phone'), 'text': i18n.gettext('Text'),
-        'administrative': i18n.gettext('Administrative'),
-    }
-    return names.get(value) or (value or i18n.gettext('Unknown')).replace('_', ' ').title()
+from web.utils import choice_name
+app.add_template_filter(choice_name)
 
 @app.template_filter('earlier_text')
 def earlier_text_filter(edit):

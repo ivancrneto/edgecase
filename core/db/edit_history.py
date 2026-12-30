@@ -8,6 +8,8 @@ import os
 import re
 import time
 
+from core.i18n import LANGUAGES, gettext
+
 # The only markup an edit-history description may carry: the <del>/<strong>
 # pair written by web.utils.generate_content_diff (which escapes the note
 # text before adding them).
@@ -45,10 +47,11 @@ def earlier_text(edit):
         if not isinstance(value, str) or not value.strip():
             continue
         line = edit.get('description') or ''
-        missing = (f"{change.get('label')}: Cleared" in line
+        # The history may have been written in another language
+        missing = (any(f"{change.get('label')}: {gettext('Cleared', code)}" in line for code in LANGUAGES)
                    or f"{change.get('label')}: " not in line)
         if missing or len(value) > 60 or '\n' in value.strip():
-            shown.append((change.get('label') or 'Earlier text',
+            shown.append((change.get('label') or gettext('Earlier text'),
                           value.replace('\r\n', '\n')))
     return shown
 

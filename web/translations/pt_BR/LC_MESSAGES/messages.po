@@ -11,12 +11,28 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 
 #, python-format
+msgid "%(error)s Nothing else was changed."
+msgstr "%(error)s Nada mais foi alterado."
+
+#, python-format
+msgid "%(field)s must be 10-15 digits"
+msgstr "%(field)s: informe de 10 a 15 dígitos"
+
+#, python-format
 msgid "%(format)s Link"
 msgstr "Vínculo: %(format)s"
 
 #, python-format
+msgid "%(label)s before this change"
+msgstr "%(label)s antes desta alteração"
+
+#, python-format
 msgid "%(month)s %(day)s, %(year)s"
 msgstr "%(day)s de %(month)s de %(year)s"
+
+#, python-format
+msgid "%(month)s %(year)s only has %(days)s days. Please select a valid day."
+msgstr "%(month)s de %(year)s tem só %(days)s dias. Escolha um dia válido."
 
 #, python-format
 msgid "%(n)s Absence this year"
@@ -43,6 +59,12 @@ msgstr[0] "%(n)s sessão"
 msgstr[1] "%(n)s sessões"
 
 #, python-format
+msgid "%(n)s day"
+msgid_plural "%(n)s days"
+msgstr[0] "%(n)s dia"
+msgstr[1] "%(n)s dias"
+
+#, python-format
 msgid "%(n)s file"
 msgid_plural "%(n)s files"
 msgstr[0] "%(n)s arquivo"
@@ -54,12 +76,45 @@ msgid_plural "%(n)s more characters needed."
 msgstr[0] "Falta %(n)s caractere."
 msgstr[1] "Faltam %(n)s caracteres."
 
+msgid "(613) 555-1234"
+msgstr "(11) 91234-5678"
+
+msgid "(Not set - configure above)"
+msgstr "(Não definido: configure acima)"
+
 #, python-format
 msgid "+ %(rate)s tax"
 msgstr "+ %(rate)s de imposto"
 
+msgid ""
+"123 Main Street\n"
+"Apt 4B\n"
+"Toronto, ON M5V 1A1\n"
+"Canada"
+msgstr ""
+"Rua das Flores, 123\n"
+"Apto. 45\n"
+"São Paulo, SP 01000-000\n"
+"Brasil"
+
 msgid "A file number is required."
 msgstr "Informe o número do prontuário."
+
+msgid ""
+"A minimal archive record will be kept for compliance purposes (file "
+"number, name, and dates only)."
+msgstr ""
+"Um registro mínimo será mantido para fins legais (só número do "
+"prontuário, nome e datas)."
+
+msgid ""
+"A newer version was saved after you opened this copy, maybe by you in "
+"another window or on another device. Your changes weren't saved, so the "
+"newer version is safe."
+msgstr ""
+"Uma versão mais nova foi salva depois que você abriu esta cópia, talvez "
+"por você em outra janela ou em outro aparelho. Suas alterações não foram "
+"salvas, e a versão mais nova está preservada."
 
 msgid "A restore is waiting, so changes can't be saved."
 msgstr "Há uma restauração pendente, por isso não é possível salvar alterações."
@@ -90,17 +145,51 @@ msgstr "Adicionar novo cliente"
 msgid "Add contact information"
 msgstr "Adicione as informações de contato"
 
+msgid "Add providers in Settings › Insurance Providers."
+msgstr "Adicione convênios em Configurações › Convênios."
+
+msgid "Add second guardian"
+msgstr "Adicionar segundo responsável"
+
 msgid "Add your first client."
 msgstr "Adicione seu primeiro cliente."
 
+msgid "Added"
+msgstr "Adicionado"
+
+#, python-format
+msgid "Added files: %(names)s"
+msgstr "Arquivos adicionados: %(names)s"
+
+msgid "Additional Info"
+msgstr "Informações adicionais"
+
+msgid "Additional Information"
+msgstr "Informações adicionais"
+
+msgid "Address"
+msgstr "Endereço"
+
 msgid "Administrative"
 msgstr "Administrativo"
+
+msgid "Affect"
+msgstr "Afeto"
 
 msgid "Already had a practice on this computer?"
 msgstr "Já tinha um consultório neste computador?"
 
 msgid "An error occurred while deleting clients."
 msgstr "Ocorreu um erro ao excluir os clientes."
+
+msgid "Angry"
+msgstr "Irritado"
+
+msgid "Anxious"
+msgstr "Ansioso"
+
+msgid "Any other relevant information about the client..."
+msgstr "Outras informações relevantes sobre o cliente..."
 
 msgid "Any unsaved work may be lost."
 msgstr "O que não foi salvo pode ser perdido."
@@ -119,6 +208,9 @@ msgstr ""
 "Tem certeza de que deseja excluir permanentemente %(count)s "
 "prontuário(s)? Esta ação não pode ser desfeita."
 
+msgid "Attempt"
+msgstr "Tentativa"
+
 msgid "August"
 msgstr "agosto"
 
@@ -127,6 +219,9 @@ msgstr "Gerado automaticamente conforme as configurações (data + iniciais)"
 
 msgid "Auto-generated based on settings (Prefix + Counter)"
 msgstr "Gerado automaticamente conforme as configurações (prefixo + contador)"
+
+msgid "Auto-populates duration field when creating individual sessions (optional)"
+msgstr "Preenche a duração automaticamente ao criar sessões individuais (opcional)"
 
 msgid "Automatic Backup Failed"
 msgstr "O backup automático falhou"
@@ -140,11 +235,35 @@ msgstr "Voltar para a entrada"
 msgid "Backup"
 msgstr "Backup"
 
+msgid "Base Fee"
+msgstr "Valor base"
+
+msgid "Base Price"
+msgstr "Preço base"
+
+msgid "Before tax"
+msgstr "Sem imposto"
+
 msgid "Begin setup"
 msgstr "Começar configuração"
 
 msgid "Begin upgrade"
 msgstr "Começar atualização"
+
+msgid "Blunted"
+msgstr "Embotado"
+
+msgid "By percentage"
+msgstr "Por porcentagem"
+
+msgid "Call Cell"
+msgstr "Ligar para o celular"
+
+msgid "Call Home"
+msgstr "Ligar para o telefone residencial"
+
+msgid "Call Work"
+msgstr "Ligar para o trabalho"
 
 msgid "Can't open it?"
 msgstr "Não consegue abrir?"
@@ -152,14 +271,49 @@ msgstr "Não consegue abrir?"
 msgid "Cancel"
 msgstr "Cancelar"
 
+msgid ""
+"Cannot select \"Text Message\" as preferred contact if Text Number is "
+"\"None (no texting)\""
+msgstr ""
+"Para preferir \"Mensagem de texto\", escolha um número em \"Número para "
+"mensagens\""
+
+msgid "Cell"
+msgstr "Celular"
+
+msgid "Cell Phone"
+msgstr "Celular"
+
 msgid "Class"
 msgstr "Tipo"
+
+msgid "Cleared"
+msgstr "Apagado"
 
 msgid "Client File"
 msgstr "Prontuário do cliente"
 
+msgid "Client File Number"
+msgstr "Nº do prontuário"
+
+msgid "Client Name"
+msgstr "Nome do cliente"
+
+msgid "Client Profile"
+msgstr "Perfil do cliente"
+
 msgid "Client Type"
 msgstr "Tipo de cliente"
+
+msgid "Client is a minor (under age of majority)"
+msgstr "O cliente é menor de idade"
+
+msgid "Client is on the wait list"
+msgstr "O cliente está na lista de espera"
+
+#, python-format
+msgid "Client is on the wait list (since %(date)s)"
+msgstr "O cliente está na lista de espera (desde %(date)s)"
 
 msgid "Client not found"
 msgstr "Cliente não encontrado"
@@ -187,6 +341,9 @@ msgstr "Consulta inicial"
 
 msgid "Contact"
 msgstr "Contato"
+
+msgid "Content"
+msgstr "Conteúdo"
 
 msgid "Continue"
 msgstr "Continuar"
@@ -250,8 +407,26 @@ msgstr "Senha incorreta"
 msgid "Date"
 msgstr "Data"
 
+msgid "Date of Birth"
+msgstr "Data de nascimento"
+
+msgid "Day"
+msgstr "Dia"
+
 msgid "December"
 msgstr "dezembro"
+
+msgid "Default Duration"
+msgstr "Duração padrão"
+
+msgid "Default Session Duration (minutes)"
+msgstr "Duração padrão da sessão (minutos)"
+
+msgid "Default video conferencing link for scheduling appointments"
+msgstr "Link padrão de videoconferência para os agendamentos"
+
+msgid "Delete Now"
+msgstr "Excluir agora"
 
 msgid "Delete Permanently"
 msgstr "Excluir permanentemente"
@@ -266,6 +441,9 @@ msgstr "Excluídos"
 msgid "Deleting..."
 msgstr "Excluindo..."
 
+msgid "Depressed"
+msgstr "Deprimido"
+
 msgid "Description"
 msgstr "Descrição"
 
@@ -274,6 +452,9 @@ msgstr "Detalhado"
 
 msgid "Details"
 msgstr "Detalhes"
+
+msgid "Disabled"
+msgstr "Desativado"
 
 msgid "Dismiss"
 msgstr "Fechar"
@@ -289,6 +470,12 @@ msgstr "Baixado"
 
 msgid "Draft"
 msgstr "Rascunho"
+
+msgid "Duration"
+msgstr "Duração"
+
+msgid "Earlier text"
+msgstr "Texto anterior"
 
 msgid "EdgeCase Equalizer recovery key"
 msgstr "Chave de recuperação do EdgeCase Equalizer"
@@ -316,6 +503,9 @@ msgstr ""
 msgid "EdgeCase will try again the next time it starts."
 msgstr "O EdgeCase tentará de novo na próxima vez que for iniciado."
 
+msgid "Edit History"
+msgstr "Histórico de alterações"
+
 msgid "Edit Links"
 msgstr "Editar vínculos"
 
@@ -324,6 +514,27 @@ msgstr "Editar tipos"
 
 msgid "Email"
 msgstr "E-mail"
+
+msgid "Emergency Contact"
+msgstr "Contato de emergência"
+
+msgid "Emergency Contact Name"
+msgstr "Nome do contato de emergência"
+
+msgid "Emergency Contact Phone"
+msgstr "Telefone do contato de emergência"
+
+msgid "Emergency Contact Relationship"
+msgstr "Relação com o contato de emergência"
+
+msgid "Emergency Phone"
+msgstr "Telefone de emergência"
+
+msgid "Emergency Relationship"
+msgstr "Relação com o contato de emergência"
+
+msgid "Enabled"
+msgstr "Ativado"
 
 msgid "Encryption upgrade"
 msgstr "Atualização da criptografia"
@@ -337,6 +548,13 @@ msgstr "Criptografia atualizada."
 msgid "Enter manually (change format in Settings)"
 msgstr "Digite manualmente (mude o formato em Configurações)"
 
+msgid ""
+"Enter primary contact info (email, phone, preferred method) in the "
+"Contact section above. This section is for billing splits only."
+msgstr ""
+"Informe o contato principal (e-mail, telefone, forma preferida) nos "
+"campos de contato acima. Esta seção serve só para dividir a cobrança."
+
 msgid "Enter your master password to continue"
 msgstr "Digite sua senha mestra para continuar"
 
@@ -344,12 +562,19 @@ msgstr "Digite sua senha mestra para continuar"
 msgid "Error creating client: %(error)s"
 msgstr "Erro ao criar o cliente: %(error)s"
 
+#, python-format
+msgid "Error deleting client: %(error)s"
+msgstr "Erro ao excluir o cliente: %(error)s"
+
 msgid "Error:"
 msgstr "Erro:"
 
 #, python-format
 msgid "Error: %(error)s"
 msgstr "Erro: %(error)s"
+
+msgid "Euphoric"
+msgstr "Eufórico"
 
 msgid "Export"
 msgstr "Exportar"
@@ -374,6 +599,17 @@ msgid "File number '%(number)s' already exists. Please choose a different one."
 msgstr "O número de prontuário %(number)s já existe. Escolha outro."
 
 #, python-format
+msgid ""
+"File number '%(number)s' belongs, or once belonged, to another client. "
+"Please choose a different one."
+msgstr ""
+"O número de prontuário %(number)s pertence, ou já pertenceu, a outro "
+"cliente. Escolha outro."
+
+msgid "Fill any two fields — the third calculates automatically."
+msgstr "Preencha dois campos quaisquer: o terceiro é calculado automaticamente."
+
+#, python-format
 msgid "Filter: %(n)s type"
 msgid_plural "Filter: %(n)s types"
 msgstr[0] "Filtro: %(n)s tipo"
@@ -388,6 +624,12 @@ msgstr "Informe o nome e o sobrenome para gerar o número do prontuário."
 msgid "First contact:"
 msgstr "Primeiro contato:"
 
+msgid "For invoices"
+msgstr "Para as cobranças"
+
+msgid "For invoices and statements"
+msgstr "Para cobranças e extratos"
+
 msgid ""
 "For migrated clients, enter their most recent session count (e.g. 15 → "
 "next session is #16)."
@@ -401,17 +643,80 @@ msgstr "Para novos clientes, deixe em 0."
 msgid "Forgotten your password? Use your recovery key"
 msgstr "Esqueceu sua senha? Use sua chave de recuperação"
 
+msgid "Format"
+msgstr "Formato"
+
 msgid "From Client"
 msgstr "Do cliente"
+
+msgid "Gender"
+msgstr "Gênero"
 
 msgid "Group"
 msgstr "Grupo"
 
+msgid "Guardian 1 Address"
+msgstr "Endereço do responsável 1"
+
+msgid "Guardian 1 Email"
+msgstr "E-mail do responsável 1"
+
+msgid "Guardian 1 Name"
+msgstr "Nome do responsável 1"
+
+msgid "Guardian 1 Pays"
+msgstr "Responsável 1 paga"
+
+msgid "Guardian 1 Phone"
+msgstr "Telefone do responsável 1"
+
+msgid "Guardian 1 Share"
+msgstr "Parte do responsável 1"
+
+msgid "Guardian 2 Address"
+msgstr "Endereço do responsável 2"
+
+msgid "Guardian 2 Email"
+msgstr "E-mail do responsável 2"
+
+msgid "Guardian 2 Name"
+msgstr "Nome do responsável 2"
+
+msgid "Guardian 2 Pays"
+msgstr "Responsável 2 paga"
+
+msgid "Guardian 2 Phone"
+msgstr "Telefone do responsável 2"
+
+msgid "Guardian 2 Share"
+msgstr "Parte do responsável 2"
+
+msgid "Guardian percentages must equal 100%"
+msgstr "As porcentagens dos responsáveis devem somar 100%"
+
+msgid "Guardian's full name"
+msgstr "Nome completo do responsável"
+
+msgid "Guardian/Billing Information"
+msgstr "Responsáveis e cobrança"
+
+msgid "Has Second Guardian"
+msgstr "Segundo responsável"
+
+msgid "Here is what you wrote, so you can copy it:"
+msgstr "Este é o texto que você escreveu, para você copiar:"
+
 msgid "Hide password"
 msgstr "Ocultar senha"
 
+msgid "Home Phone"
+msgstr "Telefone residencial"
+
 msgid "I have saved my recovery key somewhere safe"
 msgstr "Guardei minha chave de recuperação em um lugar seguro"
+
+msgid "Ideation only"
+msgstr "Só ideação"
 
 msgid ""
 "If it is ever lost or exposed, issue a new one from Settings,\n"
@@ -443,8 +748,14 @@ msgstr ""
 "(exige sua senha mestra). Guarde-a em um lugar físico, privado e separado"
 " da sua senha."
 
+msgid "In-Person"
+msgstr "Presencial"
+
 msgid "Inactive"
 msgstr "Inativo"
+
+msgid "Inappropriate"
+msgstr "Inadequado"
 
 msgid "Incorrect password"
 msgstr "Senha incorreta"
@@ -452,8 +763,20 @@ msgstr "Senha incorreta"
 msgid "Individual"
 msgstr "Individual"
 
+msgid "Individual Session Fee"
+msgstr "Valor da sessão individual"
+
+msgid "Individual Session Fee:"
+msgstr "Valor da sessão individual:"
+
 msgid "Info"
 msgstr "Info"
+
+msgid "Insurance Provider"
+msgstr "Convênio"
+
+msgid "Intense"
+msgstr "Intenso"
 
 msgid "Internal Note"
 msgstr "Nota interna"
@@ -488,6 +811,12 @@ msgstr ""
 "A pasta Downloads não é esse lugar: mova o arquivo para um\n"
 "local seguro, ou imprima-o, e apague o arquivo baixado."
 
+msgid "Labile"
+msgstr "Lábil"
+
+msgid "Last Contact:"
+msgstr "Último contato:"
+
 msgid "Last Name"
 msgstr "Sobrenome"
 
@@ -496,6 +825,19 @@ msgstr "Última sessão"
 
 msgid "Last contact:"
 msgstr "Último contato:"
+
+msgid "Leave Message"
+msgstr "Deixar recado"
+
+msgid "Leave Without Saving"
+msgstr "Sair sem salvar"
+
+msgid ""
+"Leave blank if this client only attends couples, family, or group "
+"sessions."
+msgstr ""
+"Deixe em branco se este cliente só participa de sessões de casal, família"
+" ou grupo."
 
 msgid "Ledger"
 msgstr "Livro-caixa"
@@ -536,11 +878,29 @@ msgstr "Senha mestra"
 msgid "May"
 msgstr "maio"
 
+msgid "Meeting Link"
+msgstr "Link da videoconferência"
+
+msgid "Middle Name"
+msgstr "Nome do meio"
+
 msgid "Middle Name (Optional)"
 msgstr "Nome do meio (opcional)"
 
 msgid "Minor"
 msgstr "Menor de idade"
+
+msgid "Minor Status"
+msgstr "Menor de idade"
+
+msgid "Modality"
+msgstr "Modalidade"
+
+msgid "Month"
+msgstr "Mês"
+
+msgid "Mood"
+msgstr "Humor"
 
 msgid "Name"
 msgstr "Nome"
@@ -550,6 +910,12 @@ msgstr "Nunca"
 
 msgid "New"
 msgstr "Novo"
+
+msgid "No"
+msgstr "Não"
+
+msgid "No Changes"
+msgstr "Sem alterações"
 
 msgid "No Clients Yet"
 msgstr "Nenhum cliente ainda"
@@ -563,11 +929,35 @@ msgstr "Nenhum cliente selecionado"
 msgid "No recovery key recorded."
 msgstr "Nenhuma chave de recuperação registrada."
 
+msgid "None"
+msgstr "Nenhum"
+
+msgid "None (no texting)"
+msgstr "Nenhum (não enviar mensagens)"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Not Assessed"
+msgstr "Não avaliado"
+
+msgid "Not Set"
+msgstr "Não definido"
+
+msgid "Not saved"
+msgstr "Não salvo"
+
+msgid "Notes"
+msgstr "Anotações"
+
 msgid "Nothing is lost"
 msgstr "Nada foi perdido"
 
 msgid "November"
 msgstr "novembro"
+
+msgid "OK to Leave Message?"
+msgstr "Pode deixar recado?"
 
 msgid "October"
 msgstr "outubro"
@@ -578,8 +968,14 @@ msgstr "Atualização de segurança, feita uma única vez"
 msgid "One-time setup"
 msgstr "Configuração feita uma única vez"
 
+msgid "Open the saved version"
+msgstr "Abrir a versão salva"
+
 msgid "Opening your recovery key…"
 msgstr "Abrindo sua chave de recuperação…"
+
+msgid "Optional"
+msgstr "Opcional"
 
 msgid "Or cancel the restore"
 msgstr "Ou cancele a restauração"
@@ -609,8 +1005,17 @@ msgstr "As senhas não coincidem"
 msgid "Payment pending"
 msgstr "Pagamento pendente"
 
+msgid "Pays (%)"
+msgstr "Paga (%)"
+
 msgid "Pending Invoices"
 msgstr "Cobranças pendentes"
+
+msgid "Percentage (%)"
+msgstr "Porcentagem (%)"
+
+msgid "Permanently Delete Client?"
+msgstr "Excluir o cliente permanentemente?"
 
 msgid "Phone"
 msgstr "Telefone"
@@ -627,6 +1032,12 @@ msgstr "Aguarde..."
 msgid "Practice Management for Independent Therapists"
 msgstr "Gestão de consultório para terapeutas independentes"
 
+msgid "Preferred Contact"
+msgstr "Contato preferido"
+
+msgid "Preferred Contact Method"
+msgstr "Forma de contato preferida"
+
 msgid "Preferred contact"
 msgstr "Contato preferido"
 
@@ -636,17 +1047,39 @@ msgstr "Preparando…"
 msgid "Press Cmd+C"
 msgstr "Pressione Cmd+C"
 
+msgid "Primary Guardian"
+msgstr "Responsável principal"
+
+#, python-format
+msgid "Primary Guardian (%(percent)s%%):"
+msgstr "Responsável principal (%(percent)s%%):"
+
 msgid "Print"
 msgstr "Imprimir"
+
+msgid "Pro Bono"
+msgstr "Pro bono"
 
 msgid "Profile"
 msgstr "Perfil"
 
+msgid "Ready for Deletion"
+msgstr "Pronto para exclusão"
+
+msgid "Recipient"
+msgstr "Destinatário"
+
 msgid "Recovery Key"
 msgstr "Chave de recuperação"
 
+msgid "Referral Source"
+msgstr "Origem da indicação"
+
 msgid "Refresh Page"
 msgstr "Recarregar página"
+
+msgid "Removed"
+msgstr "Removido"
 
 msgid "Report"
 msgstr "Relatório"
@@ -660,11 +1093,29 @@ msgstr "Restaurar de um backup"
 msgid "Retain until:"
 msgstr "Guardar até:"
 
+msgid "Retention Period Active"
+msgstr "Dentro do período de guarda"
+
+msgid "Retention Period:"
+msgstr "Período de guarda:"
+
 msgid "Review Later"
 msgstr "Revisar depois"
 
 msgid "Review intake forms"
 msgstr "Revisar formulários de admissão"
+
+msgid "Risk"
+msgstr "Risco"
+
+msgid "Save Changes"
+msgstr "Salvar alterações"
+
+msgid "Save Profile"
+msgstr "Salvar perfil"
+
+msgid "Scheduled Deletion:"
+msgstr "Exclusão prevista:"
 
 msgid "Search clients..."
 msgstr "Buscar clientes..."
@@ -672,8 +1123,18 @@ msgstr "Buscar clientes..."
 msgid "Search entries..."
 msgstr "Buscar registros..."
 
+#, python-format
+msgid "Second Guardian (%(percent)s%%):"
+msgstr "Segundo responsável (%(percent)s%%):"
+
+msgid "Secondary Guardian"
+msgstr "Segundo responsável"
+
 msgid "Securing your practice"
 msgstr "Protegendo seu consultório"
+
+msgid "Select..."
+msgstr "Selecione..."
 
 msgid "Send intake forms"
 msgstr "Enviar formulários de admissão"
@@ -684,6 +1145,9 @@ msgstr "setembro"
 msgid "Server Disconnected"
 msgstr "Servidor desconectado"
 
+msgid "Service"
+msgstr "Serviço"
+
 msgid "Session"
 msgstr "Sessão"
 
@@ -692,6 +1156,15 @@ msgstr "Acesso expirado"
 
 msgid "Session Expiring Soon"
 msgstr "Seu acesso vai expirar em breve"
+
+msgid "Session Fee Base"
+msgstr "Valor base da sessão"
+
+msgid "Session Fee Tax"
+msgstr "Imposto da sessão"
+
+msgid "Session Fee Total"
+msgstr "Valor total da sessão"
 
 msgid "Session History"
 msgstr "Histórico de sessões"
@@ -714,6 +1187,9 @@ msgstr "Configuração não concluída"
 msgid "Show password"
 msgstr "Mostrar senha"
 
+msgid "Shown on the Wait List page (Manage → Wait List)"
+msgstr "Aparece na página Lista de espera (Gerenciar → Lista de espera)"
+
 msgid "Shown once, not stored."
 msgstr "Mostrada uma única vez, nunca armazenada."
 
@@ -727,17 +1203,45 @@ msgstr "Número inicial de sessões"
 msgid "Statements"
 msgstr "Extratos"
 
+msgid ""
+"Statements and payment records for this client will carry your provider "
+"number for the selected insurer."
+msgstr ""
+"Os extratos e registros de pagamento deste cliente mostrarão seu número "
+"de credenciamento no convênio escolhido."
+
 msgid "Status/Type"
 msgstr "Situação/Tipo"
+
+msgid "Stay Here"
+msgstr "Ficar aqui"
 
 msgid "Stay Logged In"
 msgstr "Continuar conectado"
 
+msgid "Supports Markdown formatting"
+msgstr "Aceita formatação Markdown"
+
+msgid "Tax Rate"
+msgstr "Imposto"
+
+msgid "Telephone"
+msgstr "Telefone"
+
 msgid "Text"
 msgstr "Mensagem"
 
+msgid "Text Message"
+msgstr "Mensagem de texto"
+
+msgid "Text Number"
+msgstr "Número para mensagens"
+
 msgid "That recovery key is no longer on screen"
 msgstr "Essa chave de recuperação não está mais disponível"
+
+msgid "That wasn't saved"
+msgstr "Isto não foi salvo"
 
 msgid "The EdgeCase server has stopped. Please restart it to continue."
 msgstr "O servidor do EdgeCase parou. Inicie-o novamente para continuar."
@@ -756,6 +1260,14 @@ msgstr ""
 "A conexão foi interrompida. Seus dados não foram alterados. Volte e entre"
 " novamente."
 
+#, python-format
+msgid "The database refused the change (%(error)s). Nothing was changed."
+msgstr "O banco de dados recusou a alteração (%(error)s). Nada foi alterado."
+
+#, python-format
+msgid "The file '%(name)s' could not be saved (%(error)s)."
+msgstr "Não foi possível salvar o arquivo %(name)s (%(error)s)."
+
 msgid ""
 "The following client files have exceeded their retention period and are "
 "due for deletion. Select the files you wish to permanently delete. An "
@@ -764,6 +1276,10 @@ msgstr ""
 "Os prontuários abaixo ultrapassaram o prazo de guarda e estão previstos "
 "para exclusão. Selecione os que você deseja excluir permanentemente. Um "
 "registro resumido da exclusão será mantido para fins de auditoria."
+
+#, python-format
+msgid "The guardians' percentages add up to %(total)s. They must add up to 100%%."
+msgstr "As porcentagens dos responsáveis somam %(total)s. Elas devem somar 100%%."
 
 msgid ""
 "The key issued during your upgrade is no longer available to display — it"
@@ -793,6 +1309,9 @@ msgid ""
 msgstr ""
 "Esta ação não pode ser desfeita. Todos os registros, anexos e dados do "
 "cliente serão excluídos permanentemente."
+
+msgid "This entry has unsaved changes. Leave without saving?"
+msgstr "Há alterações não salvas. Sair sem salvar?"
 
 msgid "This is the only time it will be shown"
 msgstr "Ela não será mostrada de novo"
@@ -833,8 +1352,21 @@ msgstr ""
 "Esta chave de recuperação já foi confirmada. Você pode gerar uma nova "
 "quando quiser em <strong>Configurações › Segurança</strong>."
 
+msgid "This was changed somewhere else"
+msgstr "Isto foi alterado em outro lugar"
+
+#, python-format
+msgid "This will permanently delete %(name)s and all associated entries."
+msgstr "Isto vai excluir permanentemente %(name)s e todos os seus registros."
+
+msgid "Threat"
+msgstr "Ameaça"
+
 msgid "Time"
 msgstr "Horário"
+
+msgid "Tip:"
+msgstr "Dica:"
 
 msgid "To Client"
 msgstr "Para o cliente"
@@ -850,8 +1382,17 @@ msgstr "Há muitos clientes com iniciais parecidas hoje. Use a numeração manua
 msgid "Too many failed attempts."
 msgstr "Muitas tentativas incorretas."
 
+msgid "Total"
+msgstr "Total"
+
+msgid "Total Fee"
+msgstr "Valor total"
+
 msgid "Try again in"
 msgstr "Tente de novo em"
+
+msgid "Type"
+msgstr "Tipo"
 
 msgid "Unbilled"
 msgstr "A faturar"
@@ -871,6 +1412,9 @@ msgstr "Desbloquear"
 msgid "Unlock Database"
 msgstr "Desbloquear banco de dados"
 
+msgid "Unsaved Changes"
+msgstr "Alterações não salvas"
+
 msgid "Upgrade not completed"
 msgstr "Atualização não concluída"
 
@@ -887,8 +1431,17 @@ msgstr "Arquivo"
 msgid "Use at least %(n)s characters."
 msgstr "Use pelo menos %(n)s caracteres."
 
+msgid "Validation Error"
+msgstr "Confira os dados"
+
+msgid "Videoconference"
+msgstr "Videoconferência"
+
 msgid "Wait List"
 msgstr "Lista de espera"
+
+msgid "Wait List Note"
+msgstr "Nota da lista de espera"
 
 msgid "Waiting for client"
 msgstr "Aguardando o cliente"
@@ -899,8 +1452,23 @@ msgstr "Atenção:"
 msgid "What went wrong:"
 msgstr "O que deu errado:"
 
+msgid "Which number to use for text messages"
+msgstr "Número usado para mensagens de texto"
+
+msgid "With tax"
+msgstr "Com imposto"
+
+msgid "Work Phone"
+msgstr "Telefone do trabalho"
+
 msgid "Write down your recovery key"
 msgstr "Anote sua chave de recuperação"
+
+msgid "Year"
+msgstr "Ano"
+
+msgid "Yes"
+msgstr "Sim"
 
 msgid ""
 "You can issue a fresh one at any time from <strong>Settings › "
@@ -910,6 +1478,9 @@ msgstr ""
 "Você pode gerar uma nova quando quiser em <strong>Configurações › "
 "Segurança</strong>. Isso invalida a chave antiga e mostra uma nova para "
 "você anotar. Sua senha não muda."
+
+msgid "You'll need to choose your files again."
+msgstr "Você precisará escolher seus arquivos de novo."
 
 msgid "Your data is encrypted with AES-256"
 msgstr "Seus dados são criptografados com AES-256"
@@ -952,6 +1523,15 @@ msgstr "o crédito será usado no próximo extrato"
 
 msgid "e.g., 20251108-RLS"
 msgstr "ex.: 20251108-RLS"
+
+msgid "e.g., Evenings only; couples"
+msgstr "ex.: só à noite; casal"
+
+msgid "e.g., Referral, Online search, Insurance directory"
+msgstr "ex.: indicação, busca na internet, lista do convênio"
+
+msgid "e.g., Spouse, Parent, Friend"
+msgstr "ex.: cônjuge, pai ou mãe, amigo"
 
 msgid "log in and cancel it on the Backups page."
 msgstr "entre e cancele na página Backups."

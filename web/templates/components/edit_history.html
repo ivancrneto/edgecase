@@ -1,6 +1,6 @@
 {% if edit_history %}
 <div class="edit-history-section">
-    <h4>Edit History</h4>
+    <h4>{{ _('Edit History') }}</h4>
     <div class="history-list">
         {% for edit in edit_history %}
         <div class="history-item">
@@ -8,7 +8,7 @@
             <span class="changes">{{ edit.description | close_tags | safe }}</span>
             {% for label, text in edit | earlier_text %}
             <details>
-                <summary>{{ label }} before this change</summary>
+                <summary>{{ _('%(label)s before this change')|format(label=label) }}</summary>
                 <div class="earlier-text">{{ text }}</div>
             </details>
             {% endfor %}

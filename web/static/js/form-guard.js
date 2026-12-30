@@ -54,7 +54,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 : null);
 
         const activeLabel = saveBtn
-            ? (saveBtn.getAttribute('data-dirty-label') || 'Save Changes')
+            ? (saveBtn.getAttribute('data-dirty-label') || t('Save Changes'))
             : null;
 
         const serialize = function() {
@@ -80,7 +80,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // edited field, whose `change` lands here between mousedown
             // and mouseup. WebKit then finds the pressed node detached
             // and never fires `click` — Save needed a second click.
-            const label = dirty ? activeLabel : 'No Changes';
+            const label = dirty ? activeLabel : t('No Changes');
             if (saveBtn.textContent !== label) saveBtn.textContent = label;
         };
 

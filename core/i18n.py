@@ -84,6 +84,12 @@ def script_catalog() -> dict | None:
     return texts
 
 
+def long_date(date) -> str:
+    """December 05, 2026, or 05 de dezembro de 2026."""
+    return gettext('%(month)s %(day)s, %(year)s') % {
+        'month': gettext(date.strftime('%B')), 'day': f'{date:%d}', 'year': date.year}
+
+
 def html_lang() -> str:
     """The language as the HTML lang attribute writes it."""
     return get_language().replace('_', '-')

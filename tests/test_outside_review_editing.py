@@ -418,6 +418,8 @@ const document=new El(), window=new El(), els={};
 const get=document.getElementById=id=>els[id]??=new El();
 document.readyState='loading';
 const autoResizeTextarea=()=>{};
+const translation=load('shared_utils').match(/function _fillText[^]*?(?=\/\/ =+\n\/\/ HTML)/)[0];
+const {t,tn}=new Function('window', translation+'; return {t,tn}')(window);
 """
 
 
