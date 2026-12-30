@@ -390,7 +390,7 @@
                     <strong>Individual Session Fee:</strong> 
                     <span id="guardian-fee-display">
                     {% if profile and profile.session_total %}
-                        ${{ '%.2f' | format(profile.session_total) }}
+                        {{ currency_symbol }}{{ '%.2f' | format(profile.session_total) }}
                     {% else %}
                         (Not set - configure above)
                     {% endif %}
